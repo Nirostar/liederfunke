@@ -4,8 +4,25 @@ Each step becomes its own OpenSpec change. The order is a suggestion.
 
 ## Known gaps in the viewer and player
 
-- Repeats: the lyrics view shows a repeated line once, and the player follows the repeats of the notation.
 - Not tested on real phones yet: sound on iPhones, screen wake lock, installation, loudness of guitar and piano.
+
+## Free playing order
+
+ABC names the sections of a tune with `P:A` and gives their order in the header, for example `P:ABAC`. abcjs does not play that order.
+
+- "Rudolph" could use it: its second verse has words for only one pass of the repeat, so the song is written out now.
+- It is more work than "D.C. al Fine", because the app now counts verses as repetitions of the whole tune. The verse count, the buttons, the position, the prelude and the session protocol depend on that.
+
+## Choosing verses
+
+Sing only some verses of a song, in the order that people know. In "Stille Nacht", usually three of the six verses are sung. The song file already plays only 1, 6 and 2, and shows 3 to 5 as text, because their words are not aligned to the notes.
+
+- Let the leader choose the verses for the evening, with a default in the song file, for example `% verses: 1, 6, 2`.
+- To make all six available, the words of 3 to 5 must first be aligned to the notes.
+
+## Categories
+
+Filter the song list by category, for example Weihnachtslieder, Kirchenlieder, Pfadfinderlieder and Kinderlieder. A song can belong to several, so the song file names them in a comment: `% category: Weihnachtslieder, Kirchenlieder`.
 
 ## Setlists
 
