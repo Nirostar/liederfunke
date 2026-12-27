@@ -10,3 +10,11 @@
   color: var(--ember);
   fill: var(--ember);
 }
+
+:host ::ng-deep .sounding .abcjs-lyric {
+  fill: var(--text);
+}
+
+:host ::ng-deep .sung {
+  fill: var(--ember);
+}

@@ -35,6 +35,10 @@ The app SHALL highlight what is being played in both views and keep it visible.
 - **WHEN** playback reaches a line outside the visible area
 - **THEN** the page scrolls so that the line is visible
 
+#### Scenario: Several verses below the notes
+- **WHEN** a verse is played in the sheet music view
+- **THEN** only the words of that verse are highlighted
+
 ### Requirement: Tempo
 The app SHALL play a song between 50 and 150 percent of its tempo without changing its pitch.
 

@@ -24,7 +24,7 @@ New project. Songs already exist as ABC 2.1 files with phrase-based line breaks 
 
 **abcjs renders and plays.** It is the only browser library that takes ABC directly and offers notation, transposition, playback timing and character positions. The character positions connect playback with both views. Verovio engraves better but has no player.
 
-**Phrase line breaks of the source are kept.** Reflowing by bars would put breaks in the middle of phrases. Lines are scaled to the width of the screen instead.
+**Phrase line breaks of the source are kept.** Reflowing by bars would put breaks in the middle of phrases. Lines are scaled to the width of the screen instead. Only when a reader enlarges the notes and a phrase no longer fits, it is broken again at bar lines. A bar is never broken, so bars with many words limit how large the notes can get.
 
 **Instrument samples are part of the app.** abcjs loads them from a third-party site by default, which fails offline. The samples are cut from FluidR3 GM (MIT licence) by `tools/soundfont_samples.py`.
 

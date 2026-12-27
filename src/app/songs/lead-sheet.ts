@@ -22,21 +22,45 @@ type SungNote = VoiceItemNote & {
 };
 
 export function versesOf(tune: TuneObject): Verse[] {
-  const lines = tune.lines
-    .map((line) => notesOf(line.staff?.[0]?.voices?.[0] ?? []))
-    .filter((line) => line.length);
-  const verseCount = Math.max(1, ...lines.map(lyricCount));
+  const lines = noteLines(tune);
+  const verseCount = verseCountOf(lines);
 
   return Array.from({ length: verseCount }, (_, verse) => {
     let label = '';
     const wordLines = lines.map((notes) => {
-      const lyric = lyricCount(notes) === 1 ? 0 : verse;
-      const line = wordsOf(notes, lyric);
+      const line = wordsOf(notes, lyricIndex(notes, verse));
       label ||= line.label;
       return line.words;
     });
     return { label: label || (verseCount > 1 ? `${verse + 1}` : ''), lines: wordLines };
   });
+}
+
+/** For every note, which of the lyrics below it belongs to each verse. */
+export function lyricIndexes(tune: TuneObject): Map<number, readonly number[]> {
+  const lines = noteLines(tune);
+  const verses = Array.from({ length: verseCountOf(lines) }, (_, verse) => verse);
+  return new Map(
+    lines.flatMap((notes) => {
+      const indexes = verses.map((verse) => lyricIndex(notes, verse));
+      return notes.map((note) => [note.startChar, indexes] as const);
+    }),
+  );
+}
+
+function noteLines(tune: TuneObject): SungNote[][] {
+  return tune.lines
+    .map((line) => notesOf(line.staff?.[0]?.voices?.[0] ?? []))
+    .filter((line) => line.length);
+}
+
+function verseCountOf(lines: readonly SungNote[][]): number {
+  return Math.max(1, ...lines.map(lyricCount));
+}
+
+/** A line with the words of only one verse belongs to all verses. */
+function lyricIndex(notes: readonly SungNote[], verse: number): number {
+  return lyricCount(notes) === 1 ? 0 : verse;
 }
 
 function notesOf(voice: readonly VoiceItem[]): SungNote[] {

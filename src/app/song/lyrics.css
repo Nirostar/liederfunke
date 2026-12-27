@@ -49,11 +49,30 @@ p {
   min-block-size: 1.3em;
 }
 
+.overhanging .chord {
+  align-self: start;
+  margin-inline-end: -10em;
+}
+
+.syllable > :last-child {
+  display: flex;
+}
+
+/* Fills the gap in a word whose chords need more room than its syllables. */
+.continued > :last-child::after {
+  content: '';
+  flex: 1;
+  background: linear-gradient(currentColor, currentColor) center / min(100%, 0.35em) 0.07em
+    no-repeat;
+}
+
 .sounding {
   background: var(--ember);
   color: var(--on-ember);
 }
 
 .sounding .chord {
+  border-radius: inherit;
+  background: inherit;
   color: inherit;
 }

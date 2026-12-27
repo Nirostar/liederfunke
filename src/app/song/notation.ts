@@ -11,7 +11,9 @@ import {
 } from '@angular/core';
 import type { TuneObject } from 'abcjs';
 import { abcjs } from '../songs/abcjs';
+import { lyricIndexes } from '../songs/lead-sheet';
 import { scrollIntoReadingArea } from './scroll-into-reading-area';
+import { longestLineInBars, splitPhrases } from './split-phrases';
 
 /** Width at which a line with one phrase has comfortable spacing. */
 const PHRASE_WIDTH = 440;
@@ -28,12 +30,16 @@ export class Notation {
   readonly transpose = input(0);
   /** Percentage of the normal size. */
   readonly size = input(100);
+  readonly currentVerse = input(0);
   readonly currentNote = input<number | null>(null);
 
   private readonly paper = viewChild.required<ElementRef<HTMLElement>>('paper');
   private readonly width = signal(0);
   private notes = new Map<number, Element[]>();
+  /** For every note, the element with its words in each verse. Held notes have none. */
+  private words = new Map<number, (Element | undefined)[]>();
   private highlighted: readonly Element[] = [];
+  private sungWord: Element | undefined;
 
   constructor() {
     const host: HTMLElement = inject(ElementRef).nativeElement;
@@ -49,15 +55,33 @@ export class Notation {
 
   private draw(): void {
     if (!this.width()) return;
-    const [tune] = abcjs.renderAbc(this.paper().nativeElement, this.music(), {
+    const normalWidth = Math.max(PHRASE_WIDTH, this.width());
+    let tune = this.drawLines(normalWidth);
+    const scale = this.size() / 100;
+    if (scale !== 1) {
+      const width = this.drawnWidth() / scale;
+      let maxBars = longestLineInBars(tune);
+      tune = this.drawLines(width);
+      while (this.drawnWidth() > width + 1 && maxBars > 1) tune = this.drawLines(width, --maxBars);
+    }
+    this.notes = elementsByPosition(tune);
+    this.words = wordsByPosition(this.notes, lyricIndexes(abcjs.parseOnly(this.music())[0]));
+  }
+
+  private drawLines(width: number, maxBars = Infinity): TuneObject {
+    return abcjs.renderAbc(this.paper().nativeElement, this.music(), {
       add_classes: true,
+      afterParsing: (tune) => {
+        splitPhrases(tune, maxBars);
+        return tune;
+      },
       foregroundColor: 'currentColor',
       paddingleft: 0,
       paddingright: 0,
       paddingtop: 0,
       paddingbottom: 8,
       responsive: 'resize',
-      staffwidth: Math.max(PHRASE_WIDTH, this.width()) / (this.size() / 100),
+      staffwidth: width,
       visualTranspose: this.transpose(),
       format: {
         vocalfont: 'system-ui 15',
@@ -65,8 +89,12 @@ export class Notation {
         tempofont: 'system-ui 12',
         partsfont: 'system-ui 13',
       },
-    });
-    this.notes = elementsByPosition(tune);
+    })[0];
+  }
+
+  /** Lines that need more space than requested make the drawing wider. */
+  private drawnWidth(): number {
+    return this.paper().nativeElement.querySelector('svg')!.viewBox.baseVal.width;
   }
 
   private highlight(): void {
@@ -74,8 +102,39 @@ export class Notation {
     this.highlighted.forEach((element) => element.classList.remove('sounding'));
     this.highlighted = position === null ? [] : (this.notes.get(position) ?? []);
     this.highlighted.forEach((element) => element.classList.add('sounding'));
+
+    this.sungWord?.classList.remove('sung');
+    this.sungWord = position === null ? undefined : this.wordAt(position);
+    this.sungWord?.classList.add('sung');
+
     if (this.highlighted.length) scrollIntoReadingArea(this.highlighted[0]);
   }
+
+  /** While a note is held without its own word, the last word before it is still being sung. */
+  private wordAt(position: number): Element | undefined {
+    const verse = this.currentVerse();
+    return [...this.words]
+      .filter(([start, verses]) => start <= position && verses[verse])
+      .at(-1)?.[1][verse];
+  }
+}
+
+function wordsByPosition(
+  notes: Map<number, Element[]>,
+  lyricIndexes: Map<number, readonly number[]>,
+): Map<number, (Element | undefined)[]> {
+  return new Map(
+    [...notes].map(([start, elements]) => {
+      const lines = elements.flatMap((element) => [
+        ...element.querySelectorAll('.abcjs-lyric tspan'),
+      ]);
+      const verses = lyricIndexes.get(start) ?? [];
+      return [
+        start,
+        verses.map((index) => (lines[index]?.textContent.trim() ? lines[index] : undefined)),
+      ];
+    }),
+  );
 }
 
 function elementsByPosition(tune: TuneObject): Map<number, Element[]> {

@@ -27,6 +27,18 @@ test('all songs are valid ABC with the metadata that shows they are in the publi
   }
 });
 
+test('all verses of a line have a syllable, or a mark for a held note, for the same notes', async () => {
+  for (const { id, abc } of await readSongs('songs')) {
+    abcjs.parseOnly(abc)[0].lines.forEach((line, index) => {
+      const notes = line.staff?.[0].voices[0].filter((item) => item.pitches) ?? [];
+      const verses = Math.max(0, ...notes.map((note) => note.lyric?.length ?? 0));
+      const incomplete = notes.filter((note) => (note.lyric?.length ?? 0) !== verses);
+      const words = incomplete.map((note) => note.lyric?.map(({ syllable }) => syllable));
+      assert.deepEqual(words, [], `${id}, line ${index + 1}: a verse has too few syllables`);
+    });
+  }
+});
+
 test('there is a sound for every note of every song in every key', async () => {
   const PIANO = 0;
   const NYLON_GUITAR = 24;

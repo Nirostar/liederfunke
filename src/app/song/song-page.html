@@ -45,6 +45,7 @@
         [label]="'song.sheetMusic' | transloco: { title: song.title }"
         [transpose]="transpose()"
         [size]="settings.size()"
+        [currentVerse]="player.verse()"
         [currentNote]="player.currentNote()"
       />
     } @else {

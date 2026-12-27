@@ -68,6 +68,23 @@ test('continues with the next verse and stops after the last one', async ({ page
   await expect(page.getByText('Verse 1 of 3')).toBeVisible();
 });
 
+test('colours only the words of the verse that is sung', async ({ page }) => {
+  await page.goto('/songs/ihr-kinderlein-kommet');
+  const colouredVerses = () =>
+    page.locator('app-notation .sounding').evaluate((note) => {
+      const noteColour = getComputedStyle(note.querySelector('.abcjs-notehead')!).fill;
+      return [...note.querySelectorAll('.abcjs-lyric tspan')].flatMap((words, verse) =>
+        getComputedStyle(words).fill === noteColour ? [verse + 1] : [],
+      );
+    });
+  await page.getByRole('button', { name: 'Play' }).click();
+  await expect(page.locator('app-notation .sung')).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect.poll(colouredVerses).toEqual([1]);
+  await page.getByRole('button', { name: 'Next verse' }).click();
+  await expect.poll(colouredVerses).toEqual([2]);
+});
+
 test.describe('with the service worker', () => {
   test.use({ serviceWorkers: 'allow' });
 

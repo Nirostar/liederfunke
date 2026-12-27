@@ -8,7 +8,7 @@ import {
   input,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import type { Verse } from '../songs/lead-sheet';
+import type { Verse, Word } from '../songs/lead-sheet';
 import { scrollIntoReadingArea } from './scroll-into-reading-area';
 
 @Component({
@@ -27,9 +27,11 @@ import { scrollIntoReadingArea } from './scroll-into-reading-area';
           <p [lang]="language()">
             @for (word of line; track $index) {
               <span class="word">
-                @for (syllable of word; track $index) {
+                @for (syllable of word; track $index; let index = $index) {
                   <span
                     class="syllable"
+                    [class.continued]="isContinued(word, index)"
+                    [class.overhanging]="hasRoomForChord(word, index)"
                     [class.sounding]="
                       verseIndex === currentVerse() && syllable.start === soundingSyllable()
                     "
@@ -67,6 +69,18 @@ export class Lyrics {
         .map((syllable) => syllable.start) ?? [];
     return starts.findLast((start) => start <= note) ?? null;
   });
+
+  protected isContinued(word: Word, index: number): boolean {
+    return word.slice(index + 1).some((syllable) => syllable.text);
+  }
+
+  /** Whether the chord can reach over the next syllables without touching the next chord. */
+  protected hasRoomForChord(word: Word, index: number): boolean {
+    const nextChord = word.findIndex((syllable, other) => other > index && syllable.chord);
+    const covered = word.slice(index, nextChord < 0 ? undefined : nextChord);
+    const text = covered.map((syllable) => syllable.text).join('');
+    return covered.length > 1 && text.length > word[index].chord.length;
+  }
 
   constructor() {
     const host: HTMLElement = inject(ElementRef).nativeElement;

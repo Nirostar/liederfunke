@@ -38,6 +38,10 @@ The app SHALL let the reader enlarge and reduce the song, and SHALL remember the
 - **WHEN** a person enlarges the lyrics
 - **THEN** long lines wrap and each chord stays above its syllable
 
+#### Scenario: Enlarged sheet music
+- **WHEN** a person enlarges the sheet music and a phrase no longer fits the width of the screen
+- **THEN** the phrase continues on a new line after a bar line, and every phrase still starts on a new line
+
 ### Requirement: Light and dark appearance
 The app SHALL follow the appearance of the device and allow a fixed light or dark appearance.
 
