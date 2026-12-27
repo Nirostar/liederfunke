@@ -5,6 +5,7 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
+import { addSessions, readPublicUrl } from './sessions.mjs';
 import { readSongs } from './songs.mjs';
 
 const compress = promisify(gzip);
@@ -94,10 +95,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 8080);
   const songFolder = resolve(process.env.SONGS_DIR ?? 'songs');
   const appFolder = resolve(process.env.APP_DIR ?? 'dist/liederfunke/browser');
+  const publicUrl = readPublicUrl(process.env.PUBLIC_URL);
   const server = await createSongbookServer({ appFolder, songFolder });
+  const sessions = addSessions(server, { publicUrl });
   server.listen(port, () =>
     console.log(`Liederfunke listens on port ${port} and reads songs from ${songFolder}`),
   );
   for (const signal of ['SIGINT', 'SIGTERM'])
-    process.on(signal, () => server.close(() => process.exit(0)));
+    process.on(signal, () => {
+      sessions.close();
+      server.close(() => process.exit(0));
+    });
 }

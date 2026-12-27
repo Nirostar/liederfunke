@@ -17,6 +17,11 @@ import { Icon } from '../ui/icon';
           @case ('failed') {
             {{ 'player.failed' | transloco }}
           }
+          @default {
+            @if (offline()) {
+              {{ 'session.noConnection' | transloco }}
+            }
+          }
         }
       </p>
       <input
@@ -76,6 +81,8 @@ import { Icon } from '../ui/icon';
 export class PlayerBar {
   readonly player = input.required<Player>();
   readonly verseCount = input.required<number>();
+  /** Whether this phone leads a session without reaching it. */
+  readonly offline = input(false);
   protected readonly percent = computed(() => this.player().position() * 100);
   protected readonly roundedPercent = computed(() => Math.round(this.percent()));
 }

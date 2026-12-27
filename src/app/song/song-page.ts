@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   effect,
   inject,
   input,
@@ -11,7 +12,11 @@ import {
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Player } from '../player/player';
+import { Moment, Place } from '../player/moment';
+import { Performance, Player } from '../player/player';
+import type { SessionState } from '../session/messages';
+import { Session } from '../session/session';
+import { SessionSheet } from '../session/session-sheet';
 import { keepScreenOnWhileOpen } from '../settings/screen-wake-lock';
 import { Settings, SONG_VIEWS } from '../settings/settings';
 import { abcjs } from '../songs/abcjs';
@@ -20,6 +25,7 @@ import { preludeOf } from '../songs/prelude';
 import { SongLibrary } from '../songs/song-library';
 import { Icon } from '../ui/icon';
 import { AdjustSheet } from './adjust-sheet';
+import { FollowerBar } from './follower-bar';
 import { Lyrics } from './lyrics';
 import { Notation } from './notation';
 import { PlayerBar } from './player-bar';
@@ -28,7 +34,17 @@ const ORIGINAL_TEMPO = 100;
 
 @Component({
   selector: 'app-song-page',
-  imports: [AdjustSheet, Icon, Lyrics, Notation, PlayerBar, RouterLink, TranslocoPipe],
+  imports: [
+    AdjustSheet,
+    FollowerBar,
+    Icon,
+    Lyrics,
+    Notation,
+    PlayerBar,
+    RouterLink,
+    SessionSheet,
+    TranslocoPipe,
+  ],
   providers: [Player],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './song-page.html',
@@ -40,6 +56,8 @@ export default class SongPage {
   protected readonly library = inject(SongLibrary);
   protected readonly settings = inject(Settings);
   protected readonly player = inject(Player);
+  protected readonly session = inject(Session);
+  protected readonly follows = computed(() => this.session.role() === 'follower');
   protected readonly views = SONG_VIEWS;
 
   protected readonly song = computed(() => this.library.find(this.id()));
@@ -59,6 +77,20 @@ export default class SongPage {
     const song = this.song();
     return song ? preludeOf(song) : null;
   });
+  private readonly performance = computed<Performance | null>(() => {
+    const song = this.song();
+    return (
+      (song && {
+        music: song.music,
+        prelude: this.playPrelude() ? this.prelude() : null,
+        verses: this.verses().length,
+        transpose: this.transpose(),
+        melody: this.settings.playMelody(),
+        tempo: this.tempo(),
+      }) ??
+      null
+    );
+  });
   protected readonly key = computed(() => {
     const tune = this.tune();
     return tune ? keyOf(tune) : { note: '', minor: false };
@@ -69,18 +101,76 @@ export default class SongPage {
     const title = inject(Title);
     effect(() => title.setTitle(this.song()?.title ?? 'Liederfunke'));
     effect(() => {
-      const song = this.song();
-      if (!song) return;
-      const performance = {
-        music: song.music,
-        prelude: this.playPrelude() ? this.prelude() : null,
-        verses: this.verses().length,
-        transpose: this.transpose(),
-        melody: this.settings.playMelody(),
-        tempo: this.tempo(),
-      };
-      untracked(() => this.player.configure(performance));
+      const performance = this.performance();
+      if (performance) untracked(() => this.player.configure(performance));
     });
+    effect(() => {
+      if (this.session.role() === 'none') untracked(() => this.player.stopFollowing());
+    });
+    effect(() => this.showPlaceOfLeader());
+    effect(() => this.takeOverFromPreviousLeader());
+    effect(() => {
+      const state = this.sessionState(this.player.moment());
+      if (state && this.session.canPublish()) untracked(() => this.session.publish(state));
+    });
+    inject(DestroyRef).onDestroy(() => this.showPauseToFollowers());
+  }
+
+  /** Followers must not continue with a song that the leader no longer plays for them. */
+  protected showPauseToFollowers(): void {
+    if (!this.song()) return;
+    const { part, position }: Place = this.player.place();
+    const state = this.sessionState({ part, position, playing: false, time: performance.now() });
+    if (state) this.session.publish(state);
+  }
+
+  private showPlaceOfLeader(): void {
+    const state = this.session.state();
+    if (!this.follows() || !this.song()) return;
+    const moment = state && this.momentIn(state);
+    untracked(() => {
+      if (moment) this.adopt(state);
+      this.player.follow(moment ?? { ...this.player.place(), playing: false, time: 0 });
+    });
+  }
+
+  private takeOverFromPreviousLeader(): void {
+    const state = this.session.inherited();
+    const moment = state && this.momentIn(state);
+    if (!moment) return;
+    untracked(() => {
+      this.adopt(state);
+      this.player.stopAt(moment);
+      this.session.inherited.set(null);
+    });
+  }
+
+  /** The place on the clock of this phone, if the state belongs to the open song. */
+  private momentIn({ song, playing, part, position, at }: SessionState): Moment | null {
+    const time = this.session.toLocalTime(at);
+    if (time === null || song !== this.song()?.id) return null;
+    return { playing, part, position, time };
+  }
+
+  private adopt({ transpose, tempo }: SessionState): void {
+    this.transpose.set(transpose);
+    this.tempo.set(tempo);
+    this.playPrelude.set(true);
+    this.player.configure(this.performance()!);
+  }
+
+  private sessionState({ playing, part, position, time }: Moment): SessionState | null {
+    const song = this.song();
+    if (!song) return null;
+    return {
+      song: song.id,
+      transpose: this.transpose(),
+      tempo: this.tempo(),
+      playing,
+      part,
+      position,
+      at: this.session.toServerTime(time),
+    };
   }
 
   protected resetKeyAndTempo(): void {

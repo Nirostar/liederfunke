@@ -46,6 +46,14 @@ h1 {
   display: block;
 }
 
+.buttons {
+  display: flex;
+}
+
+.active {
+  color: var(--ember);
+}
+
 .extra-verses section {
   position: relative;
   padding-inline-start: 1.875em;

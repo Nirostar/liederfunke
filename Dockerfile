@@ -8,7 +8,8 @@ RUN npm run build
 FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production PORT=8080 SONGS_DIR=/songs APP_DIR=/app/browser
-COPY server/server.mjs server/songs.mjs ./server/
+COPY server/server.mjs server/sessions.mjs server/songs.mjs ./server/
+COPY --from=build /app/node_modules/ws ./node_modules/ws
 COPY --from=build /app/dist/liederfunke/browser ./browser
 COPY songs /songs
 USER node

@@ -1,0 +1,44 @@
+/** The prelude, or the index of a verse. */
+export type Part = 'prelude' | number;
+
+export interface Place {
+  readonly part: Part;
+  /** Position within the part from 0 to 1. */
+  readonly position: number;
+}
+
+/** Where the music is at a certain time. */
+export interface Moment extends Place {
+  readonly playing: boolean;
+  /** Milliseconds on the clock of this phone. */
+  readonly time: number;
+}
+
+/** Durations in milliseconds. */
+export interface Lengths {
+  readonly prelude: number;
+  readonly verse: number;
+  readonly verses: number;
+}
+
+export const BEGINNING: Place = { part: 0, position: 0 };
+
+/** The place that is reached at another time, or null when the song has ended by then. */
+export function placeAt(moment: Moment, lengths: Lengths, time: number): Place | null {
+  const { playing, part, position } = moment;
+  if (!playing)
+    return { part: part === 'prelude' ? 0 : Math.min(part, lengths.verses - 1), position };
+
+  let elapsed = Math.max(0, time - moment.time);
+  let verse = part === 'prelude' ? 0 : part;
+  if (part === 'prelude') {
+    elapsed += position * lengths.prelude;
+    if (elapsed < lengths.prelude) return { part, position: elapsed / lengths.prelude };
+    elapsed -= lengths.prelude;
+  } else {
+    elapsed += position * lengths.verse;
+  }
+  verse += Math.floor(elapsed / lengths.verse);
+  if (verse >= lengths.verses) return null;
+  return { part: verse, position: (elapsed % lengths.verse) / lengths.verse };
+}

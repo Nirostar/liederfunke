@@ -4,7 +4,7 @@
   "scripts": {
     "songs": "node server/songs.mjs songs public/songs.json",
     "prestart": "npm run songs",
-    "start": "ng serve",
+    "start": "ng serve --proxy-config proxy.conf.json",
     "prebuild": "npm run songs",
     "build": "ng build",
     "serve": "node server/server.mjs",
@@ -28,8 +28,10 @@
     "@angular/service-worker": "^22.3.4",
     "@jsverse/transloco": "^8.4.1",
     "abcjs": "^6.7.3",
+    "qrcode-generator": "^2.0.4",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@angular/build": "^22.3.2",
@@ -38,6 +40,7 @@
     "@fission-ai/openspec": "^2.4.2",
     "@playwright/test": "^1.66.1",
     "jsdom": "^31.0.0",
+    "jsqr": "^1.4.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"

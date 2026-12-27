@@ -3,6 +3,15 @@
     <h1>{{ 'library.title' | transloco }}</h1>
     <button
       type="button"
+      class="icon-button session"
+      [class.active]="session.role() !== 'none'"
+      [attr.aria-label]="'session.open' | transloco"
+      (click)="sessionSheet.open()"
+    >
+      <app-icon name="session" />
+    </button>
+    <button
+      type="button"
       class="icon-button"
       [attr.aria-label]="'settings.open' | transloco"
       (click)="settingsSheet.open()"
@@ -10,54 +19,71 @@
       <app-icon name="settings" />
     </button>
   </div>
-  <search>
-    <app-icon name="search" />
-    <input
-      #search
-      type="search"
-      autocomplete="off"
-      enterkeyhint="search"
-      [value]="query()"
-      [placeholder]="'library.search' | transloco"
-      [attr.aria-label]="'library.search' | transloco"
-      (input)="query.set(search.value)"
-      (keydown.enter)="search.blur()"
-    />
-  </search>
+  @if (session.role() !== 'follower') {
+    <search>
+      <app-icon name="search" />
+      <input
+        #search
+        type="search"
+        autocomplete="off"
+        enterkeyhint="search"
+        [value]="query()"
+        [placeholder]="'library.search' | transloco"
+        [attr.aria-label]="'library.search' | transloco"
+        (input)="query.set(search.value)"
+        (keydown.enter)="search.blur()"
+      />
+    </search>
+  }
 </header>
 
 <main>
-  @switch (library.state()) {
-    @case ('loading') {
-      <p role="status">{{ 'library.loading' | transloco }}</p>
-    }
-    @case ('failed') {
-      <p role="alert">{{ 'library.failed' | transloco }}</p>
-      <button type="button" class="primary-button" (click)="library.load()">
-        {{ 'library.retry' | transloco }}
+  @if (session.role() === 'follower') {
+    <p role="status">
+      {{ (session.connected() ? 'session.waiting' : 'session.noConnection') | transloco }}
+    </p>
+    <button type="button" class="text-button" (click)="session.leave()">
+      {{ 'session.leave' | transloco }}
+    </button>
+  } @else {
+    @if (session.canRejoin()) {
+      <button type="button" class="primary-button rejoin" (click)="session.rejoin()">
+        {{ 'session.rejoin' | transloco }}
       </button>
     }
-    @case ('ready') {
-      <ul>
-        @for (song of matches(); track song.id) {
-          <li [lang]="song.language">
-            <a [routerLink]="['/songs', song.id]">
-              <span class="song-title">{{ song.title }}</span>
-              <span class="first-line">{{ song.firstLine }}</span>
-            </a>
-          </li>
-        } @empty {
-          <li class="empty" role="status">
-            {{
-              query()
-                ? ('library.noMatch' | transloco: { query: query() })
-                : ('library.empty' | transloco)
-            }}
-          </li>
-        }
-      </ul>
+    @switch (library.state()) {
+      @case ('loading') {
+        <p role="status">{{ 'library.loading' | transloco }}</p>
+      }
+      @case ('failed') {
+        <p role="alert">{{ 'library.failed' | transloco }}</p>
+        <button type="button" class="primary-button" (click)="library.load()">
+          {{ 'library.retry' | transloco }}
+        </button>
+      }
+      @case ('ready') {
+        <ul>
+          @for (song of matches(); track song.id) {
+            <li [lang]="song.language">
+              <a [routerLink]="['/songs', song.id]" queryParamsHandling="preserve">
+                <span class="song-title">{{ song.title }}</span>
+                <span class="first-line">{{ song.firstLine }}</span>
+              </a>
+            </li>
+          } @empty {
+            <li class="empty" role="status">
+              {{
+                query()
+                  ? ('library.noMatch' | transloco: { query: query() })
+                  : ('library.empty' | transloco)
+              }}
+            </li>
+          }
+        </ul>
+      }
     }
   }
 </main>
 
 <app-settings-sheet #settingsSheet />
+<app-session-sheet #sessionSheet />

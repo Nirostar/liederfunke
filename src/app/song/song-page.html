@@ -1,5 +1,9 @@
 <header>
-  <a class="icon-button" routerLink="/" [attr.aria-label]="'song.back' | transloco"
+  <a
+    class="icon-button"
+    routerLink="/"
+    queryParamsHandling="preserve"
+    [attr.aria-label]="'song.back' | transloco"
     ><app-icon name="back"
   /></a>
   @if (song()) {
@@ -17,14 +21,25 @@
         </label>
       }
     </fieldset>
-    <button
-      type="button"
-      class="icon-button"
-      [attr.aria-label]="'adjust.open' | transloco"
-      (click)="adjustSheet.open()"
-    >
-      <app-icon name="settings" />
-    </button>
+    <div class="buttons">
+      <button
+        type="button"
+        class="icon-button"
+        [class.active]="session.role() !== 'none'"
+        [attr.aria-label]="'session.open' | transloco"
+        (click)="sessionSheet.open()"
+      >
+        <app-icon name="session" />
+      </button>
+      <button
+        type="button"
+        class="icon-button"
+        [attr.aria-label]="'adjust.open' | transloco"
+        (click)="adjustSheet.open()"
+      >
+        <app-icon name="settings" />
+      </button>
+    </div>
   }
 </header>
 
@@ -77,14 +92,24 @@
 </main>
 
 @if (song()) {
-  <app-player-bar [player]="player" [verseCount]="verses().length" />
+  @if (follows()) {
+    <app-follower-bar [player]="player" [verseCount]="verses().length" />
+  } @else {
+    <app-player-bar
+      [player]="player"
+      [verseCount]="verses().length"
+      [offline]="session.role() === 'leader' && !session.connected()"
+    />
+  }
 }
 <app-adjust-sheet
   #adjustSheet
   [keySignature]="key()"
   [(transpose)]="transpose"
   [(tempo)]="tempo"
+  [follows]="follows()"
   [hasPrelude]="prelude() !== null"
   [(playPrelude)]="playPrelude"
   (resetRequested)="resetKeyAndTempo()"
 />
+<app-session-sheet #sessionSheet (leaving)="showPauseToFollowers()" />

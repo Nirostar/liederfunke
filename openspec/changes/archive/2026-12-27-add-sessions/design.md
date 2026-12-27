@@ -34,7 +34,7 @@ The app keeps its whole state in the browser. The server only delivers files. Th
 | Server to client | `{ type: "time", sent, server }` | Answer with the time of the server |
 | Server to client | `{ type: "people", count, hasLeader }`                                                              | Somebody came or left                                   |
 
-`state` consists of `song`, `transpose`, `tempo`, `playing`, `part` (`"prelude"` or the number of the verse) `position` from 0 to 1, and `at`, the server time to which the position belongs. The leader sends it after every change and at the start of every verse, and every few seconds during playback. The server also sends pings, to notice phones that disappeared.
+`state` consists of `song`, `transpose`, `tempo`, `playing`, `part` (`"prelude"` or the number of the verse), `position` from 0 to 1, and `at`, the server time to which the position belongs. The leader sends it after every change and at the start of every verse. Because positions refer to the time of the server, it does not need to repeat them. The server also sends pings, to notice phones that disappeared.
 
 **Positions refer to the time of the server.** The leader does not send "at 40 percent" but "at 40 percent at server time X". Every follower calculates the current position from it, so a message that arrives late does not shift anything.
 
@@ -42,7 +42,7 @@ The app keeps its whole state in the browser. The server only delivers files. Th
 
 **A follower corrects its position only from 80 milliseconds on.** Smaller differences are not visible, and constant corrections would make the highlight restless.
 
-**The address decides who leads, and a term covers what the address cannot.** A leader who is connected during a takeover loses `leader=true` from the address, so a reload needs nothing else. A phone that is offline or locked at that moment cannot change its address. It would return with `leader=true` and take the lead back, also when the browser had closed the tab in the background and loads it again. Therefore every change of the leader increases a number, the term. The tab remembers its term in `sessionStorage` and presents it when it returns, and the server only accepts the current one. Without a remembered term, `leader=true` claims the lead.
+**The address decides who leads, and a term covers what the address cannot.** A leader who is connected during a takeover loses `leader=true` from the address, so a reload needs nothing else. A phone that is offline or locked at that moment cannot change its address. It would return with `leader=true` and take the lead back, also when the browser had closed the tab in the background and loads it again. Therefore every change of the leader increases a number, the term. It contains the time, so that it also increases when the server was restarted. The tab remembers its term in `sessionStorage` and presents it when it returns, and the server only accepts the current one. Without a remembered term, `leader=true` claims the lead.
 
 **A takeover pauses playback.** The new leader's phone may only play after a tap, and the old one must be silent. One tap on "Play" continues at the same place.
 

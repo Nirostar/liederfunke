@@ -13,7 +13,7 @@ Songs live in their own git repository, which is mounted as a volume. The server
 
 ## Setlists
 
-Choose songs and an order for an evening, swipe to the next song, and later let all phones follow one leader.
+Choose songs and an order for an evening, swipe to the next song, also within a session.
 
 ## Better accompaniment as MP3
 

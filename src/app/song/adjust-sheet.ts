@@ -20,31 +20,33 @@ const MAX_TRANSPOSE = 6;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-sheet [heading]="'adjust.title' | transloco">
-      <div class="stepper" role="group" [attr.aria-label]="'adjust.key' | transloco">
-        <span>{{ 'adjust.key' | transloco }}</span>
-        <button
-          type="button"
-          class="icon-button"
-          [disabled]="transpose() <= -maxTranspose"
-          [attr.aria-label]="'adjust.lower' | transloco"
-          (click)="transpose.set(transpose() - 1)"
-        >
-          <app-icon name="minus" />
-        </button>
-        <output data-testid="key">{{
-          (keySignature().minor ? 'adjust.minor' : 'adjust.major')
-            | transloco: { note: keySignature().note }
-        }}</output>
-        <button
-          type="button"
-          class="icon-button"
-          [disabled]="transpose() >= maxTranspose"
-          [attr.aria-label]="'adjust.raise' | transloco"
-          (click)="transpose.set(transpose() + 1)"
-        >
-          <app-icon name="plus" />
-        </button>
-      </div>
+      @if (!follows()) {
+        <div class="stepper" role="group" [attr.aria-label]="'adjust.key' | transloco">
+          <span>{{ 'adjust.key' | transloco }}</span>
+          <button
+            type="button"
+            class="icon-button"
+            [disabled]="transpose() <= -maxTranspose"
+            [attr.aria-label]="'adjust.lower' | transloco"
+            (click)="transpose.set(transpose() - 1)"
+          >
+            <app-icon name="minus" />
+          </button>
+          <output data-testid="key">{{
+            (keySignature().minor ? 'adjust.minor' : 'adjust.major')
+              | transloco: { note: keySignature().note }
+          }}</output>
+          <button
+            type="button"
+            class="icon-button"
+            [disabled]="transpose() >= maxTranspose"
+            [attr.aria-label]="'adjust.raise' | transloco"
+            (click)="transpose.set(transpose() + 1)"
+          >
+            <app-icon name="plus" />
+          </button>
+        </div>
+      }
       <div class="stepper" role="group" [attr.aria-label]="'adjust.size' | transloco">
         <span>{{ 'adjust.size' | transloco }}</span>
         <button
@@ -67,48 +69,50 @@ const MAX_TRANSPOSE = 6;
           <app-icon name="plus" />
         </button>
       </div>
-      <div class="tempo">
-        <label for="tempo">{{ 'adjust.tempo' | transloco }}</label>
-        <output>{{ shownTempo.value }} %</output>
-        <input
-          #shownTempo
-          id="tempo"
-          type="range"
-          min="50"
-          max="150"
-          step="5"
-          [value]="tempo()"
-          [attr.aria-valuetext]="shownTempo.value + ' %'"
-          (input)="(shownTempo.value)"
-          (change)="tempo.set(shownTempo.valueAsNumber)"
-        />
-      </div>
-      <label class="switch">
-        {{ 'adjust.melody' | transloco }}
-        <input
-          type="checkbox"
-          [checked]="settings.playMelody()"
-          (change)="settings.playMelody.set(!settings.playMelody())"
-        />
-      </label>
-      @if (hasPrelude()) {
+      @if (!follows()) {
+        <div class="tempo">
+          <label for="tempo">{{ 'adjust.tempo' | transloco }}</label>
+          <output>{{ shownTempo.value }} %</output>
+          <input
+            #shownTempo
+            id="tempo"
+            type="range"
+            min="50"
+            max="150"
+            step="5"
+            [value]="tempo()"
+            [attr.aria-valuetext]="shownTempo.value + ' %'"
+            (input)="(shownTempo.value)"
+            (change)="tempo.set(shownTempo.valueAsNumber)"
+          />
+        </div>
         <label class="switch">
-          {{ 'adjust.prelude' | transloco }}
+          {{ 'adjust.melody' | transloco }}
           <input
             type="checkbox"
-            [checked]="playPrelude()"
-            (change)="playPrelude.set(!playPrelude())"
+            [checked]="settings.playMelody()"
+            (change)="settings.playMelody.set(!settings.playMelody())"
           />
         </label>
+        @if (hasPrelude()) {
+          <label class="switch">
+            {{ 'adjust.prelude' | transloco }}
+            <input
+              type="checkbox"
+              [checked]="playPrelude()"
+              (change)="playPrelude.set(!playPrelude())"
+            />
+          </label>
+        }
+        <button
+          type="button"
+          class="text-button"
+          [disabled]="transpose() === 0 && tempo() === 100"
+          (click)="resetRequested.emit()"
+        >
+          {{ 'adjust.reset' | transloco }}
+        </button>
       }
-      <button
-        type="button"
-        class="text-button"
-        [disabled]="transpose() === 0 && tempo() === 100"
-        (click)="resetRequested.emit()"
-      >
-        {{ 'adjust.reset' | transloco }}
-      </button>
     </app-sheet>
   `,
   styles: `
@@ -138,6 +142,8 @@ export class AdjustSheet {
   readonly keySignature = input.required<{ note: string; minor: boolean }>();
   readonly transpose = model.required<number>();
   readonly tempo = model.required<number>();
+  /** Whether a leader decides about key and playback. */
+  readonly follows = input.required<boolean>();
   readonly hasPrelude = input.required<boolean>();
   readonly playPrelude = model.required<boolean>();
   readonly resetRequested = output();

@@ -4,6 +4,7 @@ A songbook for singing together, on the phone in your hand. Sheet music, lyrics 
 
 - Sheet music and lyrics with chords, in any key and size
 - Plays piano and guitar, follows along in the song, and can leave the melody to you
+- Sing together: all phones follow the song and place of one leader
 - Works offline after the first visit
 - Songs are plain [ABC](https://abcnotation.com/) text files in a folder
 - English and German, light and dark
@@ -50,6 +51,25 @@ Everything that ABC has no standard field for stands in a comment `% key: value`
 | `"G"G2 A2 B2 \| "D"A6 \|`       | These notes. Several `% prelude:` lines are joined |
 | `NONE`                          | None                                               |
 
+### Sing together
+
+Start a session with the button at the top, and let the others scan the QR code. Everybody sees the song, key and place of the leader, and only the phone of the leader plays. "Hand over the lead" shows a second link, which makes whoever opens it the new leader.
+
+- All phones must reach the server. Without internet, a small server with its own Wi-Fi is enough.
+- The invitation contains the address in the browser of the leader. If the others need a different one, set it with the environment variable `PUBLIC_URL`, for example `PUBLIC_URL=http://192.168.1.5:8080`.
+- Whoever knows the link can join and also take over the lead. There is no other protection.
+- A reverse proxy must pass on WebSockets at `/session` and keep the `Host` header. Caddy does so by itself. For nginx:
+
+```nginx
+location /session {
+  proxy_pass http://liederfunke:8080;
+  proxy_http_version 1.1;
+  proxy_set_header Host $http_host;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection "upgrade";
+}
+```
+
 ### Good to know
 
 - Offline use and installation need HTTPS, for example through a reverse proxy.
@@ -64,6 +84,8 @@ Needs Node.js 24.
 npm install
 npm start
 ```
+
+Sessions need the server as well: run `npm run build` once and keep `npm run serve` running next to `npm start`.
 
 `npm test` runs the fast tests. `npm run build` followed by `npm run test:e2e` tests the app on phone-sized screens.
 
