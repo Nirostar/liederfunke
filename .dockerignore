@@ -1,0 +1,10 @@
+.angular
+.git
+.vscode
+dist
+local
+node_modules
+playwright-report
+public/songs.json
+test-results
+*.local.md

@@ -1,0 +1,9 @@
+services:
+  liederfunke:
+    build: .
+    image: liederfunke
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    volumes:
+      - ./songs:/songs:ro

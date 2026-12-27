@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+:host ::ng-deep svg {
+  display: block;
+}
+
+:host ::ng-deep .sounding {
+  color: var(--ember);
+  fill: var(--ember);
+}

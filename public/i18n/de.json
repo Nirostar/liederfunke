@@ -1,0 +1,59 @@
+{
+  "library": {
+    "title": "Liederbuch",
+    "search": "Titel und Texte durchsuchen",
+    "loading": "Lieder werden geladen …",
+    "failed": "Die Lieder konnten nicht geladen werden. Prüfe die Verbindung zum Liederbuch-Server.",
+    "retry": "Nochmal versuchen",
+    "empty": "Es gibt noch keine Lieder.",
+    "noMatch": "Kein Lied enthält „{{query}}“."
+  },
+  "song": {
+    "back": "Zurück zu allen Liedern",
+    "notFound": "Dieses Lied gibt es nicht.",
+    "view": "Ansicht",
+    "notes": "Noten",
+    "lyrics": "Text",
+    "verse": "Strophe {{label}}",
+    "music": "Musik: {{name}}",
+    "words": "Text: {{name}}",
+    "sheetMusic": "Noten zu {{title}}"
+  },
+  "player": {
+    "label": "Player",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "loading": "Klänge werden geladen …",
+    "failed": "Die Klänge konnten nicht geladen werden. Prüfe die Verbindung und öffne die App neu.",
+    "position": "Position in der Strophe",
+    "verse": "Strophe {{current}} von {{total}}",
+    "previousVerse": "Vorherige Strophe",
+    "nextVerse": "Nächste Strophe"
+  },
+  "adjust": {
+    "open": "Tonart, Tempo und Größe",
+    "title": "Lied anpassen",
+    "key": "Tonart",
+    "major": "{{note}}-Dur",
+    "minor": "{{note}}-Moll",
+    "lower": "Tiefer",
+    "raise": "Höher",
+    "size": "Größe",
+    "smaller": "Kleiner",
+    "larger": "Größer",
+    "tempo": "Tempo",
+    "melody": "Melodie mitspielen",
+    "reset": "Ursprüngliche Tonart und Tempo"
+  },
+  "settings": {
+    "open": "Einstellungen",
+    "title": "Einstellungen",
+    "language": "Sprache",
+    "appearance": "Darstellung",
+    "system": "Automatisch",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "keepScreenOn": "Bildschirm anlassen, solange ein Lied offen ist"
+  },
+  "close": "Fertig"
+}

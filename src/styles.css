@@ -1,0 +1,158 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f7f5, #101a18);
+  --raised: light-dark(#ffffff, #1a2725);
+  --text: light-dark(#14211e, #e4ece9);
+  --muted: light-dark(#50625d, #9db0aa);
+  --line: light-dark(#d3ddd9, #30413d);
+  --chord: light-dark(#14614c, #7fd0b4);
+  --ember: light-dark(#b5420a, #ff9d4d);
+  --on-ember: light-dark(#ffffff, #241203);
+  --title-font: ui-serif, 'Iowan Old Style', Georgia, serif;
+  --top-bar: calc(3.5rem + env(safe-area-inset-top, 0px));
+  --player-bar: calc(7rem + env(safe-area-inset-bottom, 0px));
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+}
+
+html {
+  scroll-padding-block: var(--top-bar) var(--player-bar);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+  overflow-wrap: break-word;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+
+:disabled {
+  opacity: 0.35;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon-button,
+.text-button,
+.primary-button {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.text-button {
+  color: var(--chord);
+  font-weight: 600;
+}
+
+.primary-button {
+  padding-inline: 1.25rem;
+  background: var(--ember);
+  color: var(--on-ember);
+  font-weight: 600;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0.5rem 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  margin-block-end: 0.25rem;
+}
+
+.segments {
+  display: flex;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border-radius: 0.75rem;
+  background: var(--line);
+}
+
+.segments label {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
+  border-radius: 0.625rem;
+  cursor: pointer;
+}
+
+.segments label:has(:checked) {
+  background: var(--raised);
+  font-weight: 600;
+}
+
+.segments label:has(:focus-visible) {
+  outline: 2px solid var(--ember);
+}
+
+.segments input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-block-size: 3.5rem;
+}
+
+.switch input {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  accent-color: var(--ember);
+}
+
+input[type='range'] {
+  inline-size: 100%;
+  block-size: 2.75rem;
+  margin-block: 0;
+  accent-color: var(--ember);
+}

@@ -1,0 +1,11 @@
+dist
+.angular
+public/songs.json
+package-lock.json
+.claude
+.agents
+local
+openspec
+test-results
+playwright-report
+AGENTS.local.md

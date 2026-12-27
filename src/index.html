@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Liederfunke</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="A mobile songbook with sheet music, chords and accompaniment"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Runs before the first paint so that a fixed appearance does not flash.
+      try {
+        const appearance = JSON.parse(localStorage.getItem('liederfunke.appearance'));
+        if (appearance === 'light' || appearance === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = appearance;
+        }
+      } catch {}
+    </script>
+    <meta name="theme-color" content="#f4f7f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101a18" media="(prefers-color-scheme: dark)" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

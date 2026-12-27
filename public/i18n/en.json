@@ -1,0 +1,59 @@
+{
+  "library": {
+    "title": "Songbook",
+    "search": "Search titles and lyrics",
+    "loading": "Loading songs …",
+    "failed": "The songs could not be loaded. Check the connection to the songbook server.",
+    "retry": "Try again",
+    "empty": "There are no songs yet.",
+    "noMatch": "No song contains “{{query}}”."
+  },
+  "song": {
+    "back": "Back to all songs",
+    "notFound": "This song does not exist.",
+    "view": "View",
+    "notes": "Notes",
+    "lyrics": "Lyrics",
+    "verse": "Verse {{label}}",
+    "music": "Music: {{name}}",
+    "words": "Words: {{name}}",
+    "sheetMusic": "Sheet music for {{title}}"
+  },
+  "player": {
+    "label": "Player",
+    "play": "Play",
+    "pause": "Pause",
+    "loading": "Loading sound …",
+    "failed": "The sound could not be loaded. Check the connection and open the app again.",
+    "position": "Position in the verse",
+    "verse": "Verse {{current}} of {{total}}",
+    "previousVerse": "Previous verse",
+    "nextVerse": "Next verse"
+  },
+  "adjust": {
+    "open": "Key, tempo and size",
+    "title": "Adjust song",
+    "key": "Key",
+    "major": "{{note}} major",
+    "minor": "{{note}} minor",
+    "lower": "Lower the key",
+    "raise": "Raise the key",
+    "size": "Size",
+    "smaller": "Smaller",
+    "larger": "Larger",
+    "tempo": "Tempo",
+    "melody": "Play the melody",
+    "reset": "Original key and tempo"
+  },
+  "settings": {
+    "open": "Settings",
+    "title": "Settings",
+    "language": "Language",
+    "appearance": "Appearance",
+    "system": "Automatic",
+    "light": "Light",
+    "dark": "Dark",
+    "keepScreenOn": "Keep the screen on while a song is open"
+  },
+  "close": "Done"
+}

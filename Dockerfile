@@ -1,0 +1,17 @@
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY . .
+RUN npm run build
+
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production PORT=8080 SONGS_DIR=/songs APP_DIR=/app/browser
+COPY server/server.mjs server/songs.mjs ./server/
+COPY --from=build /app/dist/liederfunke/browser ./browser
+COPY songs /songs
+USER node
+EXPOSE 8080
+HEALTHCHECK CMD wget -q --spider http://127.0.0.1:8080/songs.json || exit 1
+CMD ["node", "server/server.mjs"]

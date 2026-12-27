@@ -1,0 +1,8 @@
+schema: spec-driven
+
+context: |
+  Liederfunke is a self-hosted, mobile-first songbook for singing together, at a campfire or at home.
+  The main situation is a phone held in one hand, in the dark, without reception.
+  ABC 2.1 text files are the only source of truth for songs. Everything else is derived from them.
+  Code, specs and commit messages are in English. Every text in the interface is translatable.
+  Only songs in the public domain may be added to this repository.

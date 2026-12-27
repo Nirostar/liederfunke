@@ -1,0 +1,87 @@
+<header>
+  <a class="icon-button" routerLink="/" [attr.aria-label]="'song.back' | transloco"
+    ><app-icon name="back"
+  /></a>
+  @if (song()) {
+    <fieldset class="segments">
+      <legend class="visually-hidden">{{ 'song.view' | transloco }}</legend>
+      @for (view of views; track view) {
+        <label>
+          <input
+            type="radio"
+            name="view"
+            [checked]="settings.view() === view"
+            (change)="settings.view.set(view)"
+          />
+          {{ 'song.' + view | transloco }}
+        </label>
+      }
+    </fieldset>
+    <button
+      type="button"
+      class="icon-button"
+      [attr.aria-label]="'adjust.open' | transloco"
+      (click)="adjustSheet.open()"
+    >
+      <app-icon name="settings" />
+    </button>
+  }
+</header>
+
+<main>
+  @if (song(); as song) {
+    <h1 [lang]="song.language">{{ song.title }}</h1>
+    <p class="authors">
+      @if (song.composer) {
+        <span>{{ 'song.music' | transloco: { name: song.composer } }}</span>
+      }
+      @if (song.lyricist) {
+        <span>{{ 'song.words' | transloco: { name: song.lyricist } }}</span>
+      }
+    </p>
+    @if (settings.view() === 'notes') {
+      <app-notation
+        [music]="song.music"
+        [label]="'song.sheetMusic' | transloco: { title: song.title }"
+        [transpose]="transpose()"
+        [size]="settings.size()"
+        [currentNote]="player.currentNote()"
+      />
+    } @else {
+      <app-lyrics
+        [verses]="verses()"
+        [language]="song.language"
+        [size]="settings.size()"
+        [currentVerse]="player.verse()"
+        [currentNote]="player.currentNote()"
+      />
+    }
+    <div class="extra-verses" [lang]="song.language" [style.font-size.%]="settings.size()">
+      @for (verse of song.extraVerses; track $index) {
+        <section>
+          <span class="label">{{ verse.label }}</span>
+          @for (line of verse.lines; track $index) {
+            <p>{{ line }}</p>
+          }
+        </section>
+      }
+    </div>
+  } @else if (library.state() === 'loading') {
+    <p role="status">{{ 'library.loading' | transloco }}</p>
+  } @else {
+    <p role="alert">
+      {{ (library.state() === 'failed' ? 'library.failed' : 'song.notFound') | transloco }}
+    </p>
+  }
+</main>
+
+@if (song()) {
+  <app-player-bar [player]="player" [verseCount]="verses().length" />
+}
+<app-adjust-sheet
+  #adjustSheet
+  [keySignature]="key()"
+  [(transpose)]="transpose"
+  [(tempo)]="tempo"
+  (resetRequested)="resetKeyAndTempo()"
+/>

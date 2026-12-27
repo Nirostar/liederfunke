@@ -1,0 +1,47 @@
+{
+  "name": "liederfunke",
+  "version": "0.0.0",
+  "scripts": {
+    "songs": "node server/songs.mjs songs public/songs.json",
+    "prestart": "npm run songs",
+    "start": "ng serve",
+    "prebuild": "npm run songs",
+    "build": "ng build",
+    "serve": "node server/server.mjs",
+    "test": "npm run test:server && npm run test:unit",
+    "test:server": "node --test \"server/*.test.mjs\"",
+    "test:unit": "ng test --watch=false",
+    "test:e2e": "playwright test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "specs": "openspec validate --all --strict"
+  },
+  "private": true,
+  "packageManager": "npm@11.19.0",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@angular/service-worker": "^22.3.4",
+    "@jsverse/transloco": "^8.4.1",
+    "abcjs": "^6.7.3",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "@fission-ai/openspec": "^2.4.2",
+    "@playwright/test": "^1.66.1",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  },
+  "license": "MIT",
+  "description": "A mobile-first songbook with sheet music, chords and accompaniment"
+}

@@ -1,0 +1,63 @@
+# Liederfunke: instructions for coding agents
+
+Liederfunke is a self-hosted, mobile-first songbook: sheet music, lyrics with chords, and accompaniment. The main situation is a phone in one hand, in the dark, without reception.
+
+If `AGENTS.local.md` exists, read it too. It holds private notes about this computer and is not in git.
+
+## Where things are
+
+| Path                                 | Content                                                                                                  |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `openspec/`                          | Specs and changes. The source of truth for what the app should do                                        |
+| `docs/roadmap.md`                    | Ideas after the current change, with what is already known about them                                    |
+| `songs/`                             | Example songs, one ABC file each                                                                         |
+| `server/`                            | Node server without runtime dependencies, and `songs.mjs`, which turns the song folder into `songs.json` |
+| `src/app/songs/`                     | Parsing: metadata and search text (`song.ts`), verses with chords (`lead-sheet.ts`)                      |
+| `src/app/song/`                      | Song page: notation, lyrics, player bar, adjustments                                                     |
+| `src/app/player/`                    | Playback state and sound                                                                                 |
+| `src/app/settings/`, `src/app/i18n/` | Remembered settings, languages                                                                           |
+| `public/i18n/`                       | Translations                                                                                             |
+| `public/soundfont/`                  | Instrument samples, created by `tools/soundfont_samples.py`                                              |
+| `e2e/`                               | Playwright tests on phone-sized screens                                                                  |
+
+## Working with OpenSpec
+
+- Start with `npx openspec list` and continue the open change: read its `proposal.md`, `design.md`, `specs/` and `tasks.md`.
+- A new feature starts with a change proposal. Small fixes that restore specified behaviour do not need one.
+- Tick a task only when the verification named in it has passed.
+- Update the design when a decision changes. Archive a change when all its tasks are done.
+- Set `OPENSPEC_TELEMETRY=0`.
+
+## Commands
+
+| Command            | Purpose                                                                                               |
+| ------------------ | ----------------------------------------------------------------------------------------------------- |
+| `npm start`        | Development server on port 4200                                                                       |
+| `npm run build`    | Production build                                                                                      |
+| `npm run serve`    | Serve the build on port 8080, with songs from `SONGS_DIR`                                             |
+| `npm test`         | Server, content and unit tests                                                                        |
+| `npm run test:e2e` | Phone tests. They need a fresh `npm run build`. `PLAYWRIGHT_CHANNEL=msedge` uses an installed browser |
+| `npm run specs`    | Validate the specs                                                                                    |
+| `npm run format`   | Format the code                                                                                       |
+
+On a Windows PC without a Docker daemon, use `.\docker.cmd` instead of `docker`. It passes the arguments to `nerdctl` of Rancher Desktop.
+
+## Rules
+
+- Code, specs and commit messages are in English. Commit messages are imperative and start with a capital letter.
+- Prefer clear names to comments. Comment only what the code cannot say, such as an external constraint.
+- Every interface text goes into all files in `public/i18n/`. A test compares the keys.
+- Mobile first: check 320 pixels width, touch targets of at least 44 pixels, light and dark.
+- The app never contacts third parties. Everything must work offline after the first visit.
+- Only songs in the public domain may be committed. That covers melody, words and arrangement. Never invent notes, chords or lyrics.
+
+## Things that are easy to get wrong
+
+- **ABC is the only source.** `Song.music` is the ABC without title, authors and extra verses. Display and playback must use the same text, because highlighting connects them by character position.
+- **Song conventions:** `C:` composer, `% words:` lyricist, `% language:` two-letter code. A line break in the ABC ends a phrase, so do not reflow by bars. `W:` holds verses that are not aligned to notes.
+- **Verse numbers** are part of the first syllable (`1.~Stil-le`) and are shown as written, so the order may be 1, 6, 2. A line with one unnumbered `w:` belongs to all verses.
+- **Sounds:** abcjs plays bass notes down to E1. One missing sample stops the whole song. `server/content.test.mjs` checks every song in every key.
+- **Phones** only start sound within a tap, so the audio context must resume before the first long wait in `Player.play()`.
+- **Service worker:** on localhost, Angular holds back requests until all sounds are cached. The phone tests block it, except the offline test. Real hosts cache when idle.
+- **`<label>` with `<output>` and `<input>`:** the label attaches to the output. Use `for`.
+- `abcjs.synth` types are incomplete. Read `node_modules/abcjs/src/synth` when in doubt.
