@@ -1,6 +1,7 @@
 import { computed, DestroyRef, DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import type { MidiBuffer, NoteTimingEvent, TimingCallbacks, TuneObject } from 'abcjs';
 import { abcjs } from '../songs/abcjs';
+import { NotePlace, notePlacesOf } from '../songs/sung-words';
 import { BEGINNING, Lengths, Moment, Part, Place, placeAt } from './moment';
 
 export type PlayerState = 'stopped' | 'loading' | 'playing' | 'failed';
@@ -16,12 +17,20 @@ export interface Performance {
   readonly tempo: number;
 }
 
+/** A note in the ABC text, and the pass if it stands in a repeat. */
+export interface SoundingNote {
+  readonly start: number;
+  readonly section: number;
+  readonly pass: number;
+}
+
 interface PreparedTune {
   readonly tune: TuneObject;
   readonly millisecondsPerMeasure: number;
   readonly timer: TimingCallbacks;
   /** Duration in milliseconds. */
   readonly length: number;
+  readonly notes: ReadonlyMap<NoteTimingEvent, SoundingNote>;
   audio: MidiBuffer | null;
 }
 
@@ -42,8 +51,7 @@ export class Player {
   readonly verse = signal(0);
   /** Position within the verse from 0 to 1. */
   readonly position = signal(0);
-  /** Position of the sounding note in the ABC text. */
-  readonly currentNote = signal<number | null>(null);
+  readonly currentNote = signal<SoundingNote | null>(null);
   /** Whether the prelude is heard, during which the position stays at the beginning of the song. */
   readonly isPrelude = signal(false);
   readonly isActive = computed(() => this.state() === 'playing' || this.state() === 'loading');
@@ -249,8 +257,8 @@ export class Player {
 
   private followSong(event: NoteTimingEvent | null): 'continue' | undefined {
     if (event) {
-      if (event.startChar !== undefined && event.startChar >= 0)
-        this.currentNote.set(event.startChar);
+      const note = this.prepared?.song.notes.get(event);
+      if (note) this.currentNote.set(note);
       return undefined;
     }
     if (this.verse() < this.performance!.verses - 1) {
@@ -278,7 +286,27 @@ function prepareTune(
     eventCallback: onNote,
   });
   const length = timer.noteTimings.at(-1)?.milliseconds ?? 0;
-  return { tune, millisecondsPerMeasure, timer, length, audio: null };
+  const notes = soundingNotes(timer.noteTimings, notePlacesOf(tune));
+  return { tune, millisecondsPerMeasure, timer, length, notes, audio: null };
+}
+
+/** The first time a note sounds is its first pass, and so on. */
+function soundingNotes(
+  events: readonly NoteTimingEvent[],
+  places: ReadonlyMap<number, NotePlace>,
+): Map<NoteTimingEvent, SoundingNote> {
+  const timesPlayed = new Map<number, number>();
+  const notes = new Map<NoteTimingEvent, SoundingNote>();
+  for (const event of events) {
+    const { startChar: start } = event;
+    const place = start === undefined ? undefined : places.get(start);
+    if (start === undefined || !place) continue;
+    const times = timesPlayed.get(start) ?? 0;
+    timesPlayed.set(start, times + 1);
+    const pass = place.passes[times] ?? place.passes.at(-1)!;
+    notes.set(event, { start, section: place.section, pass });
+  }
+  return notes;
 }
 
 async function loadAudio(

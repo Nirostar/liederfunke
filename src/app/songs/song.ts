@@ -1,3 +1,5 @@
+import { splitVerseLabel } from './sung-words';
+
 export interface SongFile {
   readonly id: string;
   readonly abc: string;
@@ -23,8 +25,8 @@ export interface Song {
   readonly searchText: string;
 }
 
-const VERSE_LABEL = /^\s*(\d+)\.[\s~]*/;
-const LINES_OUTSIDE_THE_MUSIC = /^([A-JNORSTWZ]:|%)/;
+/** Comments about the pass of a repeat stay, because they refer to the next line of words. */
+const LINES_OUTSIDE_THE_MUSIC = /^([A-JNORSTWZ]:|%(?! *pass:))/;
 
 export function parseSong({ id, abc }: SongFile): Song {
   const lines = abc.split('\n');
@@ -68,11 +70,6 @@ export function searchable(text: string): string {
     .trim();
 }
 
-export function splitVerseLabel(text: string): { label: string; text: string } {
-  const label = VERSE_LABEL.exec(text);
-  return label ? { label: label[1], text: text.slice(label[0].length) } : { label: '', text };
-}
-
 function readableLyrics(line: string): string {
   return splitVerseLabel(line)
     .text.replace(/\\-/g, '\u2011')
@@ -85,7 +82,8 @@ function splitVerses(lines: readonly string[]): ExtraVerse[] {
   const verses: { label: string; lines: string[] }[] = [];
   let startsVerse = true;
   for (const line of lines) {
-    const { label, text } = splitVerseLabel(line);
+    const { labels, text } = splitVerseLabel(line);
+    const label = labels.join(', ');
     if (!text) {
       startsVerse = true;
       continue;

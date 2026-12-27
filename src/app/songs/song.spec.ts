@@ -22,7 +22,7 @@ W:4. Fourth verse
 `;
 
 const song = parseSong({ id: 'test', abc: ABC });
-const verses = versesOf(abcjs.parseOnly(song.music)[0]);
+const verses = versesOf(abcjs.parseOnly(song.music)[0], song.music);
 const textOf = (line: (typeof verses)[0]['lines'][0]) =>
   line.map((word) => word.map((syllable) => syllable.text).join('')).join(' ');
 

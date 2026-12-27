@@ -42,6 +42,20 @@ W:3. Verses can also stand below the notes.
 
 End each line of notes where a phrase ends. The app keeps these line breaks. The last bar and the pickup of the next verse should make a whole bar, so that the verses follow each other in time.
 
+Where a repeat has other words, write them below the words of the first pass. A number starts a verse, and lines without a number continue it. `1-4.` stands for several verses.
+
+```abc
+|: "G"G2 A2 B2 :|
+w:1.~First verse here
+w:and its re-peat
+w:2.~Sec-ond verse here
+w:and its re-peat
+```
+
+Write a `~` of its own for a note without words, such as the second ending on the first pass. Do not use `*` before a rest, because abcjs counts the rest.
+
+Without numbers, the comment `% pass: 2` before a `w:` line says that the line is sung on the second pass and is not another verse. If only some verses have words for a pass, write the repeat out.
+
 Everything that ABC has no standard field for stands in a comment `% key: value`. `% prelude:` chooses what is played before the first verse:
 
 | Value                           | Prelude                                            |
@@ -67,8 +81,6 @@ Check a folder after adding a song. The command names missing metadata, verses t
 ```sh
 npm run check-songs -- ../my-songs
 ```
-
-If the words change on a repeat, write the repeat out. The app plays the tune once per verse and shows every `w:` line as a verse.
 
 ### Sing together
 

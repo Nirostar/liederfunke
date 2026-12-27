@@ -8,7 +8,8 @@ import {
   input,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import type { Verse, Word } from '../songs/lead-sheet';
+import type { SoundingNote } from '../player/player';
+import type { Syllable, Verse, Word } from '../songs/lead-sheet';
 import { scrollIntoReadingArea } from './scroll-into-reading-area';
 
 @Component({
@@ -33,7 +34,7 @@ import { scrollIntoReadingArea } from './scroll-into-reading-area';
                     [class.continued]="isContinued(word, index)"
                     [class.overhanging]="hasRoomForChord(word, index)"
                     [class.sounding]="
-                      verseIndex === currentVerse() && syllable.start === soundingSyllable()
+                      verseIndex === currentVerse() && syllable === soundingSyllable()
                     "
                     ><span class="chord">{{ syllable.chord || noChord }}</span
                     ><span>{{ syllable.text }}</span></span
@@ -54,7 +55,7 @@ export class Lyrics {
   readonly language = input('');
   readonly size = input(100);
   readonly currentVerse = input(0);
-  readonly currentNote = input<number | null>(null);
+  readonly currentNote = input<SoundingNote | null>(null);
 
   /** Keeps syllables without a chord on the same line as the others. */
   protected readonly noChord = '\u00a0';
@@ -63,11 +64,13 @@ export class Lyrics {
   protected readonly soundingSyllable = computed(() => {
     const note = this.currentNote();
     if (note === null) return null;
-    const starts =
-      this.verses()
-        [this.currentVerse()]?.lines.flat(2)
-        .map((syllable) => syllable.start) ?? [];
-    return starts.findLast((start) => start <= note) ?? null;
+    const syllables: Syllable[] = this.verses()[this.currentVerse()]?.lines.flat(2) ?? [];
+    return (
+      syllables.findLast(
+        ({ start, section, passes }) =>
+          start <= note.start && (section !== note.section || passes.includes(note.pass)),
+      ) ?? null
+    );
   });
 
   protected isContinued(word: Word, index: number): boolean {

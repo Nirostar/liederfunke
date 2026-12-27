@@ -6,20 +6,20 @@ If `AGENTS.local.md` exists, read it too. It holds private notes about this comp
 
 ## Where things are
 
-| Path                                 | Content                                                                                                              |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| `openspec/`                          | Specs and changes. The source of truth for what the app should do                                                    |
-| `docs/roadmap.md`                    | Ideas after the current change, with what is already known about them                                                |
-| `songs/`                             | Example songs, one ABC file each                                                                                     |
-| `server/`                            | Node server with `ws` as the only runtime dependency, and `songs.mjs`, which turns the song folder into `songs.json` |
-| `src/app/songs/`                     | Parsing: metadata and search text (`song.ts`), verses with chords (`lead-sheet.ts`), prelude (`prelude.ts`)          |
-| `src/app/song/`                      | Song page: notation, lyrics, player bar, adjustments                                                                 |
-| `src/app/session/`                   | Sessions with a leader: connection, clock, role, address, invitation. Server side in `server/sessions.mjs`           |
-| `src/app/player/`                    | Playback state and sound                                                                                             |
-| `src/app/settings/`, `src/app/i18n/` | Remembered settings, languages                                                                                       |
-| `public/i18n/`                       | Translations                                                                                                         |
-| `public/soundfont/`                  | Instrument samples, created by `tools/soundfont_samples.py`                                                          |
-| `e2e/`                               | Playwright tests on phone-sized screens                                                                              |
+| Path                                 | Content                                                                                                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `openspec/`                          | Specs and changes. The source of truth for what the app should do                                                                                                         |
+| `docs/roadmap.md`                    | Ideas after the current change, with what is already known about them                                                                                                     |
+| `songs/`                             | Example songs, one ABC file each                                                                                                                                          |
+| `server/`                            | Node server with `ws` as the only runtime dependency, and `songs.mjs`, which turns the song folder into `songs.json`                                                      |
+| `src/app/songs/`                     | Parsing: metadata and search text (`song.ts`), which words belong to which verse and pass (`sung-words.ts`), verses with chords (`lead-sheet.ts`), prelude (`prelude.ts`) |
+| `src/app/song/`                      | Song page: notation, lyrics, player bar, adjustments                                                                                                                      |
+| `src/app/session/`                   | Sessions with a leader: connection, clock, role, address, invitation. Server side in `server/sessions.mjs`                                                                |
+| `src/app/player/`                    | Playback state and sound                                                                                                                                                  |
+| `src/app/settings/`, `src/app/i18n/` | Remembered settings, languages                                                                                                                                            |
+| `public/i18n/`                       | Translations                                                                                                                                                              |
+| `public/soundfont/`                  | Instrument samples, created by `tools/soundfont_samples.py`                                                                                                               |
+| `e2e/`                               | Playwright tests on phone-sized screens                                                                                                                                   |
 
 ## Working with OpenSpec
 
@@ -56,7 +56,7 @@ On a Windows PC without a Docker daemon, use `.\docker.cmd` instead of `docker`.
 ## Things that are easy to get wrong
 
 - **ABC is the only source.** `Song.music` is the ABC without title, authors and extra verses. Display and playback must use the same text, because highlighting connects them by character position.
-- **Song conventions:** `C:` composer, `% words:` lyricist, `% language:` two-letter code. Anything else that ABC has no standard field for also goes into a comment `% key: value`. When you write a song file, state every value, even where the app has a default, for example `% prelude: LAST_LINE`. A line break in the ABC ends a phrase, so do not reflow by bars. `W:` holds verses that are not aligned to notes. Write out a repeat whose words change, because every `w:` line counts as a verse.
+- **Song conventions:** `C:` composer, `% words:` lyricist, `% language:` two-letter code. Anything else that ABC has no standard field for also goes into a comment `% key: value`. When you write a song file, state every value, even where the app has a default, for example `% prelude: LAST_LINE`. A line break in the ABC ends a phrase, so do not reflow by bars. `W:` holds verses that are not aligned to notes. In a repeat, `w:` lines without a number continue the verse with the next pass; `% pass: 2` before a `w:` line says so explicitly.
 - **Verse numbers** are part of the first syllable (`1.~Stil-le`) and are shown as written, so the order may be 1, 6, 2. A line with one unnumbered `w:` belongs to all verses.
 - **Sounds:** abcjs plays bass notes down to E1. One missing sample stops the whole song. `server/content.test.mjs` checks every song in every key.
 - **Phones** only start sound within a tap, so the audio context must resume before the first long wait in `Player.play()`.

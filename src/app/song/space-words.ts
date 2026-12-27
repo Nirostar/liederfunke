@@ -1,5 +1,5 @@
 import type { TuneObject } from 'abcjs';
-import { notesOf } from '../songs/lead-sheet';
+import { notesOf } from '../songs/sung-words';
 
 const NO_BREAK_SPACE = '\u00a0';
 

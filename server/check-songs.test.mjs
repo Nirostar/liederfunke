@@ -37,13 +37,21 @@ test('finds verses that do not fit the notes', () => {
   assert.match(problemsAfter('G4 |', 'G3 |'), /1\.750 bars/);
 });
 
-test('finds words that change on a repeat', () => {
-  const repeated = 'w:2.~Six se-ven eight nine\nw:a b c d e\nw:a b c d e\nC D E F | G4 |\n';
-  const withRefrain = `${repeated}w:1.~a b c d e\nw:2.~a b c d e\n`;
-  assert.match(
-    problemsAfter('w:2.~Six se-ven eight nine\n', withRefrain),
-    /line 2 has 2 verses, but the song has 4/,
-  );
+const problemsOfRepeat = (words) =>
+  problemsOf(`${GOOD}|: C D E F | G4 :|\n${words}\n`, sounds).join('\n');
+
+test('accepts a repeat with words for every pass of every verse', () => {
+  assert.equal(problemsOfRepeat('w:1.~a b c d e\nw:f g h i j\nw:2.~a b c d e\nw:f g h i j'), '');
+});
+
+test('finds verses with words for different numbers of passes', () => {
+  const words = 'w:1.~a b c d e\nw:f g h i j\nw:2.~a b c d e';
+  assert.match(problemsOfRepeat(words), /line 2: some verses have words for more passes/);
+});
+
+test('asks for a comment when words could be verses or passes', () => {
+  assert.match(problemsOfRepeat('w:a b c d e\nw:f g h i j'), /line 2: the words could be verses/);
+  assert.equal(problemsOfRepeat('w:a b c d e\n% pass: 2\nw:f g h i j'), '');
 });
 
 test('finds a voice that starts too early', () => {

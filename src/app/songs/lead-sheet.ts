@@ -1,7 +1,14 @@
-import type { ChordProperties, TuneObject, VoiceItem, VoiceItemNote } from 'abcjs';
-import { splitVerseLabel } from './song';
+import type { TuneObject } from 'abcjs';
+import {
+  NotePlace,
+  readSungTune,
+  splitVerseLabel,
+  SungLine,
+  SungNote,
+  SungTune,
+} from './sung-words';
 
-export interface Syllable {
+export interface Syllable extends NotePlace {
   readonly text: string;
   readonly chord: string;
   /** Position of the note in the ABC text, which is how playback refers to it. */
@@ -15,87 +22,79 @@ export interface Verse {
   readonly lines: readonly (readonly Word[])[];
 }
 
-/** The type definitions of abcjs leave out the texts of a note. */
-type SungNote = VoiceItemNote & {
-  readonly chord?: readonly ChordProperties[];
-  readonly lyric?: readonly { syllable: string; readonly divider: string }[];
-};
-
-export function versesOf(tune: TuneObject): Verse[] {
-  const lines = noteLines(tune);
-  const verseCount = verseCountOf(lines);
-
-  return Array.from({ length: verseCount }, (_, verse) => {
-    let label = '';
-    const wordLines = lines.map((notes) => {
-      const line = wordsOf(notes, lyricIndex(notes, verse));
-      label ||= line.label;
-      return line.words;
-    });
-    return { label: label || (verseCount > 1 ? `${verse + 1}` : ''), lines: wordLines };
-  });
+/** Notes of one line that are shown together. */
+interface Row {
+  readonly line: SungLine;
+  readonly notes: (NotePlace & { readonly note: SungNote; readonly lyric: number | undefined })[];
 }
 
-/** For every note, which of the lyrics below it belongs to each verse. */
-export function lyricIndexes(tune: TuneObject): Map<number, readonly number[]> {
-  const lines = noteLines(tune);
-  const verses = Array.from({ length: verseCountOf(lines) }, (_, verse) => verse);
-  return new Map(
-    lines.flatMap((notes) => {
-      const indexes = verses.map((verse) => lyricIndex(notes, verse));
-      return notes.map((note) => [note.startChar, indexes] as const);
-    }),
-  );
+export function versesOf(tune: TuneObject, music: string): Verse[] {
+  const sung = readSungTune(tune, music);
+  return sung.verseLabels.map((label, verse) => ({
+    label,
+    lines: rowsOf(sung, verse).map(wordsOf),
+  }));
 }
 
-function noteLines(tune: TuneObject): SungNote[][] {
-  return tune.lines
-    .map((line) => notesOf(line.staff?.[0]?.voices?.[0] ?? []))
-    .filter((line) => line.length);
+/** The lines in the order in which they are sung. A repeat with the same words appears only once. */
+function rowsOf({ lines, places }: SungTune, verse: number): Row[] {
+  const sections: { line: SungLine; note: SungNote; place: NotePlace }[][] = [];
+  for (const line of lines)
+    for (const note of line.notes) {
+      const place = places.get(note.startChar)!;
+      (sections[place.section] ??= []).push({ line, note, place });
+    }
+
+  const rows: Row[] = [];
+  for (const section of sections) {
+    const hasOtherWords = section.some(({ line, place }) =>
+      place.passes.some((pass) => line.words[verse][pass] !== line.words[verse][0]),
+    );
+    const passes = [...new Set(section.flatMap(({ place }) => place.passes))].sort();
+    for (const pass of hasOtherWords ? passes : [0]) {
+      let startsPass = pass > 0;
+      for (const { line, note, place } of section) {
+        if (hasOtherWords && !place.passes.includes(pass)) continue;
+        const shown = {
+          note,
+          lyric: line.words[verse][pass],
+          section: place.section,
+          passes: hasOtherWords ? [pass] : place.passes,
+        };
+        const row = rows.at(-1);
+        if (row?.line === line && !startsPass) row.notes.push(shown);
+        else rows.push({ line, notes: [shown] });
+        startsPass = false;
+      }
+    }
+  }
+  return rows;
 }
 
-function verseCountOf(lines: readonly SungNote[][]): number {
-  return Math.max(1, ...lines.map(lyricCount));
-}
-
-/** A line with the words of only one verse belongs to all verses. */
-function lyricIndex(notes: readonly SungNote[], verse: number): number {
-  return lyricCount(notes) === 1 ? 0 : verse;
-}
-
-export function notesOf(voice: readonly VoiceItem[]): SungNote[] {
-  return voice.filter((item): item is SungNote => item.el_type === 'note');
-}
-
-function lyricCount(notes: readonly SungNote[]): number {
-  return Math.max(0, ...notes.map((note) => note.lyric?.length ?? 0));
-}
-
-function wordsOf(notes: readonly SungNote[], lyric: number): { label: string; words: Word[] } {
+function wordsOf({ notes }: Row): Word[] {
   const words: Syllable[][] = [];
-  let label = '';
   let wordContinues = false;
 
-  for (const note of notes) {
-    const sung = note.lyric?.[lyric];
+  for (const { note, lyric, section, passes } of notes) {
+    const sung = lyric === undefined ? undefined : note.lyric?.[lyric];
     const chord =
       note.chord
         ?.filter((symbol) => symbol.position === 'default')
         .map((symbol) => symbol.name)
         .join(' ') ?? '';
-    const { label: foundLabel, text } = splitVerseLabel(sung?.syllable ?? '');
-    label ||= foundLabel;
+    const syllableText = splitVerseLabel(sung?.syllable ?? '').text;
+    const text = syllableText.trim() && syllableText;
     if (!text && !chord) {
       // A held note still belongs to the syllable before it, so playback keeps that syllable highlighted.
       continue;
     }
-    const syllable = { text, chord, start: note.startChar };
+    const syllable = { text, chord, start: note.startChar, section, passes };
     const startsWord = text ? !wordContinues : !words.length;
     if (startsWord) words.push([syllable]);
     else words.at(-1)!.push(syllable);
     if (text) wordContinues = sung?.divider === '-';
   }
-  return { label, words };
+  return words;
 }
 
 export function keyOf(tune: TuneObject): { note: string; minor: boolean } {

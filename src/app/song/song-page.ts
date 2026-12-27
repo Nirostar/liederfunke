@@ -71,7 +71,7 @@ export default class SongPage {
   });
   protected readonly verses = computed(() => {
     const tune = this.tune();
-    return tune ? versesOf(tune) : [];
+    return tune ? versesOf(tune, this.song()!.music) : [];
   });
   protected readonly prelude = computed(() => {
     const song = this.song();

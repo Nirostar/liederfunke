@@ -11,13 +11,19 @@ import {
 } from '@angular/core';
 import type { TuneObject } from 'abcjs';
 import { abcjs } from '../songs/abcjs';
-import { lyricIndexes } from '../songs/lead-sheet';
+import type { SoundingNote } from '../player/player';
+import { NotePlace, readSungTune, SungTune } from '../songs/sung-words';
 import { scrollIntoReadingArea } from './scroll-into-reading-area';
 import { spaceWords } from './space-words';
 import { longestLineInBars, splitPhrases } from './split-phrases';
 
 /** Width at which a line with one phrase has comfortable spacing. */
 const PHRASE_WIDTH = 440;
+
+/** The elements with the words of a note, by verse and pass. Held notes have none. */
+interface WordsOfNote extends NotePlace {
+  readonly elements: readonly (readonly (Element | undefined)[])[];
+}
 
 @Component({
   selector: 'app-notation',
@@ -32,13 +38,12 @@ export class Notation {
   /** Percentage of the normal size. */
   readonly size = input(100);
   readonly currentVerse = input(0);
-  readonly currentNote = input<number | null>(null);
+  readonly currentNote = input<SoundingNote | null>(null);
 
   private readonly paper = viewChild.required<ElementRef<HTMLElement>>('paper');
   private readonly width = signal(0);
   private notes = new Map<number, Element[]>();
-  /** For every note, the element with its words in each verse. Held notes have none. */
-  private words = new Map<number, (Element | undefined)[]>();
+  private words = new Map<number, WordsOfNote>();
   private highlighted: readonly Element[] = [];
   private sungWord: Element | undefined;
 
@@ -66,7 +71,10 @@ export class Notation {
       while (this.drawnWidth() > width + 1 && maxBars > 1) tune = this.drawLines(width, --maxBars);
     }
     this.notes = elementsByPosition(tune);
-    this.words = wordsByPosition(this.notes, lyricIndexes(abcjs.parseOnly(this.music())[0]));
+    this.words = wordsByPosition(
+      this.notes,
+      readSungTune(abcjs.parseOnly(this.music())[0], this.music()),
+    );
   }
 
   private drawLines(width: number, maxBars = Infinity): TuneObject {
@@ -101,42 +109,47 @@ export class Notation {
   }
 
   private highlight(): void {
-    const position = this.currentNote();
+    const note = this.currentNote();
     this.highlighted.forEach((element) => element.classList.remove('sounding'));
-    this.highlighted = position === null ? [] : (this.notes.get(position) ?? []);
+    this.highlighted = note === null ? [] : (this.notes.get(note.start) ?? []);
     this.highlighted.forEach((element) => element.classList.add('sounding'));
 
     this.sungWord?.classList.remove('sung');
-    this.sungWord = position === null ? undefined : this.wordAt(position);
+    this.sungWord = note === null ? undefined : this.wordAt(note);
     this.sungWord?.classList.add('sung');
 
     if (this.highlighted.length) scrollIntoReadingArea(this.highlighted[0]);
   }
 
   /** While a note is held without its own word, the last word before it is still being sung. */
-  private wordAt(position: number): Element | undefined {
+  private wordAt(note: SoundingNote): Element | undefined {
     const verse = this.currentVerse();
-    return [...this.words]
-      .filter(([start, verses]) => start <= position && verses[verse])
-      .at(-1)?.[1][verse];
+    let word: Element | undefined;
+    for (const [start, { section, passes, elements }] of this.words) {
+      const isSameSection = section === note.section;
+      if (start > note.start || (isSameSection && !passes.includes(note.pass))) continue;
+      word = elements[verse]?.[isSameSection ? note.pass : passes.at(-1)!] ?? word;
+    }
+    return word;
   }
 }
 
 function wordsByPosition(
   notes: Map<number, Element[]>,
-  lyricIndexes: Map<number, readonly number[]>,
-): Map<number, (Element | undefined)[]> {
+  { lines, places }: SungTune,
+): Map<number, WordsOfNote> {
   return new Map(
-    [...notes].map(([start, elements]) => {
-      const lines = elements.flatMap((element) => [
-        ...element.querySelectorAll('.abcjs-lyric tspan'),
-      ]);
-      const verses = lyricIndexes.get(start) ?? [];
-      return [
-        start,
-        verses.map((index) => (lines[index]?.textContent.trim() ? lines[index] : undefined)),
-      ];
-    }),
+    lines.flatMap(({ notes: sungNotes, words }) =>
+      sungNotes.map(({ startChar }) => {
+        const drawn = (notes.get(startChar) ?? []).flatMap((element) => [
+          ...element.querySelectorAll('.abcjs-lyric tspan'),
+        ]);
+        const elements = words.map((passes) =>
+          passes.map((index) => drawn.find((line, at) => at === index && line.textContent.trim())),
+        );
+        return [startChar, { ...places.get(startChar)!, elements }] as const;
+      }),
+    ),
   );
 }
 

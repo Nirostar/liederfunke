@@ -77,5 +77,13 @@ The project SHALL offer a command that checks all songs of a folder without chan
 - **THEN** the command says that the voices differ in length, and fails
 
 #### Scenario: Other words on a repeat
-- **WHEN** a repeated line has more verses than the other lines, because its words change
+- **WHEN** a repeated line has words for both passes in every verse
+- **THEN** the command reports no problem
+
+#### Scenario: Verse without words for a pass
+- **WHEN** one verse has words for two passes of a repeat and another verse only for one
 - **THEN** the command asks to write out the repeat, and fails
+
+#### Scenario: Verses and passes cannot be told apart
+- **WHEN** a song has several verses and the words of a repeat have neither numbers nor a comment that make clear what they are
+- **THEN** the command asks for numbers or the comment `% pass: 2`, and fails

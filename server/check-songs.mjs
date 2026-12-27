@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import abcjs from 'abcjs';
+import { readSungTune } from '../src/app/songs/sung-words.ts';
 import { readSongs } from './songs.mjs';
 
 const PIANO = 0;
@@ -44,25 +45,38 @@ function incompleteBars(tune) {
   return [`${bars.toFixed(3)} bars: the last bar and the pickup of the next verse are not whole`];
 }
 
-function missingSyllables(tune) {
-  return melodyLines(tune).flatMap((items, index) => {
-    const notes = items.filter(isNote);
-    const verses = Math.max(...notes.map(versesBelow));
-    const isIncomplete = verses > 1 && notes.some((note) => versesBelow(note) !== verses);
-    return isIncomplete ? [`line ${index + 1}: a verse has too few syllables`] : [];
+function missingSyllables({ lines, places }) {
+  return lines.flatMap(({ notes, words }, index) => {
+    const isShown = notes.some((note) => versesBelow(note) > 1);
+    const isIncomplete = words.some((passes) =>
+      passes.some(
+        (lyric, pass) =>
+          lyric === undefined ||
+          notes.some(
+            (note) =>
+              isNote(note) &&
+              places.get(note.startChar).passes.includes(pass) &&
+              !note.lyric?.[lyric],
+          ),
+      ),
+    );
+    return isShown && isIncomplete ? [`line ${index + 1}: a verse has too few syllables`] : [];
   });
 }
 
-/** The app plays the tune once per verse, so different words on a repeat would count as another verse. */
-function wordsThatDependOnTheRepeat(tune) {
-  const lines = melodyLines(tune);
-  const verses = lines.map((items) => Math.max(...items.filter(isNote).map(versesBelow)));
-  const most = Math.max(...verses);
-  return verses.flatMap((count, index) =>
-    count > 1 && count < most
-      ? [`line ${index + 1} has ${count} verses, but the song has ${most}. Write out the repeat`]
-      : [],
-  );
+function unclearRepeats({ lines }) {
+  return lines.flatMap(({ isUneven, isAmbiguous }, index) => [
+    ...(isUneven
+      ? [
+          `line ${index + 1}: some verses have words for more passes than others. Write out the repeat`,
+        ]
+      : []),
+    ...(isAmbiguous
+      ? [
+          `line ${index + 1}: the words could be verses or passes of the repeat. Number the verses, or write "% pass: 2" before the words of the second pass`,
+        ]
+      : []),
+  ]);
 }
 
 /** A voice that joins later needs rests from the beginning, or it sounds too early. */
@@ -130,6 +144,7 @@ export function problemsOf(abc, sounds) {
   const metadata = missingMetadata(abc);
   const [tune] = abcjs.parseOnly(abc);
   if (!tune || melodyLines(tune).length === 0) return [...metadata, 'there are no notes'];
+  const sung = readSungTune(tune, abc);
   const prelude = ownPrelude(abc);
   const hasVerses = melodyLines(tune)
     .flat()
@@ -138,8 +153,8 @@ export function problemsOf(abc, sounds) {
     ...metadata,
     ...warningsOf(tune),
     ...(hasVerses ? incompleteBars(tune) : []),
-    ...missingSyllables(tune),
-    ...wordsThatDependOnTheRepeat(tune),
+    ...missingSyllables(sung),
+    ...unclearRepeats(sung),
     ...voicesOfDifferentLength(tune),
     ...silentChords(tune),
     ...missingSounds(tune, sounds),

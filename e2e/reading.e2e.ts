@@ -123,6 +123,27 @@ test('keeps every verse on its line when several verses hold a syllable', async 
   expect(await heightOf(1)).toBeCloseTo(await heightOf(0), 0);
 });
 
+for (const view of ['Notes', 'Lyrics']) {
+  test(`highlights the words of each pass in ${view.toLowerCase()}`, async ({ page }) => {
+    const abc = [
+      'X:1\nT:Again\nC:traditional\n% prelude: NONE\nM:4/4\nL:1/4\nQ:1/4=240\nK:C',
+      '|: C4 | D4 :|',
+      'w:one two',
+      '% pass: 2',
+      'w:three four',
+    ].join('\n');
+    await page.route('**/songs.json', (route) => route.fulfill({ json: [{ id: 'again', abc }] }));
+    await page.goto('/songs/again');
+    await page.getByText(view, { exact: true }).click();
+    const highlighted = page.locator(
+      view === 'Notes' ? 'tspan.sung' : '.syllable.sounding > :last-child',
+    );
+    await page.getByRole('button', { name: 'Play' }).click();
+    for (const word of ['one', 'two', 'three', 'four'])
+      await expect(highlighted).toHaveText(new RegExp(word), { timeout: 15_000 });
+  });
+}
+
 test('enlarges the sheet music without cutting it off', async ({ page }, testInfo) => {
   await page.goto('/songs/stille-nacht');
   const noteHead = page.locator('app-notation .abcjs-notehead').first();
