@@ -45,6 +45,7 @@ export default class SongPage {
   protected readonly song = computed(() => this.library.find(this.id()));
   protected readonly transpose = signal(0);
   protected readonly tempo = signal(ORIGINAL_TEMPO);
+  protected readonly playPrelude = signal(true);
 
   private readonly tune = computed(() => {
     const song = this.song();
@@ -54,9 +55,9 @@ export default class SongPage {
     const tune = this.tune();
     return tune ? versesOf(tune) : [];
   });
-  private readonly prelude = computed(() => {
+  protected readonly prelude = computed(() => {
     const song = this.song();
-    return song && this.settings.playPrelude() ? preludeOf(song) : null;
+    return song ? preludeOf(song) : null;
   });
   protected readonly key = computed(() => {
     const tune = this.tune();
@@ -72,7 +73,7 @@ export default class SongPage {
       if (!song) return;
       const performance = {
         music: song.music,
-        prelude: this.prelude(),
+        prelude: this.playPrelude() ? this.prelude() : null,
         verses: this.verses().length,
         transpose: this.transpose(),
         melody: this.settings.playMelody(),

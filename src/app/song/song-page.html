@@ -84,5 +84,7 @@
   [keySignature]="key()"
   [(transpose)]="transpose"
   [(tempo)]="tempo"
+  [hasPrelude]="prelude() !== null"
+  [(playPrelude)]="playPrelude"
   (resetRequested)="resetKeyAndTempo()"
 />

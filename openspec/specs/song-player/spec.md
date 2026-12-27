@@ -101,11 +101,15 @@ The app SHALL say that the prelude is being played, and SHALL keep the beginning
 - **THEN** the prelude ends and playback continues at the chosen place
 
 ### Requirement: Prelude can be turned off
-The app SHALL let the person turn the prelude off and SHALL remember this for all songs. It is on at first.
+The app SHALL let the person turn the prelude off for the open song. Like key and tempo, this SHALL last until the song is closed.
 
 #### Scenario: Prelude turned off
 - **WHEN** the prelude is turned off and a person plays a song
 - **THEN** the first verse starts immediately
+
+#### Scenario: Opening a song again
+- **WHEN** a person turned the prelude off, closed the song and opens a song again
+- **THEN** the prelude is on
 
 ### Requirement: Verses in time
 The example songs SHALL have a whole number of bars from the beginning to the end of a verse, including pickup and last bar.

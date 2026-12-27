@@ -22,7 +22,6 @@ export class Settings {
     (value) => typeof value === 'number' && value >= SIZES.min && value <= SIZES.max,
   );
   readonly playMelody = storedSignal('playMelody', true, isBoolean);
-  readonly playPrelude = storedSignal('playPrelude', true, isBoolean);
 
   constructor() {
     effect(() => {

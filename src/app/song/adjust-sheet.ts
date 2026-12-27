@@ -91,14 +91,16 @@ const MAX_TRANSPOSE = 6;
           (change)="settings.playMelody.set(!settings.playMelody())"
         />
       </label>
-      <label class="switch">
-        {{ 'adjust.prelude' | transloco }}
-        <input
-          type="checkbox"
-          [checked]="settings.playPrelude()"
-          (change)="settings.playPrelude.set(!settings.playPrelude())"
-        />
-      </label>
+      @if (hasPrelude()) {
+        <label class="switch">
+          {{ 'adjust.prelude' | transloco }}
+          <input
+            type="checkbox"
+            [checked]="playPrelude()"
+            (change)="playPrelude.set(!playPrelude())"
+          />
+        </label>
+      }
       <button
         type="button"
         class="text-button"
@@ -136,6 +138,8 @@ export class AdjustSheet {
   readonly keySignature = input.required<{ note: string; minor: boolean }>();
   readonly transpose = model.required<number>();
   readonly tempo = model.required<number>();
+  readonly hasPrelude = input.required<boolean>();
+  readonly playPrelude = model.required<boolean>();
   readonly resetRequested = output();
 
   protected readonly settings = inject(Settings);

@@ -1,9 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { useSongPrelude } from './song-prelude';
 
 // These tests are about the song itself, which would otherwise start only after the prelude.
-test.beforeEach(({ page }) =>
-  page.addInitScript(() => localStorage.setItem('liederfunke.playPrelude', 'false')),
-);
+test.beforeEach(({ page }) => useSongPrelude(page, 'NONE'));
 
 test('transposes notes, chords and the key', async ({ page }) => {
   await page.goto('/songs/stille-nacht');
