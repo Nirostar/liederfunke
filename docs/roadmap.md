@@ -24,6 +24,14 @@ Sing only some verses of a song, in the order that people know. In "Stille Nacht
 
 Filter the song list by category, for example Weihnachtslieder, Kirchenlieder, Pfadfinderlieder and Kinderlieder. A song can belong to several, so the song file names them in a comment: `% category: Weihnachtslieder, Kirchenlieder`.
 
+## Rights
+
+State in the song file whether a song is free and how that is known, for example `% rights: public domain; melody 1862, words 1875` or `% rights: protected; private use only`.
+
+- Melody, words and arrangement each have their own term. In the EU it usually ends 70 years after the death of the author. Sources often disagree, so the field should name the source.
+- The song check could demand the field and refuse protected songs in this repository.
+- Who may permit printing or showing a protected song, such as its publisher, still has to be researched.
+
 ## Setlists
 
 Choose songs and an order for an evening, swipe to the next song, also within a session.
