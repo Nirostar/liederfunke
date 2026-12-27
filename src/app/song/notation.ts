@@ -13,6 +13,7 @@ import type { TuneObject } from 'abcjs';
 import { abcjs } from '../songs/abcjs';
 import { lyricIndexes } from '../songs/lead-sheet';
 import { scrollIntoReadingArea } from './scroll-into-reading-area';
+import { spaceWords } from './space-words';
 import { longestLineInBars, splitPhrases } from './split-phrases';
 
 /** Width at which a line with one phrase has comfortable spacing. */
@@ -72,6 +73,7 @@ export class Notation {
     return abcjs.renderAbc(this.paper().nativeElement, this.music(), {
       add_classes: true,
       afterParsing: (tune) => {
+        spaceWords(tune);
         splitPhrases(tune, maxBars);
         return tune;
       },
@@ -81,6 +83,7 @@ export class Notation {
       paddingtop: 0,
       paddingbottom: 8,
       responsive: 'resize',
+      selectTypes: false,
       staffwidth: width,
       visualTranspose: this.transpose(),
       format: {

@@ -4,7 +4,6 @@ Each step becomes its own OpenSpec change. The order is a suggestion.
 
 ## Known gaps in the viewer and player
 
-- Syllables stand close together in dense bars, for example in "Jingle Bells" on a narrow phone.
 - Repeats: the lyrics view shows a repeated line once, and the player follows the repeats of the notation.
 - Not tested on real phones yet: sound on iPhones, screen wake lock, installation, loudness of guitar and piano.
 

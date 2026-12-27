@@ -2,9 +2,11 @@ import { expect, Page, test } from '@playwright/test';
 
 async function enlargeToMaximum(page: Page) {
   await page.getByRole('button', { name: 'Key, tempo and size' }).click();
-  const larger = page.getByRole('button', { name: 'Larger' });
-  while (await larger.isEnabled()) await larger.click();
-  await expect(page.getByText('200 %')).toBeVisible();
+  for (let size = 110; size <= 200; size += 10) {
+    await page.getByRole('button', { name: 'Larger' }).click();
+    await expect(page.getByText(`${size} %`)).toBeVisible();
+  }
+  await expect(page.getByRole('button', { name: 'Larger' })).toBeDisabled();
   await page.getByRole('button', { name: 'Done' }).click();
 }
 
@@ -54,6 +56,48 @@ test('keeps the syllables of a word together when the chord is wider', async ({ 
     return second.left - first.right;
   });
   expect(Math.abs(gap)).toBeLessThan(1);
+});
+
+for (const [view, target] of [
+  ['Notes', '.abcjs-notehead'],
+  ['Notes', '.abcjs-lyric'],
+  ['Lyrics', '.syllable > :last-child'],
+]) {
+  test(`does not select ${target} in ${view.toLowerCase()} when touched`, async ({ page }) => {
+    await page.goto('/songs/stille-nacht');
+    await page.getByText(view, { exact: true }).click();
+    const element = page.locator(target).first();
+    await expect(element).toBeVisible();
+    const appearance = () =>
+      element.evaluate((touched) => touched.closest('.abcjs-note, .syllable')!.outerHTML);
+    const before = await appearance();
+    const { x, y, width, height } = (await element.boundingBox())!;
+    await page.mouse.dblclick(x + width / 2, y + height / 2);
+    expect(await appearance()).toBe(before);
+    expect(await page.evaluate(() => getSelection()!.toString())).toBe('');
+  });
+}
+
+test('keeps the words below the notes apart', async ({ page }) => {
+  await page.goto('/songs/jingle-bells');
+  await expect(page.locator('app-notation svg')).toBeVisible();
+  const narrowestGap = await page.locator('app-notation svg').evaluate((svg) => {
+    const syllables = [...svg.querySelectorAll<SVGTSpanElement>('.abcjs-lyric tspan')]
+      .map((element) => ({ element, text: element.textContent.trimEnd() }))
+      .filter(({ text }) => text.trim())
+      .map(({ element, text }) => ({
+        text,
+        line: Math.round(element.getStartPositionOfChar(0).y),
+        left: element.getStartPositionOfChar(0).x,
+        right: element.getEndPositionOfChar(text.length - 1).x,
+      }));
+    const gaps = syllables.flatMap(({ text, line, right }, index) => {
+      const next = syllables[index + 1];
+      return next?.line === line && !text.endsWith('-') ? [next.left - right] : [];
+    });
+    return Math.min(...gaps);
+  });
+  expect(narrowestGap).toBeGreaterThan(4);
 });
 
 test('enlarges the sheet music without cutting it off', async ({ page }, testInfo) => {

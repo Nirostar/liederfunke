@@ -18,7 +18,7 @@ export interface Verse {
 /** The type definitions of abcjs leave out the texts of a note. */
 type SungNote = VoiceItemNote & {
   readonly chord?: readonly ChordProperties[];
-  readonly lyric?: readonly { readonly syllable: string; readonly divider: string }[];
+  readonly lyric?: readonly { syllable: string; readonly divider: string }[];
 };
 
 export function versesOf(tune: TuneObject): Verse[] {
@@ -63,7 +63,7 @@ function lyricIndex(notes: readonly SungNote[], verse: number): number {
   return lyricCount(notes) === 1 ? 0 : verse;
 }
 
-function notesOf(voice: readonly VoiceItem[]): SungNote[] {
+export function notesOf(voice: readonly VoiceItem[]): SungNote[] {
   return voice.filter((item): item is SungNote => item.el_type === 'note');
 }
 
