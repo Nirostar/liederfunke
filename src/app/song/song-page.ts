@@ -16,6 +16,7 @@ import { keepScreenOnWhileOpen } from '../settings/screen-wake-lock';
 import { Settings, SONG_VIEWS } from '../settings/settings';
 import { abcjs } from '../songs/abcjs';
 import { keyOf, versesOf } from '../songs/lead-sheet';
+import { preludeOf } from '../songs/prelude';
 import { SongLibrary } from '../songs/song-library';
 import { Icon } from '../ui/icon';
 import { AdjustSheet } from './adjust-sheet';
@@ -53,6 +54,10 @@ export default class SongPage {
     const tune = this.tune();
     return tune ? versesOf(tune) : [];
   });
+  private readonly prelude = computed(() => {
+    const song = this.song();
+    return song && this.settings.playPrelude() ? preludeOf(song) : null;
+  });
   protected readonly key = computed(() => {
     const tune = this.tune();
     return tune ? keyOf(tune) : { note: '', minor: false };
@@ -67,6 +72,7 @@ export default class SongPage {
       if (!song) return;
       const performance = {
         music: song.music,
+        prelude: this.prelude(),
         verses: this.verses().length,
         transpose: this.transpose(),
         melody: this.settings.playMelody(),

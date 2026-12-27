@@ -32,7 +32,9 @@ import { Icon } from '../ui/icon';
       />
       <div class="controls">
         <span class="verse">
-          @if (verseCount() > 1) {
+          @if (player().isPrelude()) {
+            {{ 'player.prelude' | transloco }}
+          } @else if (verseCount() > 1) {
             {{ 'player.verse' | transloco: { current: player().verse() + 1, total: verseCount() } }}
           }
         </span>

@@ -6,19 +6,19 @@ If `AGENTS.local.md` exists, read it too. It holds private notes about this comp
 
 ## Where things are
 
-| Path                                 | Content                                                                                                  |
-| ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `openspec/`                          | Specs and changes. The source of truth for what the app should do                                        |
-| `docs/roadmap.md`                    | Ideas after the current change, with what is already known about them                                    |
-| `songs/`                             | Example songs, one ABC file each                                                                         |
-| `server/`                            | Node server without runtime dependencies, and `songs.mjs`, which turns the song folder into `songs.json` |
-| `src/app/songs/`                     | Parsing: metadata and search text (`song.ts`), verses with chords (`lead-sheet.ts`)                      |
-| `src/app/song/`                      | Song page: notation, lyrics, player bar, adjustments                                                     |
-| `src/app/player/`                    | Playback state and sound                                                                                 |
-| `src/app/settings/`, `src/app/i18n/` | Remembered settings, languages                                                                           |
-| `public/i18n/`                       | Translations                                                                                             |
-| `public/soundfont/`                  | Instrument samples, created by `tools/soundfont_samples.py`                                              |
-| `e2e/`                               | Playwright tests on phone-sized screens                                                                  |
+| Path                                 | Content                                                                                                     |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `openspec/`                          | Specs and changes. The source of truth for what the app should do                                           |
+| `docs/roadmap.md`                    | Ideas after the current change, with what is already known about them                                       |
+| `songs/`                             | Example songs, one ABC file each                                                                            |
+| `server/`                            | Node server without runtime dependencies, and `songs.mjs`, which turns the song folder into `songs.json`    |
+| `src/app/songs/`                     | Parsing: metadata and search text (`song.ts`), verses with chords (`lead-sheet.ts`), prelude (`prelude.ts`) |
+| `src/app/song/`                      | Song page: notation, lyrics, player bar, adjustments                                                        |
+| `src/app/player/`                    | Playback state and sound                                                                                    |
+| `src/app/settings/`, `src/app/i18n/` | Remembered settings, languages                                                                              |
+| `public/i18n/`                       | Translations                                                                                                |
+| `public/soundfont/`                  | Instrument samples, created by `tools/soundfont_samples.py`                                                 |
+| `e2e/`                               | Playwright tests on phone-sized screens                                                                     |
 
 ## Working with OpenSpec
 

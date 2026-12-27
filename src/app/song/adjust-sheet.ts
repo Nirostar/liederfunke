@@ -91,6 +91,14 @@ const MAX_TRANSPOSE = 6;
           (change)="settings.playMelody.set(!settings.playMelody())"
         />
       </label>
+      <label class="switch">
+        {{ 'adjust.prelude' | transloco }}
+        <input
+          type="checkbox"
+          [checked]="settings.playPrelude()"
+          (change)="settings.playPrelude.set(!settings.playPrelude())"
+        />
+      </label>
       <button
         type="button"
         class="text-button"

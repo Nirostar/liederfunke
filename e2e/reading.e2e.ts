@@ -1,5 +1,10 @@
 import { expect, Page, test } from '@playwright/test';
 
+// These tests are about the song itself, which would otherwise start only after the prelude.
+test.beforeEach(({ page }) =>
+  page.addInitScript(() => localStorage.setItem('liederfunke.playPrelude', 'false')),
+);
+
 async function enlargeToMaximum(page: Page) {
   await page.getByRole('button', { name: 'Key, tempo and size' }).click();
   for (let size = 110; size <= 200; size += 10) {

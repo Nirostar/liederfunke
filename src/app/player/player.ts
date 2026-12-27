@@ -6,6 +6,8 @@ export type PlayerState = 'stopped' | 'loading' | 'playing' | 'failed';
 
 export interface Performance {
   readonly music: string;
+  /** Tune that is played before the first verse. */
+  readonly prelude: string | null;
   readonly verses: number;
   readonly transpose: number;
   readonly melody: boolean;
@@ -16,6 +18,11 @@ export interface Performance {
 interface PreparedSound {
   readonly buffer: MidiBuffer;
   readonly timer: TimingCallbacks;
+}
+
+interface PreparedPerformance {
+  readonly song: PreparedSound;
+  readonly prelude: PreparedSound | null;
 }
 
 const PIANO = 0;
@@ -30,10 +37,12 @@ export class Player {
   readonly position = signal(0);
   /** Position of the sounding note in the ABC text. */
   readonly currentNote = signal<number | null>(null);
+  /** Whether the prelude is heard, during which the position stays at the beginning of the song. */
+  readonly isPrelude = signal(false);
   readonly isActive = computed(() => this.state() === 'playing' || this.state() === 'loading');
 
   private performance: Performance | null = null;
-  private sound: PreparedSound | null = null;
+  private sound: PreparedPerformance | null = null;
   /** Changes whenever running preparations become obsolete. */
   private attempt = 0;
 
@@ -64,19 +73,17 @@ export class Player {
       abcjs.synth.registerAudioContext();
       // Phones only allow sound that starts within the tap, so this must come before any waiting.
       await abcjs.synth.activeAudioContext().resume();
-      const sound =
-        this.sound ??
-        (await prepareSound(
-          this.performance,
-          (event) => this.follow(event),
-          (position) => this.position.set(position),
-        ));
+      const sound = this.sound ?? (await this.prepare(this.performance));
       if (attempt !== this.attempt) return;
       this.sound = sound;
-      sound.buffer.seek(this.position());
-      sound.buffer.start();
-      sound.timer.start(this.position());
       this.state.set('playing');
+      if (sound.prelude && this.verse() === 0 && this.position() === 0) {
+        this.isPrelude.set(true);
+        this.currentNote.set(null);
+        startSound(sound.prelude, 0);
+      } else {
+        startSound(sound.song, this.position());
+      }
     } catch (error) {
       if (attempt !== this.attempt) return;
       console.error('The song could not be played', error);
@@ -86,23 +93,59 @@ export class Player {
 
   pause(): void {
     this.attempt++;
-    if (this.state() === 'playing') {
-      this.sound?.timer.pause();
-      this.sound?.buffer.pause();
+    if (this.isPrelude()) {
+      this.stopPrelude();
+    } else if (this.state() === 'playing') {
+      this.sound?.song.timer.pause();
+      this.sound?.song.buffer.pause();
     }
     this.state.set('stopped');
   }
 
   seek(position: number): void {
     this.position.set(position);
-    if (this.state() !== 'playing') return;
-    this.sound?.buffer.seek(position);
-    this.sound?.timer.setProgress(position);
+    if (this.state() !== 'playing' || !this.sound) return;
+    const { song } = this.sound;
+    if (this.isPrelude()) {
+      this.stopPrelude();
+      startSound(song, position);
+      return;
+    }
+    song.buffer.seek(position);
+    song.timer.setProgress(position);
   }
 
   goToVerse(verse: number): void {
     this.verse.set(verse);
     this.seek(0);
+  }
+
+  private async prepare(performance: Performance): Promise<PreparedPerformance> {
+    const song = await prepareSound(
+      performance.music,
+      performance,
+      (event) => this.follow(event),
+      (position) => this.position.set(position),
+    );
+    const prelude =
+      performance.prelude === null
+        ? null
+        : await prepareSound(performance.prelude, performance, (event) => {
+            if (!event) this.startSongAfterPrelude();
+            return undefined;
+          });
+    return { song, prelude };
+  }
+
+  private startSongAfterPrelude(): void {
+    if (!this.isPrelude() || !this.sound) return;
+    this.stopPrelude();
+    startSound(this.sound.song, 0);
+  }
+
+  private stopPrelude(): void {
+    this.isPrelude.set(false);
+    if (this.sound?.prelude) stopSound(this.sound.prelude);
   }
 
   private follow(event: NoteTimingEvent | null): 'continue' | undefined {
@@ -111,7 +154,7 @@ export class Player {
         this.currentNote.set(event.startChar);
       return undefined;
     }
-    const { buffer, timer } = this.sound!;
+    const { buffer, timer } = this.sound!.song;
     const lastVerse = this.performance!.verses - 1;
     this.position.set(0);
     timer.reset();
@@ -132,16 +175,28 @@ export class Player {
 
   private discardSound(): void {
     this.attempt++;
-    this.sound?.timer.stop();
-    if (this.sound?.buffer.getIsRunning()) this.sound.buffer.stop();
+    this.stopPrelude();
+    if (this.sound) stopSound(this.sound.song);
     this.sound = null;
   }
 }
 
+function startSound({ buffer, timer }: PreparedSound, position: number): void {
+  buffer.seek(position);
+  buffer.start();
+  timer.start(position);
+}
+
+function stopSound({ buffer, timer }: PreparedSound): void {
+  timer.stop();
+  if (buffer.getIsRunning()) buffer.stop();
+}
+
 async function prepareSound(
-  { music, transpose, melody, tempo }: Performance,
+  music: string,
+  { transpose, melody, tempo }: Performance,
   onNote: (event: NoteTimingEvent | null) => 'continue' | undefined,
-  onPosition: (position: number) => void,
+  onPosition: (position: number) => void = () => undefined,
 ): Promise<PreparedSound> {
   const tune = drawForTiming(music);
   const millisecondsPerMeasure = (tune.millisecondsPerMeasure() * 100) / tempo;

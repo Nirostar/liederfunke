@@ -18,6 +18,8 @@ export interface Song {
   /** ABC without the texts that the app shows itself. Playback and both views share its character positions. */
   readonly music: string;
   readonly extraVerses: readonly ExtraVerse[];
+  /** What the song file asks for before the first verse: a keyword, notes, or nothing. */
+  readonly prelude: string;
   readonly searchText: string;
 }
 
@@ -43,6 +45,7 @@ export function parseSong({ id, abc }: SongFile): Song {
     firstLine: alignedLyrics[0] ?? extraVerses[0]?.lines[0] ?? '',
     music: lines.filter((line) => !LINES_OUTSIDE_THE_MUSIC.test(line)).join('\n'),
     extraVerses,
+    prelude: field('% prelude:').join(' '),
     searchText: searchable(
       [
         title,

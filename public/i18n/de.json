@@ -27,6 +27,7 @@
     "failed": "Die Klänge konnten nicht geladen werden. Prüfe die Verbindung und öffne die App neu.",
     "position": "Position in der Strophe",
     "verse": "Strophe {{current}} von {{total}}",
+    "prelude": "Vorspiel",
     "previousVerse": "Vorherige Strophe",
     "nextVerse": "Nächste Strophe"
   },
@@ -43,6 +44,7 @@
     "larger": "Größer",
     "tempo": "Tempo",
     "melody": "Melodie mitspielen",
+    "prelude": "Vorspiel spielen",
     "reset": "Ursprüngliche Tonart und Tempo"
   },
   "settings": {

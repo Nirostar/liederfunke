@@ -28,6 +28,7 @@ T:Title
 C:Composer, 1818
 % words: Lyricist, 1816
 % language: de
+% prelude: LAST_LINE
 M:3/4
 L:1/8
 Q:1/4=90
@@ -38,7 +39,16 @@ w:2.~Sec-ond verse here
 W:3. Verses can also stand below the notes.
 ```
 
-End each line of notes where a phrase ends. The app keeps these line breaks.
+End each line of notes where a phrase ends. The app keeps these line breaks. The last bar and the pickup of the next verse should make a whole bar, so that the verses follow each other in time.
+
+Everything that ABC has no standard field for stands in a comment `% key: value`. `% prelude:` chooses what is played before the first verse:
+
+| Value                           | Prelude                                            |
+| ------------------------------- | -------------------------------------------------- |
+| `LAST_LINE`, or no `% prelude:` | The last line                                      |
+| `LAST_4_BARS`                   | The last four bars, or any other number            |
+| `"G"G2 A2 B2 \| "D"A6 \|`       | These notes. Several `% prelude:` lines are joined |
+| `NONE`                          | None                                               |
 
 ### Good to know
 

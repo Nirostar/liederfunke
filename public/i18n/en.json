@@ -27,6 +27,7 @@
     "failed": "The sound could not be loaded. Check the connection and open the app again.",
     "position": "Position in the verse",
     "verse": "Verse {{current}} of {{total}}",
+    "prelude": "Prelude",
     "previousVerse": "Previous verse",
     "nextVerse": "Next verse"
   },
@@ -43,6 +44,7 @@
     "larger": "Larger",
     "tempo": "Tempo",
     "melody": "Play the melody",
+    "prelude": "Play a prelude",
     "reset": "Original key and tempo"
   },
   "settings": {

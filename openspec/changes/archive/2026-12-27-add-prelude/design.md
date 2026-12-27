@@ -57,4 +57,4 @@ A part marked with `P:` was rejected: other tools would play it, but the app wou
 - [Key, meter or tempo change within a song] → The prelude takes them from the parsed last line where abcjs provides them, not only from the header.
 - [Songs of other people do not end with a whole bar] → The first verse then enters a little early or late, as further verses do today. The README explains the rule.
 - [A song's own prelude contains a mistake] → The content test parses preludes. In the app, a prelude that cannot be read is replaced by the last line.
-- [Twice the preparation on a slow phone] → Measure the time to the first sound. The samples are shared, so it should grow little.
+- [Twice the preparation on a slow phone] → The samples are shared. Measured with a processor slowed down four times, the prelude added less than 0.1 seconds.
