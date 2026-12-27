@@ -56,6 +56,8 @@ Write a `~` of its own for a note without words, such as the second ending on th
 
 Without numbers, the comment `% pass: 2` before a `w:` line says that the line is sung on the second pass and is not another verse. If only some verses have words for a pass, write the repeat out.
 
+If a song begins with a refrain that also ends it, write `!fine!` before the last note or rest of the refrain and `!D.C.alfine!` before the last note or rest of the song. After the last verse, the app plays from the beginning to "Fine". Between verses it does not, because the next verse begins with the refrain. Other jumps, such as "D.S.", are not played, so write them out.
+
 Everything that ABC has no standard field for stands in a comment `% key: value`. `% prelude:` chooses what is played before the first verse:
 
 | Value                           | Prelude                                            |

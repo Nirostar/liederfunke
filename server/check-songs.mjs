@@ -2,6 +2,7 @@ import { readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import abcjs from 'abcjs';
+import { FINE, refrainOf, RETURN_TO_BEGINNING } from '../src/app/songs/refrain.ts';
 import { readSungTune } from '../src/app/songs/sung-words.ts';
 import { readSongs } from './songs.mjs';
 
@@ -21,6 +22,7 @@ const METADATA = {
   '% prelude:': /^% prelude: *\S/m,
 };
 const PRELUDE_KEYWORD = /^\s*(LAST_LINE|LAST_[1-9]\d*_BARS|NONE)\s*$/;
+const JUMPS = /^(segno|coda|fine|dacapo|dacoda|D\.[CS]\..*)$/;
 const PLAYABLE_CHORD = /^\(?[A-G]/;
 
 const isNote = (item) => Boolean(item.pitches);
@@ -77,6 +79,29 @@ function unclearRepeats({ lines }) {
         ]
       : []),
   ]);
+}
+
+function jumpsNotPlayed(tune) {
+  const marks = new Set(
+    tune.lines
+      .flatMap((line) => line.staff?.[0].voices[0] ?? [])
+      .flatMap((item) => item.decoration ?? [])
+      .filter((mark) => JUMPS.test(mark)),
+  );
+  const pair = [FINE, RETURN_TO_BEGINNING];
+  const present = pair.filter((mark) => marks.delete(mark));
+  const missing = present.length === 1 ? pair.filter((mark) => !present.includes(mark)) : [];
+  return [
+    ...missing.map((mark) => `"!${present[0]}!" does nothing without "!${mark}!"`),
+    ...[...marks].map((mark) => `the app does not play "!${mark}!". Write the song out`),
+  ];
+}
+
+/** The refrain leads into the pickup of the verse when the prelude repeats its end. */
+function incompleteRefrain(tune, abc) {
+  const refrain = refrainOf(tune, abc);
+  if (!refrain) return [];
+  return incompleteBars(abcjs.parseOnly(refrain)[0]).map((text) => `up to "!${FINE}!": ${text}`);
 }
 
 /** A voice that joins later needs rests from the beginning, or it sounds too early. */
@@ -153,6 +178,8 @@ export function problemsOf(abc, sounds) {
     ...metadata,
     ...warningsOf(tune),
     ...(hasVerses ? incompleteBars(tune) : []),
+    ...jumpsNotPlayed(tune),
+    ...incompleteRefrain(tune, abc),
     ...missingSyllables(sung),
     ...unclearRepeats(sung),
     ...voicesOfDifferentLength(tune),

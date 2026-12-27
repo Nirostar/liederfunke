@@ -15,6 +15,7 @@
     "notes": "Noten",
     "lyrics": "Text",
     "verse": "Strophe {{label}}",
+    "refrain": "Refrain",
     "music": "Musik: {{name}}",
     "words": "Text: {{name}}",
     "sheetMusic": "Noten zu {{title}}"

@@ -1,6 +1,7 @@
 import { Moment, placeAt } from './moment';
 
-const LENGTHS = { prelude: 5000, verse: 20_000, verses: 3 };
+const LENGTHS = { prelude: 5000, verse: 20_000, verses: 3, refrain: 0 };
+const WITH_REFRAIN = { ...LENGTHS, refrain: 8000 };
 const at = (part: Moment['part'], position: number, playing = true): Moment => ({
   part,
   position,
@@ -21,6 +22,14 @@ describe('placeAt', () => {
   it('continues with later verses and ends after the last', () => {
     expect(placeAt(at(0, 0.5), LENGTHS, 36_000)).toEqual({ part: 2, position: 0.25 });
     expect(placeAt(at(2, 0.5), LENGTHS, 11_000)).toBeNull();
+  });
+
+  it('returns to the refrain after the last verse', () => {
+    expect(placeAt(at(2, 0.5), WITH_REFRAIN, 13_000)).toEqual({ part: 3, position: 0.25 });
+    expect(placeAt(at(3, 0.25), WITH_REFRAIN, 5000)).toEqual({ part: 3, position: 0.75 });
+    expect(placeAt(at(3, 0.25), WITH_REFRAIN, 7000)).toBeNull();
+    expect(placeAt(at(3, 0.25, false), WITH_REFRAIN, 7000)).toEqual({ part: 3, position: 0.25 });
+    expect(placeAt(at(3, 0.25), LENGTHS, 1000)).toBeNull();
   });
 
   it('stays while paused, within the known verses', () => {

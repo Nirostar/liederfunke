@@ -15,6 +15,7 @@
     "notes": "Notes",
     "lyrics": "Lyrics",
     "verse": "Verse {{label}}",
+    "refrain": "Refrain",
     "music": "Music: {{name}}",
     "words": "Words: {{name}}",
     "sheetMusic": "Sheet music for {{title}}"

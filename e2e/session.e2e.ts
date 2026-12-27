@@ -222,14 +222,36 @@ test('shows verse and prelude of the leader, also to people who join late', asyn
   await expect(sounding(late)).toHaveCount(0);
 });
 
+test('followers return to the refrain with the leader', async ({ newPhone }) => {
+  const [leader, follower] = [await newPhone(), await newPhone()];
+  const abc =
+    'X:1\nT:Again\nC:traditional\n% prelude: NONE\nM:4/4\nL:1/4\nQ:1/4=60\nK:C\n' +
+    'C4 | !fine!D4 |\nw:sing now\nE4 | !D.C.alfine!F4 |]\nw:one two\n';
+  for (const phone of [leader, follower]) {
+    await phone.unrouteAll();
+    await phone.route('**/songs.json', (route) => route.fulfill({ json: [{ id: 'again', abc }] }));
+  }
+  const { invitation } = await startSession(leader, '/songs/again');
+  await follower.goto(invitation);
+  await play(leader);
+  await position(leader).fill('97');
+  await expect(leader.getByText('Refrain', { exact: true })).toBeVisible();
+  await expect(follower.getByText('Refrain', { exact: true })).toBeVisible();
+  await expect(sounding(follower).first()).toBeVisible();
+  await button(leader, 'Pause').click();
+  await expect(follower.getByText('Refrain', { exact: true })).toBeVisible();
+});
+
 test('stays in step although messages are late', async ({ newPhone }) => {
   const [leader, follower] = [await newPhone(), await newPhone()];
   await follower.routeWebSocket('**/session', (phone) => {
     const server = phone.connectToServer();
+    let timeAnswers = 0;
     let delivered = Promise.resolve();
     server.onMessage((text) => {
       const isTime = text.toString().includes('"time"');
-      const delay = isTime && Math.random() < 0.5 ? 0 : 400;
+      // One quick answer is enough to know the time of the server.
+      const delay = isTime && timeAnswers++ % 4 === 0 ? 0 : 400;
       const arrival = new Promise<void>((done) => setTimeout(done, delay));
       delivered = delivered.then(() => arrival).then(() => phone.send(text));
     });

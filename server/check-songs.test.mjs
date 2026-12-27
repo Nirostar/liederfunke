@@ -54,6 +54,20 @@ test('asks for a comment when words could be verses or passes', () => {
   assert.equal(problemsOfRepeat('w:a b c d e\n% pass: 2\nw:f g h i j'), '');
 });
 
+test('finds jumps that are not played', () => {
+  const withMarks = (first, last) =>
+    problemsOf(`${GOOD}C4 |${first}D4 |\nE4 |${last}F4 |]\n`, sounds).join('\n');
+  assert.equal(withMarks('!fine!', '!D.C.alfine!'), '');
+  assert.match(withMarks('', '!D.C.alfine!'), /"!D.C.alfine!" does nothing without "!fine!"/);
+  assert.match(withMarks('!fine!', ''), /"!fine!" does nothing without "!D.C.alfine!"/);
+  assert.match(withMarks('!segno!', '!D.S.alcoda!'), /does not play "!D.S.alcoda!"/);
+});
+
+test('finds a refrain that does not end with a whole bar', () => {
+  const abc = `${GOOD}C4 | D2 !fine!z z |\nE4 | !D.C.alfine!F4 |]\n`;
+  assert.match(problemsOf(abc, sounds).join('\n'), /up to "!fine!": 3\.750 bars/);
+});
+
 test('finds a voice that starts too early', () => {
   const twoVoices = (second) =>
     problemsAfter('"C"C D E F | "G"G4 |', `V:1\n"C"C D E F | "G"G4 |\nV:2\n${second}\nV:1`);

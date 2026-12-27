@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
+import { exampleSongCount } from './example-songs';
 import { useSongPrelude } from './song-prelude';
 
 // These tests are about the song itself, which would otherwise start only after the prelude.
@@ -243,7 +244,7 @@ test.describe('screen lock', () => {
       });
     });
     await page.goto('/');
-    await expect(page.getByRole('listitem')).toHaveCount(5);
+    await expect(page.getByRole('listitem')).toHaveCount(exampleSongCount);
   });
 
   test('keeps the screen on only while a song is open', async ({ page }) => {

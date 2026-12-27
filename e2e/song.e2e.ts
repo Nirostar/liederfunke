@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { exampleSongCount } from './example-songs';
 import { useSongPrelude } from './song-prelude';
 
 // These tests are about the song itself, which would otherwise start only after the prelude.
@@ -109,10 +110,41 @@ test.describe('with the service worker', () => {
       while (!(await isComplete())) await new Promise((done) => setTimeout(done, 200));
     });
     await page.reload();
-    await expect(page.getByRole('listitem')).toHaveCount(5);
+    await expect(page.getByRole('listitem')).toHaveCount(exampleSongCount);
     await context.setOffline(true);
     await page.goto('/songs/jingle-bells');
     await page.getByRole('button', { name: 'Play' }).click();
     await expect(page.locator('.sounding').first()).toBeVisible({ timeout: 15_000 });
   });
 });
+
+for (const view of ['Notes', 'Lyrics']) {
+  test(`returns to the refrain after the last verse in ${view.toLowerCase()}`, async ({ page }) => {
+    const abc = [
+      'X:1\nT:Again\nC:traditional\n% prelude: NONE\nM:4/4\nL:1/4\nQ:1/4=240\nK:C',
+      '"C"C4 | !fine!D4 |',
+      'w:sing now',
+      'E4 | !D.C.alfine!F4 |]',
+      'w:1.~one two',
+      'w:2.~three four',
+    ].join('\n');
+    await page.route('**/songs.json', (route) => route.fulfill({ json: [{ id: 'again', abc }] }));
+    await page.goto('/songs/again');
+    await page.getByText(view, { exact: true }).click();
+    const refrain = page.getByRole('region', { name: 'Refrain' });
+    if (view === 'Lyrics') await expect(refrain).toHaveText(/C\s*sing\s*now/);
+    const highlighted = page.locator(
+      view === 'Notes' ? 'tspan.sung' : '.syllable.sounding > :last-child',
+    );
+    const next = page.getByRole('button', { name: 'Next verse' });
+    await next.click();
+    await page.getByRole('button', { name: 'Play' }).click();
+    for (const word of ['three', 'four', 'sing', 'now'])
+      await expect(highlighted).toHaveText(new RegExp(word), { timeout: 15_000 });
+    await expect(page.locator('.verse')).toHaveText('Refrain');
+    await expect(next).toBeDisabled();
+    if (view === 'Lyrics') await expect(refrain.locator('.sounding')).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    await expect(page.locator('.verse')).toHaveText('Verse 1 of 2');
+  });
+}

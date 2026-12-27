@@ -60,12 +60,12 @@
         [label]="'song.sheetMusic' | transloco: { title: song.title }"
         [transpose]="transpose()"
         [size]="settings.size()"
-        [currentVerse]="player.verse()"
+        [currentVerse]="player.isRefrain() ? verses().length - 1 : player.verse()"
         [currentNote]="player.currentNote()"
       />
     } @else {
       <app-lyrics
-        [verses]="verses()"
+        [verses]="sungParts()"
         [language]="song.language"
         [size]="settings.size()"
         [currentVerse]="player.verse()"

@@ -20,8 +20,9 @@ import { SessionSheet } from '../session/session-sheet';
 import { keepScreenOnWhileOpen } from '../settings/screen-wake-lock';
 import { Settings, SONG_VIEWS } from '../settings/settings';
 import { abcjs } from '../songs/abcjs';
-import { keyOf, versesOf } from '../songs/lead-sheet';
+import { keyOf, refrainIn, versesOf } from '../songs/lead-sheet';
 import { preludeOf } from '../songs/prelude';
+import { refrainOf } from '../songs/refrain';
 import { SongLibrary } from '../songs/song-library';
 import { Icon } from '../ui/icon';
 import { AdjustSheet } from './adjust-sheet';
@@ -73,6 +74,17 @@ export default class SongPage {
     const tune = this.tune();
     return tune ? versesOf(tune, this.song()!.music) : [];
   });
+  private readonly refrain = computed(() => {
+    const tune = this.tune();
+    return tune ? refrainOf(tune, this.song()!.music) : null;
+  });
+  /** The verses in the order in which they are sung, with the refrain after the last one. */
+  protected readonly sungParts = computed(() => {
+    const [verses, refrain] = [this.verses(), this.refrain()];
+    return refrain && verses.length
+      ? [...verses, refrainIn(verses.at(-1)!, refrain.length)]
+      : verses;
+  });
   protected readonly prelude = computed(() => {
     const song = this.song();
     return song ? preludeOf(song) : null;
@@ -84,6 +96,7 @@ export default class SongPage {
         music: song.music,
         prelude: this.playPrelude() ? this.prelude() : null,
         verses: this.verses().length,
+        refrain: this.refrain(),
         transpose: this.transpose(),
         melody: this.settings.playMelody(),
         tempo: this.tempo(),

@@ -19,7 +19,13 @@ import { scrollIntoReadingArea } from './scroll-into-reading-area';
   template: `
     @for (verse of verses(); track $index; let verseIndex = $index) {
       <section
-        [attr.aria-label]="verse.label ? ('song.verse' | transloco: { label: verse.label }) : null"
+        [attr.aria-label]="
+          verse.isRefrain
+            ? ('song.refrain' | transloco)
+            : verse.label
+              ? ('song.verse' | transloco: { label: verse.label })
+              : null
+        "
       >
         @if (verse.label) {
           <span class="label" aria-hidden="true">{{ verse.label }}</span>

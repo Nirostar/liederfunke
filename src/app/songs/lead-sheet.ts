@@ -20,6 +20,8 @@ export type Word = readonly Syllable[];
 export interface Verse {
   readonly label: string;
   readonly lines: readonly (readonly Word[])[];
+  /** Whether this is the refrain that is sung again after the last verse. */
+  readonly isRefrain?: boolean;
 }
 
 /** Notes of one line that are shown together. */
@@ -34,6 +36,18 @@ export function versesOf(tune: TuneObject, music: string): Verse[] {
     label,
     lines: rowsOf(sung, verse).map(wordsOf),
   }));
+}
+
+/** The beginning of a verse up to a position in the ABC text. */
+export function refrainIn(verse: Verse, end: number): Verse {
+  const lines = verse.lines
+    .map((line) =>
+      line
+        .map((word) => word.filter((syllable) => syllable.start < end))
+        .filter((word) => word.length),
+    )
+    .filter((line) => line.length);
+  return { label: '', lines, isRefrain: true };
 }
 
 /** The lines in the order in which they are sung. A repeat with the same words appears only once. */

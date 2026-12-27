@@ -39,6 +39,8 @@ import { Icon } from '../ui/icon';
         <span class="verse">
           @if (player().isPrelude()) {
             {{ 'player.prelude' | transloco }}
+          } @else if (player().isRefrain()) {
+            {{ 'song.refrain' | transloco }}
           } @else if (verseCount() > 1) {
             {{ 'player.verse' | transloco: { current: player().verse() + 1, total: verseCount() } }}
           }
@@ -52,7 +54,7 @@ import { Icon } from '../ui/icon';
           <app-icon [name]="player().isActive() ? 'pause' : 'play'" />
         </button>
         <span class="verse-buttons">
-          @if (verseCount() > 1) {
+          @if (player().lastPart() > 0) {
             <button
               type="button"
               class="icon-button"
@@ -65,7 +67,7 @@ import { Icon } from '../ui/icon';
             <button
               type="button"
               class="icon-button"
-              [disabled]="player().verse() >= verseCount() - 1"
+              [disabled]="player().verse() >= player().lastPart()"
               [attr.aria-label]="'player.nextVerse' | transloco"
               (click)="player().goToVerse(player().verse() + 1)"
             >

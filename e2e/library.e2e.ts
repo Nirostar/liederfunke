@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { exampleSongCount } from './example-songs';
 
 test('finds a song by words from the middle of a verse', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('listitem')).toHaveCount(5);
+  await expect(page.getByRole('listitem')).toHaveCount(exampleSongCount);
   await page.getByRole('searchbox').fill('durch der engelein');
   await expect(page.getByRole('listitem')).toHaveCount(1);
   await page.getByRole('link', { name: /Stille Nacht/ }).click();

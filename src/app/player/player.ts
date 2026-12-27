@@ -11,6 +11,8 @@ export interface Performance {
   /** Tune that is played before the first verse. */
   readonly prelude: string | null;
   readonly verses: number;
+  /** Tune that is played after the last verse. It shares its character positions with the music. */
+  readonly refrain: string | null;
   readonly transpose: number;
   readonly melody: boolean;
   /** Percentage of the tempo in the song. */
@@ -37,6 +39,7 @@ interface PreparedTune {
 interface PreparedPerformance {
   readonly song: PreparedTune;
   readonly prelude: PreparedTune | null;
+  readonly refrain: PreparedTune | null;
 }
 
 const PIANO = 0;
@@ -47,13 +50,19 @@ const TOLERATED_DIFFERENCE = 80;
 @Injectable()
 export class Player {
   readonly state = signal<PlayerState>('stopped');
-  /** Index of the verse that is played. */
+  /** Index of the verse that is played, or the number of verses during the refrain after the last one. */
   readonly verse = signal(0);
-  /** Position within the verse from 0 to 1. */
+  /** Position within the verse or refrain from 0 to 1. */
   readonly position = signal(0);
   readonly currentNote = signal<SoundingNote | null>(null);
   /** Whether the prelude is heard, during which the position stays at the beginning of the song. */
   readonly isPrelude = signal(false);
+  private readonly parts = signal({ verses: 1, hasRefrain: false });
+  readonly isRefrain = computed(
+    () => this.parts().hasRefrain && this.verse() >= this.parts().verses,
+  );
+  /** Index of the last verse, or of the refrain after it. */
+  readonly lastPart = computed(() => this.parts().verses - (this.parts().hasRefrain ? 0 : 1));
   readonly isActive = computed(() => this.state() === 'playing' || this.state() === 'loading');
 
   private readonly lastChange = signal<Moment>({ ...BEGINNING, playing: false, time: 0 });
@@ -87,6 +96,10 @@ export class Player {
     this.halt();
     this.performance = performance;
     this.prepared = null;
+    this.parts.set({
+      verses: Math.max(1, performance.verses),
+      hasRefrain: performance.refrain !== null,
+    });
     if (isOtherSong) {
       this.leader = null;
       this.returnToBeginning();
@@ -106,9 +119,9 @@ export class Player {
       // Phones only allow sound that starts within the tap, so this must come before any waiting.
       await abcjs.synth.activeAudioContext().resume();
       const { performance } = this;
-      const { song, prelude } = this.prepare();
-      song.audio ??= await loadAudio(song, performance);
-      if (prelude) prelude.audio ??= await loadAudio(prelude, performance);
+      const { song, prelude, refrain } = this.prepare();
+      for (const tune of [song, prelude, refrain])
+        if (tune) tune.audio ??= await loadAudio(tune, performance);
       if (attempt !== this.attempt) return;
       const startsWithPrelude = prelude && this.verse() === 0 && this.position() === 0;
       if (startsWithPrelude) this.start('prelude', 0);
@@ -177,13 +190,18 @@ export class Player {
   private isNear({ part, position }: Place): boolean {
     const own = this.place();
     const lengths = this.lengths();
-    const length = part === 'prelude' ? lengths.prelude : lengths.verse;
+    const length =
+      part === 'prelude'
+        ? lengths.prelude
+        : part >= lengths.verses
+          ? lengths.refrain
+          : lengths.verse;
     return own.part === part && Math.abs(own.position - position) * length < TOLERATED_DIFFERENCE;
   }
 
   private start(part: Part, position: number): void {
     this.stopTunes();
-    const { song, prelude } = this.prepare();
+    const { song, prelude, refrain } = this.prepare();
     const isPrelude = part === 'prelude' && prelude !== null;
     this.isPrelude.set(isPrelude);
     if (isPrelude) this.currentNote.set(null);
@@ -191,7 +209,7 @@ export class Player {
     this.position.set(part === 'prelude' ? 0 : position);
     this.state.set('playing');
     this.lastChange.set({ part, position, playing: true, time: performance.now() });
-    const { audio, timer } = isPrelude ? prelude : song;
+    const { audio, timer } = (isPrelude ? prelude : this.isRefrain() ? refrain : null) ?? song;
     if (audio && !this.leader) {
       audio.seek(position);
       audio.start();
@@ -221,7 +239,7 @@ export class Player {
 
   private stopTunes(): void {
     if (!this.prepared) return;
-    for (const tune of [this.prepared.song, this.prepared.prelude]) {
+    for (const tune of Object.values<PreparedTune | null>({ ...this.prepared })) {
       tune?.timer.stop();
       if (tune?.audio?.getIsRunning()) tune.audio.stop();
     }
@@ -243,31 +261,53 @@ export class Player {
             if (!event && this.isPrelude()) this.start(0, 0);
             return undefined;
           });
-    return (this.prepared = { song, prelude });
+    const refrain =
+      performance.refrain === null
+        ? null
+        : prepareTune(
+            performance.refrain,
+            performance,
+            (event) => this.followRefrain(event),
+            (position) => this.position.set(position),
+          );
+    return (this.prepared = { song, prelude, refrain });
   }
 
   private lengths(): Lengths {
-    const { song, prelude } = this.prepare();
+    const { song, prelude, refrain } = this.prepare();
     return {
       prelude: prelude?.length ?? 0,
+      refrain: refrain?.length ?? 0,
       verse: song.length,
-      verses: Math.max(1, this.performance!.verses),
+      verses: this.parts().verses,
     };
   }
 
   private followSong(event: NoteTimingEvent | null): 'continue' | undefined {
     if (event) {
-      const note = this.prepared?.song.notes.get(event);
-      if (note) this.currentNote.set(note);
+      this.show(this.prepared?.song.notes.get(event));
       return undefined;
     }
-    if (this.verse() < this.performance!.verses - 1) {
+    if (this.verse() < this.lastPart()) {
       this.start(this.verse() + 1, 0);
-      return 'continue';
+      return this.isRefrain() ? undefined : 'continue';
     }
+    this.end();
+    return undefined;
+  }
+
+  private followRefrain(event: NoteTimingEvent | null): undefined {
+    if (event) this.show(this.prepared?.refrain?.notes.get(event));
+    else if (this.isRefrain()) this.end();
+  }
+
+  private show(note: SoundingNote | undefined): void {
+    if (note) this.currentNote.set(note);
+  }
+
+  private end(): void {
     this.halt();
     this.returnToBeginning();
-    return undefined;
   }
 }
 

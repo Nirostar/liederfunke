@@ -13,6 +13,8 @@ import { Session } from '../session/session';
       <span>
         @if (player().isPrelude()) {
           {{ 'player.prelude' | transloco }}
+        } @else if (player().isRefrain()) {
+          {{ 'song.refrain' | transloco }}
         } @else if (verseCount() > 1) {
           {{ 'player.verse' | transloco: { current: player().verse() + 1, total: verseCount() } }}
         }

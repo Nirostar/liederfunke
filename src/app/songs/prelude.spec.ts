@@ -54,6 +54,12 @@ describe('preludeOf', () => {
     expect(pitches(preludeOf({ music, prelude: '' }))).toBe('GAccdegg');
   });
 
+  it('ends at Fine where the song returns to its beginning', () => {
+    const music = `${HEADER}GA|\nBc|d!fine!z|\nef|!D.C.alfine!g2|]\n`;
+    expect(pitches(preludeOf({ music, prelude: '' }))).toBe('Bcd');
+    expect(pitches(preludeOf({ music, prelude: 'LAST_1_BARS' }))).toBe('d');
+  });
+
   it('uses the key and tempo that apply at the end of the song', () => {
     const music = `${HEADER}GA|\nK:D\nQ:1/4=60\nde|\nfd|]\n`;
     expect(preludeOf({ music, prelude: '' })).toContain('Q:1/4=60\nK:D\n');

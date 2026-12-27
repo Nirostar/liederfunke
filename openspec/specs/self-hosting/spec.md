@@ -87,3 +87,14 @@ The project SHALL offer a command that checks all songs of a folder without chan
 #### Scenario: Verses and passes cannot be told apart
 - **WHEN** a song has several verses and the words of a repeat have neither numbers nor a comment that make clear what they are
 - **THEN** the command asks for numbers or the comment `% pass: 2`, and fails
+
+### Requirement: Check of jumps
+The song check SHALL name marks for jumps that the app does not play.
+
+#### Scenario: Jump without a destination
+- **WHEN** a song contains "D.C. al Fine" without "Fine", or the other way round
+- **THEN** the command says which mark is missing, and fails
+
+#### Scenario: Other jumps
+- **WHEN** a song contains another jump, such as "D.S. al Coda"
+- **THEN** the command asks to write the song out, and fails
