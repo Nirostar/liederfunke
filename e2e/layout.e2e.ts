@@ -1,14 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { exampleSongs } from './example-songs';
+import { useCategories } from './categories';
 
-const SONGS = [
-  'es-ist-ein-ros-entsprungen',
-  'ihr-kinderlein-kommet',
-  'jingle-bells',
-  'o-tannenbaum',
-  'stille-nacht',
-];
-
-for (const song of SONGS) {
+for (const song of exampleSongs) {
   for (const view of ['Notes', 'Lyrics']) {
     test(`${song} fits the screen as ${view.toLowerCase()}`, async ({ page }, testInfo) => {
       await page.goto(`/songs/${song}`);
@@ -22,3 +16,23 @@ for (const song of SONGS) {
     });
   }
 }
+
+test('many categories fit the screen in one row', async ({ page }) => {
+  await useCategories(page);
+  await page.goto('/');
+  const labels = page.getByRole('group', { name: 'Category' }).locator('label');
+  await expect(labels).toHaveCount(5);
+  const boxes = await labels.evaluateAll((all) =>
+    all.map((label) => label.getBoundingClientRect()).map(({ y, height }) => ({ y, height })),
+  );
+  expect(new Set(boxes.map(({ y }) => y)).size).toBe(1);
+  expect(Math.min(...boxes.map(({ height }) => height))).toBeGreaterThanOrEqual(44);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(0);
+  await labels.last().click();
+  await expect(page.getByRole('listitem')).toHaveCount(2);
+  await page.getByRole('link', { name: /Angels/ }).click();
+  await page.getByRole('link', { name: 'Back to all songs' }).click();
+  await expect(labels.last()).toBeInViewport({ ratio: 1 });
+});

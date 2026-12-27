@@ -19,6 +19,7 @@ const METADATA = {
   'C:': /^C: *\S/m,
   '% words:': /^% words: *\S/m,
   '% language:': /^% language: \w\w$/m,
+  '% category:': /^% category: *\S/m,
   '% prelude:': /^% prelude: *\S/m,
 };
 const PRELUDE_KEYWORD = /^\s*(LAST_LINE|LAST_[1-9]\d*_BARS|NONE)\s*$/;

@@ -20,10 +20,6 @@ Sing only some verses of a song, in the order that people know. In "Stille Nacht
 - Let the leader choose the verses for the evening, with a default in the song file, for example `% verses: 1, 6, 2`.
 - To make all six available, the words of 3 to 5 must first be aligned to the notes.
 
-## Categories
-
-Filter the song list by category, for example Weihnachtslieder, Kirchenlieder, Pfadfinderlieder and Kinderlieder. A song can belong to several, so the song file names them in a comment: `% category: Weihnachtslieder, Kirchenlieder`.
-
 ## Rights
 
 State in the song file whether a song is free and how that is known, for example `% rights: public domain; melody 1862, words 1875` or `% rights: protected; private use only`.

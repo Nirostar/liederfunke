@@ -2,11 +2,14 @@
   "library": {
     "title": "Songbook",
     "search": "Search titles and lyrics",
+    "category": "Category",
+    "allSongs": "All",
     "loading": "Loading songs …",
     "failed": "The songs could not be loaded. Check the connection to the songbook server.",
     "retry": "Try again",
     "empty": "There are no songs yet.",
-    "noMatch": "No song contains “{{query}}”."
+    "noMatch": "No song contains “{{query}}”.",
+    "noMatchInCategory": "No song in “{{category}}” contains “{{query}}”."
   },
   "song": {
     "back": "Back to all songs",

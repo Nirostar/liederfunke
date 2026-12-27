@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Session } from '../session/session';
@@ -18,6 +25,18 @@ import { LibrarySearch } from './library-search';
 export class LibraryPage {
   protected readonly library = inject(SongLibrary);
   protected readonly session = inject(Session);
-  protected readonly query = inject(LibrarySearch).query;
-  protected readonly matches = computed(() => this.library.search(this.query()));
+  private readonly choice = inject(LibrarySearch);
+  protected readonly query = this.choice.query;
+  protected readonly category = this.choice.category;
+  protected readonly matches = computed(() => this.library.search(this.query(), this.category()));
+
+  constructor() {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    afterNextRender(() => {
+      const row = host.querySelector<HTMLElement>('.categories');
+      const chosen = row?.querySelector<HTMLElement>('label:has(:checked)');
+      if (row && chosen)
+        row.scrollLeft = chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2;
+    });
+  }
 }

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { useCategories } from './categories';
 import { exampleSongCount } from './example-songs';
 
 test('finds a song by words from the middle of a verse', async ({ page }) => {
@@ -14,6 +15,47 @@ test('says so when nothing is found', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('searchbox').fill('xyz');
   await expect(page.getByText('No song contains “xyz”.')).toBeVisible();
+});
+
+test('lists the songs of a category, also after returning from a song', async ({ page }) => {
+  await useCategories(page);
+  await page.goto('/');
+  const titles = page.locator('.song-title');
+  await expect(page.getByRole('radio')).toHaveCount(5);
+  await expect(page.getByRole('group', { name: 'Category' }).locator('label')).toHaveText([
+    'All',
+    'Kinderlieder',
+    'Kirchenlieder',
+    'Pfadfinderlieder',
+    'Weihnachtslieder',
+  ]);
+  await page.getByText('Weihnachtslieder', { exact: true }).click();
+  await expect(titles).toHaveText(['Angels', 'Bells']);
+  await page.getByRole('link', { name: /Bells/ }).click();
+  await page.getByRole('link', { name: 'Back to all songs' }).click();
+  await expect(page.getByRole('radio', { name: 'Weihnachtslieder' })).toBeChecked();
+  await expect(titles).toHaveText(['Angels', 'Bells']);
+  await page.getByText('All', { exact: true }).click();
+  await expect(titles).toHaveCount(4);
+});
+
+test('searches within the category', async ({ page }) => {
+  await useCategories(page);
+  await page.goto('/');
+  await page.getByText('Weihnachtslieder', { exact: true }).click();
+  await page.getByRole('searchbox').fill('bell');
+  await expect(page.locator('.song-title')).toHaveText(['Bells']);
+  await page.getByRole('searchbox').fill('campfire');
+  await expect(page.getByText('No song in “Weihnachtslieder” contains “campfire”.')).toBeVisible();
+});
+
+test('offers no choice without categories', async ({ page }) => {
+  await page.route('**/songs.json', (route) =>
+    route.fulfill({ json: [{ id: 'a', abc: 'X:1\nT:Alone\nK:C\nC4|]\n' }] }),
+  );
+  await page.goto('/');
+  await expect(page.getByText('Alone')).toBeVisible();
+  await expect(page.getByRole('radio')).toHaveCount(0);
 });
 
 test('changes the language at once and remembers it', async ({ page }) => {

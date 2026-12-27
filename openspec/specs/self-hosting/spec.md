@@ -98,3 +98,10 @@ The song check SHALL name marks for jumps that the app does not play.
 #### Scenario: Other jumps
 - **WHEN** a song contains another jump, such as "D.S. al Coda"
 - **THEN** the command asks to write the song out, and fails
+
+### Requirement: Check of the category
+The song check SHALL demand a category for every song, or `NONE`.
+
+#### Scenario: Song without the comment
+- **WHEN** a song file lacks `% category:`
+- **THEN** the command names the missing field, and fails

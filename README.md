@@ -29,6 +29,7 @@ T:Title
 C:Composer, 1818
 % words: Lyricist, 1816
 % language: de
+% category: Weihnachtslieder, Kirchenlieder
 % prelude: LAST_LINE
 M:3/4
 L:1/8
@@ -58,7 +59,11 @@ Without numbers, the comment `% pass: 2` before a `w:` line says that the line i
 
 If a song begins with a refrain that also ends it, write `!fine!` before the last note or rest of the refrain and `!D.C.alfine!` before the last note or rest of the song. After the last verse, the app plays from the beginning to "Fine". Between verses it does not, because the next verse begins with the refrain. Other jumps, such as "D.S.", are not played, so write them out.
 
-Everything that ABC has no standard field for stands in a comment `% key: value`. `% prelude:` chooses what is played before the first verse:
+Everything that ABC has no standard field for stands in a comment `% key: value`.
+
+`% category:` puts the song into one or more categories, separated by commas. The song list offers every category that a song names, exactly as you write it. Write `NONE` for a song without a category.
+
+`% prelude:` chooses what is played before the first verse:
 
 | Value                           | Prelude                                            |
 | ------------------------------- | -------------------------------------------------- |

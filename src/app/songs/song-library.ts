@@ -10,6 +10,14 @@ export class SongLibrary {
   readonly state = signal<LibraryState>('loading');
   private readonly songsById = computed(() => new Map(this.songs().map((song) => [song.id, song])));
 
+  /** The names of all categories, each as the first song writes it. */
+  readonly categories = computed<readonly string[]>(() => {
+    const names = new Map<string, string>();
+    for (const name of this.songs().flatMap((song) => song.categories))
+      if (!names.has(searchable(name))) names.set(searchable(name), name);
+    return [...names.values()].sort((a, b) => a.localeCompare(b));
+  });
+
   constructor() {
     void this.load();
   }
@@ -33,8 +41,17 @@ export class SongLibrary {
     return this.songsById().get(id);
   }
 
-  search(query: string): readonly Song[] {
+  /** The songs that contain all words, within a category if one is given. */
+  search(query: string, category: string | null): readonly Song[] {
     const words = searchable(query).split(' ');
-    return this.songs().filter((song) => words.every((word) => song.searchText.includes(word)));
+    return this.songs().filter(
+      (song) =>
+        (category === null || belongsTo(song, category)) &&
+        words.every((word) => song.searchText.includes(word)),
+    );
   }
+}
+
+function belongsTo(song: Song, category: string): boolean {
+  return song.categories.some((name) => searchable(name) === searchable(category));
 }

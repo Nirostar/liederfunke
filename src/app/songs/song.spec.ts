@@ -7,6 +7,7 @@ T:Test Song
 C:Somebody, 1800
 % words: Someone Else
 % language: de
+% category: Church songs, Winter
 M:4/4
 L:1/4
 K:A
@@ -33,8 +34,14 @@ describe('parseSong', () => {
       composer: 'Somebody, 1800',
       lyricist: 'Someone Else',
       language: 'de',
+      categories: ['Church songs', 'Winter'],
       firstLine: 'Stille Nacht',
     });
+  });
+
+  it.each(['', '% category: NONE\n', '% category: ,\n'])('has no category for "%s"', (line) => {
+    const abc = ABC.replace('% category: Church songs, Winter\n', line);
+    expect(parseSong({ id: 'test', abc }).categories).toEqual([]);
   });
 
   it('finds words that the notation splits', () => {

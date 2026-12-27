@@ -16,6 +16,7 @@ export interface Song {
   readonly composer: string;
   readonly lyricist: string;
   readonly language: string;
+  readonly categories: readonly string[];
   readonly firstLine: string;
   /** ABC without the texts that the app shows itself. Playback and both views share its character positions. */
   readonly music: string;
@@ -44,6 +45,7 @@ export function parseSong({ id, abc }: SongFile): Song {
     composer,
     lyricist,
     language: field('% language:')[0] ?? '',
+    categories: categoriesIn(field('% category:')),
     firstLine: alignedLyrics[0] ?? extraVerses[0]?.lines[0] ?? '',
     music: lines.filter((line) => !LINES_OUTSIDE_THE_MUSIC.test(line)).join('\n'),
     extraVerses,
@@ -58,6 +60,13 @@ export function parseSong({ id, abc }: SongFile): Song {
       ].join(' '),
     ),
   };
+}
+
+function categoriesIn(values: readonly string[]): string[] {
+  return values
+    .flatMap((value) => value.split(','))
+    .map((name) => name.trim())
+    .filter((name) => name && name !== 'NONE');
 }
 
 export function searchable(text: string): string {

@@ -34,6 +34,31 @@
         (keydown.enter)="search.blur()"
       />
     </search>
+    @if (library.categories().length) {
+      <fieldset class="categories">
+        <legend class="visually-hidden">{{ 'library.category' | transloco }}</legend>
+        <label>
+          <input
+            type="radio"
+            name="category"
+            [checked]="category() === null"
+            (change)="category.set(null)"
+          />
+          {{ 'library.allSongs' | transloco }}
+        </label>
+        @for (name of library.categories(); track name) {
+          <label>
+            <input
+              type="radio"
+              name="category"
+              [checked]="category() === name"
+              (change)="category.set(name)"
+            />
+            {{ name }}
+          </label>
+        }
+      </fieldset>
+    }
   }
 </header>
 
@@ -73,9 +98,12 @@
           } @empty {
             <li class="empty" role="status">
               {{
-                query()
-                  ? ('library.noMatch' | transloco: { query: query() })
-                  : ('library.empty' | transloco)
+                !query()
+                  ? ('library.empty' | transloco)
+                  : category() === null
+                    ? ('library.noMatch' | transloco: { query: query() })
+                    : ('library.noMatchInCategory'
+                      | transloco: { query: query(), category: category() })
               }}
             </li>
           }
