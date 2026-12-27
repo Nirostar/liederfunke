@@ -3,6 +3,7 @@ T:Jingle Bells
 C:James Lord Pierpont, 1857
 % words: James Lord Pierpont, 1857
 % language: en
+% prelude: LAST_LINE
 M:2/4
 L:1/8
 Q:1/8=150
@@ -11,7 +12,7 @@ K:Dmaj
 w:Jin-gle Bells, Jin-gle Bells, jin-gle all the way!
 "G"GG G>G | "D"GF FF/2F/2 |1 "E"FE EF | "A7"E2 A2 :|
 w:Oh what fun it is to ride in a one horse o-pen sleigh. Hey!
-[2 "A7"AA GE | "D"D4 |
+[2 "A7"AA GE | "D"D4 ||
 w:one horse o-pen sleigh.
 "D"A,F ED | A,3 A,/2-A,/2 | A,F ED | "G"B,4 |
 w:Dash-ing through the snow_ in a one horse open sleigh.

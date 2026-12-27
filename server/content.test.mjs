@@ -18,11 +18,11 @@ test('all languages contain the same texts', async () => {
     assert.deepEqual(await read(file), english, file);
 });
 
-test('all songs are valid ABC with the metadata that shows they are in the public domain', async () => {
+test('all songs are valid ABC with complete metadata', async () => {
   for (const { id, abc } of await readSongs('songs')) {
     const [tune] = abcjs.parseOnly(abc);
     assert.equal(tune.warnings, undefined, id);
-    for (const field of [/^T:./m, /^C:./m, /^% words: ./m, /^% language: \w\w$/m])
+    for (const field of [/^T:./m, /^C:./m, /^% words: ./m, /^% language: \w\w$/m, /^% prelude: ./m])
       assert.match(abc, field, id);
   }
 });
