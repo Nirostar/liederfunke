@@ -8,6 +8,7 @@
     "prebuild": "npm run songs",
     "build": "ng build",
     "serve": "node server/server.mjs",
+    "check-songs": "node server/check-songs.mjs",
     "test": "npm run test:server && npm run test:unit",
     "test:server": "node --test \"server/*.test.mjs\"",
     "test:unit": "ng test --watch=false",

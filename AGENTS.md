@@ -31,15 +31,16 @@ If `AGENTS.local.md` exists, read it too. It holds private notes about this comp
 
 ## Commands
 
-| Command            | Purpose                                                                                               |
-| ------------------ | ----------------------------------------------------------------------------------------------------- |
-| `npm start`        | Development server on port 4200                                                                       |
-| `npm run build`    | Production build                                                                                      |
-| `npm run serve`    | Serve the build on port 8080, with songs from `SONGS_DIR`                                             |
-| `npm test`         | Server, content and unit tests                                                                        |
-| `npm run test:e2e` | Phone tests. They need a fresh `npm run build`. `PLAYWRIGHT_CHANNEL=msedge` uses an installed browser |
-| `npm run specs`    | Validate the specs                                                                                    |
-| `npm run format`   | Format the code                                                                                       |
+| Command                           | Purpose                                                                                               |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `npm start`                       | Development server on port 4200                                                                       |
+| `npm run build`                   | Production build                                                                                      |
+| `npm run serve`                   | Serve the build on port 8080, with songs from `SONGS_DIR`                                             |
+| `npm test`                        | Server, content and unit tests                                                                        |
+| `npm run test:e2e`                | Phone tests. They need a fresh `npm run build`. `PLAYWRIGHT_CHANNEL=msedge` uses an installed browser |
+| `npm run check-songs -- <folder>` | Check the songs of a folder, for example a private collection                                         |
+| `npm run specs`                   | Validate the specs                                                                                    |
+| `npm run format`                  | Format the code                                                                                       |
 
 On a Windows PC without a Docker daemon, use `.\docker.cmd` instead of `docker`. It passes the arguments to `nerdctl` of Rancher Desktop.
 
@@ -55,7 +56,7 @@ On a Windows PC without a Docker daemon, use `.\docker.cmd` instead of `docker`.
 ## Things that are easy to get wrong
 
 - **ABC is the only source.** `Song.music` is the ABC without title, authors and extra verses. Display and playback must use the same text, because highlighting connects them by character position.
-- **Song conventions:** `C:` composer, `% words:` lyricist, `% language:` two-letter code. Anything else that ABC has no standard field for also goes into a comment `% key: value`. When you write a song file, state every value, even where the app has a default, for example `% prelude: LAST_LINE`. A line break in the ABC ends a phrase, so do not reflow by bars. `W:` holds verses that are not aligned to notes.
+- **Song conventions:** `C:` composer, `% words:` lyricist, `% language:` two-letter code. Anything else that ABC has no standard field for also goes into a comment `% key: value`. When you write a song file, state every value, even where the app has a default, for example `% prelude: LAST_LINE`. A line break in the ABC ends a phrase, so do not reflow by bars. `W:` holds verses that are not aligned to notes. Write out a repeat whose words change, because every `w:` line counts as a verse.
 - **Verse numbers** are part of the first syllable (`1.~Stil-le`) and are shown as written, so the order may be 1, 6, 2. A line with one unnumbered `w:` belongs to all verses.
 - **Sounds:** abcjs plays bass notes down to E1. One missing sample stops the whole song. `server/content.test.mjs` checks every song in every key.
 - **Phones** only start sound within a tap, so the audio context must resume before the first long wait in `Player.play()`.

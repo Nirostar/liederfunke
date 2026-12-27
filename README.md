@@ -51,6 +51,25 @@ Everything that ABC has no standard field for stands in a comment `% key: value`
 | `"G"G2 A2 B2 \| "D"A6 \|`       | These notes. Several `% prelude:` lines are joined |
 | `NONE`                          | None                                               |
 
+#### Private songs
+
+Keep songs that are protected by copyright in a private git repository of their own, next to this one. The server only reads the files, so you edit, commit and pull as usual. To use such a folder without Docker:
+
+```sh
+npm run build
+SONGS_DIR=../my-songs npm run serve
+```
+
+In PowerShell, set the folder with `$env:SONGS_DIR = '..\my-songs'` first. `SONGS_DIR` replaces the example songs, so copy those you want to keep.
+
+Check a folder after adding a song. The command names missing metadata, verses that do not fit the notes, incomplete bars, and chords or notes without a sound:
+
+```sh
+npm run check-songs -- ../my-songs
+```
+
+If the words change on a repeat, write the repeat out. The app plays the tune once per verse and shows every `w:` line as a verse.
+
 ### Sing together
 
 Start a session with the button at the top, and let the others scan the QR code. Everybody sees the song, key and place of the leader, and only the phone of the leader plays. "Hand over the lead" shows a second link, which makes whoever opens it the new leader.

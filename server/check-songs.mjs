@@ -1,0 +1,167 @@
+import { readdir } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import abcjs from 'abcjs';
+import { readSongs } from './songs.mjs';
+
+const PIANO = 0;
+const NYLON_GUITAR = 24;
+const MAX_TRANSPOSE = 6;
+const SOUND_FOLDERS = {
+  [PIANO]: 'acoustic_grand_piano-mp3',
+  [NYLON_GUITAR]: 'acoustic_guitar_nylon-mp3',
+};
+const SOUNDFONT = fileURLToPath(new URL('../public/soundfont/', import.meta.url));
+const METADATA = {
+  'T:': /^T: *\S/m,
+  'C:': /^C: *\S/m,
+  '% words:': /^% words: *\S/m,
+  '% language:': /^% language: \w\w$/m,
+  '% prelude:': /^% prelude: *\S/m,
+};
+const PRELUDE_KEYWORD = /^\s*(LAST_LINE|LAST_[1-9]\d*_BARS|NONE)\s*$/;
+const PLAYABLE_CHORD = /^\(?[A-G]/;
+
+const isNote = (item) => Boolean(item.pitches);
+const versesBelow = (note) => note.lyric?.length ?? 0;
+const warningsOf = (tune) =>
+  (tune.warnings ?? []).map((warning) => warning.replace(/<[^>]*>/g, ''));
+
+/** The first staff, which is the one that the app shows words for. */
+const melodyLines = (tune) =>
+  tune.lines.map((line) => line.staff?.[0].voices[0] ?? []).filter((items) => items.some(isNote));
+
+function missingMetadata(abc) {
+  return Object.entries(METADATA)
+    .filter(([, pattern]) => !pattern.test(abc))
+    .map(([field]) => `"${field}" is missing or not valid`);
+}
+
+function incompleteBars(tune) {
+  const { num, den } = tune.getMeterFraction();
+  const bars = (tune.setUpAudio().totalDuration * den) / num;
+  if (Math.abs(bars - Math.round(bars)) < 0.001) return [];
+  return [`${bars.toFixed(3)} bars: the last bar and the pickup of the next verse are not whole`];
+}
+
+function missingSyllables(tune) {
+  return melodyLines(tune).flatMap((items, index) => {
+    const notes = items.filter(isNote);
+    const verses = Math.max(...notes.map(versesBelow));
+    const isIncomplete = verses > 1 && notes.some((note) => versesBelow(note) !== verses);
+    return isIncomplete ? [`line ${index + 1}: a verse has too few syllables`] : [];
+  });
+}
+
+/** The app plays the tune once per verse, so different words on a repeat would count as another verse. */
+function wordsThatDependOnTheRepeat(tune) {
+  const lines = melodyLines(tune);
+  const verses = lines.map((items) => Math.max(...items.filter(isNote).map(versesBelow)));
+  const most = Math.max(...verses);
+  return verses.flatMap((count, index) =>
+    count > 1 && count < most
+      ? [`line ${index + 1} has ${count} verses, but the song has ${most}. Write out the repeat`]
+      : [],
+  );
+}
+
+/** A voice that joins later needs rests from the beginning, or it sounds too early. */
+function voicesOfDifferentLength(tune) {
+  const barsOfVoice = new Map();
+  for (const line of tune.lines)
+    (line.staff ?? []).forEach((staff, staffIndex) =>
+      staff.voices.forEach((items, voiceIndex) => {
+        const voice = `${staffIndex}/${voiceIndex}`;
+        const bars = items.filter((item) => item.el_type === 'bar').length;
+        barsOfVoice.set(voice, (barsOfVoice.get(voice) ?? 0) + bars);
+      }),
+    );
+  const counts = [...barsOfVoice.values()];
+  if (new Set(counts).size <= 1) return [];
+  return [`the voices have ${counts.join(' and ')} bar lines. Fill the shorter one with rests`];
+}
+
+function silentChords(tune) {
+  const names = tune.lines
+    .flatMap((line) => line.staff ?? [])
+    .flatMap((staff) => staff.voices.flat())
+    .flatMap((item) => item.chord ?? [])
+    .filter(({ position }) => position === 'default')
+    .map(({ name }) => name.replaceAll('♯', '#').replaceAll('♭', 'b'));
+  return [...new Set(names)]
+    .filter((name) => !PLAYABLE_CHORD.test(name))
+    .map((name) => `the chord "${name}" cannot be played. ABC uses English names, so H is B`);
+}
+
+function missingSounds(tune, sounds) {
+  const { tracks } = tune.setUpAudio({
+    program: PIANO,
+    chordprog: NYLON_GUITAR,
+    bassprog: NYLON_GUITAR,
+  });
+  const missing = new Set();
+  for (const { instrument, pitch } of tracks.flat().filter(({ cmd }) => cmd === 'note'))
+    for (let shift = -MAX_TRANSPOSE; shift <= MAX_TRANSPOSE; shift++) {
+      const file = `${abcjs.synth.pitchToNoteName[pitch + shift]}.mp3`;
+      if (!sounds[instrument]?.has(file))
+        missing.add(`${SOUND_FOLDERS[instrument] ?? `instrument ${instrument}`}/${file}`);
+    }
+  return missing.size ? [`there is no sound for ${[...missing].join(', ')}`] : [];
+}
+
+/** The notes of a prelude that the song file contains, as a tune of its own. Keywords repeat notes of the song. */
+function ownPrelude(abc) {
+  const notes = [...abc.matchAll(/^% prelude:(.*)$/gm)].map((match) => match[1]).join(' ');
+  if (!notes.trim() || PRELUDE_KEYWORD.test(notes)) return null;
+  const header = /^[^]*?^K:.*$/m.exec(abc)?.[0] ?? '';
+  return abcjs.parseOnly(`${header}\n${notes}\n`)[0];
+}
+
+export async function readSounds(folder = SOUNDFONT) {
+  const files = Object.entries(SOUND_FOLDERS).map(async ([program, name]) => [
+    program,
+    new Set(await readdir(join(folder, name))),
+  ]);
+  return Object.fromEntries(await Promise.all(files));
+}
+
+/** Everything that would look or sound wrong in the app, in words for the person who writes the song. */
+export function problemsOf(abc, sounds) {
+  const metadata = missingMetadata(abc);
+  const [tune] = abcjs.parseOnly(abc);
+  if (!tune || melodyLines(tune).length === 0) return [...metadata, 'there are no notes'];
+  const prelude = ownPrelude(abc);
+  const hasVerses = melodyLines(tune)
+    .flat()
+    .some((item) => versesBelow(item) > 1);
+  return [
+    ...metadata,
+    ...warningsOf(tune),
+    ...(hasVerses ? incompleteBars(tune) : []),
+    ...missingSyllables(tune),
+    ...wordsThatDependOnTheRepeat(tune),
+    ...voicesOfDifferentLength(tune),
+    ...silentChords(tune),
+    ...missingSounds(tune, sounds),
+    ...(prelude
+      ? [...warningsOf(prelude), ...missingSounds(prelude, sounds)].map(
+          (text) => `prelude: ${text}`,
+        )
+      : []),
+  ];
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const folder = resolve(process.argv[2] ?? process.env.SONGS_DIR ?? 'songs');
+  const sounds = await readSounds();
+  const songs = await readSongs(folder);
+  let faulty = 0;
+  for (const { id, abc } of songs) {
+    const problems = problemsOf(abc, sounds);
+    if (problems.length === 0) continue;
+    faulty++;
+    console.log(`${id}\n${problems.map((problem) => `  - ${problem}`).join('\n')}`);
+  }
+  console.log(`${songs.length} songs in ${folder}, ${faulty} with problems`);
+  if (faulty > 0 || songs.length === 0) process.exitCode = 1;
+}

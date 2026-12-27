@@ -7,10 +7,6 @@ Each step becomes its own OpenSpec change. The order is a suggestion.
 - Repeats: the lyrics view shows a repeated line once, and the player follows the repeats of the notation.
 - Not tested on real phones yet: sound on iPhones, screen wake lock, installation, loudness of guitar and piano.
 
-## Private song collections
-
-Songs live in their own git repository, which is mounted as a volume. The server only reads files. Copyright-protected songs stay out of this repository and off public servers.
-
 ## Setlists
 
 Choose songs and an order for an evening, swipe to the next song, also within a session.
@@ -37,4 +33,4 @@ Lyrics and chords probably need a separate text recognition step. Run the recogn
 
 ## Editing
 
-Edit ABC in the app with a live preview. Saving commits to the song repository, so every change can be undone. This needs a login, which the read-only server does not have.
+Edit ABC in the app with a live preview. Saving commits to the song repository, so every change can be undone. This needs a login, which the read-only server does not have. The archived change `add-private-songs` describes how writing and git could work.
