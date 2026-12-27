@@ -35,6 +35,7 @@ for (const view of ['Notes', 'Lyrics']) {
     await expect(page.locator('.sounding').first()).toBeVisible({ timeout: 15_000 });
     await expect.poll(async () => Number(await position.inputValue())).toBeGreaterThan(3);
     await page.getByRole('button', { name: 'Pause' }).click();
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
     const paused = Number(await position.inputValue());
     await page.waitForTimeout(500);
     expect(Number(await position.inputValue())).toBe(paused);

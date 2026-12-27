@@ -104,6 +104,25 @@ test('keeps the words below the notes apart', async ({ page }) => {
   expect(narrowestGap).toBeGreaterThan(4);
 });
 
+test('keeps every verse on its line when several verses hold a syllable', async ({ page }) => {
+  const abc = [
+    'X:1\nT:Held\nC:traditional\n% prelude: NONE\nM:4/4\nL:1/4\nK:C',
+    'C D E F | G4 |]',
+    'w:1.~one two three four five',
+    'w:2.~one_ three four five',
+    'w:3.~one_ three four five',
+    'w:4.~one last three four five',
+  ].join('\n');
+  await page.route('**/songs.json', (route) => route.fulfill({ json: [{ id: 'held', abc }] }));
+  await page.goto('/songs/held');
+  const heightOf = async (note: number) => {
+    const line = page.locator('.abcjs-lyric').nth(note).locator('tspan').nth(3);
+    return (await line.boundingBox())!.y;
+  };
+  await expect(page.locator('.abcjs-lyric').nth(1).locator('tspan').nth(3)).toContainText('last');
+  expect(await heightOf(1)).toBeCloseTo(await heightOf(0), 0);
+});
+
 test('enlarges the sheet music without cutting it off', async ({ page }, testInfo) => {
   await page.goto('/songs/stille-nacht');
   const noteHead = page.locator('app-notation .abcjs-notehead').first();
