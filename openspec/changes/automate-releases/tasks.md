@@ -1,0 +1,27 @@
+# Tasks
+
+## 1. Before the first upload
+
+- [ ] 1.1 Answer the open questions in the design; verify that the design names the decisions
+- [ ] 1.2 Check the history, texts and licences for anything that must not be public; verify by listing what was searched and found
+- [ ] 1.3 The owner agrees to the upload and creates the GitHub repository, the registry account and its token; verify that CI passes on `main`
+
+## 2. Checks
+
+- [ ] 2.1 Split CI into jobs that run in parallel; verify that a failing test in each job fails the run
+- [ ] 2.2 Start the image in CI and wait for its health check; verify with an image that does not start
+- [ ] 2.3 Protect `main` and require the checks; verify that a pull request with a failing check cannot be merged
+- [ ] 2.4 Pin the actions and get pull requests for updates of packages, base image and actions; verify that the configuration is accepted
+
+## 3. Releases
+
+- [ ] 3.1 Set up Changesets for a private package and describe it in `AGENTS.md`; verify locally that version and changelog are written
+- [ ] 3.2 Create the release pull request, the tag and the GitHub release; verify with version `0.1.0`
+- [ ] 3.3 Publish the tested image for amd64 and arm64 with its three tags; verify by starting both, and that only the example songs are offered
+
+## 4. Servers
+
+- [ ] 4.1 Add a compose file for the published image with registry and version in `.env`; verify with a fixed version
+- [ ] 4.2 Write the update script; verify a new version, nothing new, an unreachable registry, a version that does not start, and the night after it
+- [ ] 4.3 Add the systemd timer; verify on a server that it runs at night and that a failed update is visible
+- [ ] 4.4 Explain installation, updates, Harbor and the missing login in the README; verify by following it on an empty server
