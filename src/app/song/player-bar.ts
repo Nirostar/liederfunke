@@ -24,17 +24,35 @@ import { Icon } from '../ui/icon';
           }
         }
       </p>
-      <input
-        #slider
-        type="range"
-        min="0"
-        max="100"
-        step="any"
-        [value]="percent()"
-        [attr.aria-label]="'player.position' | transloco"
-        [attr.aria-valuetext]="roundedPercent() + ' %'"
-        (input)="player().seek(slider.valueAsNumber / 100)"
-      />
+      <div class="positions">
+        @if (player().lastPart() > 0) {
+          <span aria-hidden="true">{{ 'player.wholeSong' | transloco }}</span>
+          <input
+            #songSlider
+            class="whole-song"
+            type="range"
+            min="0"
+            max="100"
+            step="any"
+            [value]="songPercent()"
+            [attr.aria-label]="'player.positionInSong' | transloco"
+            [attr.aria-valuetext]="roundedSongPercent() + ' %'"
+            (input)="player().seekInSong(songSlider.valueAsNumber / 100)"
+          />
+          <span aria-hidden="true">{{ 'player.currentPart' | transloco }}</span>
+        }
+        <input
+          #slider
+          type="range"
+          min="0"
+          max="100"
+          step="any"
+          [value]="percent()"
+          [attr.aria-label]="'player.position' | transloco"
+          [attr.aria-valuetext]="roundedPercent() + ' %'"
+          (input)="player().seek(slider.valueAsNumber / 100)"
+        />
+      </div>
       <div class="controls">
         <span class="verse">
           @if (player().isPrelude()) {
@@ -87,4 +105,6 @@ export class PlayerBar {
   readonly offline = input(false);
   protected readonly percent = computed(() => this.player().position() * 100);
   protected readonly roundedPercent = computed(() => Math.round(this.percent()));
+  protected readonly songPercent = computed(() => this.player().songPosition() * 100);
+  protected readonly roundedSongPercent = computed(() => Math.round(this.songPercent()));
 }

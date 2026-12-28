@@ -46,8 +46,18 @@ section {
   cursor: pointer;
 }
 
-input {
-  display: block;
+.positions {
+  display: grid;
+  align-items: center;
   max-inline-size: 44rem;
   margin-inline: auto;
+}
+
+.positions:has(.whole-song) {
+  grid-template-columns: 2.75rem 1fr;
+}
+
+.positions span {
+  color: var(--muted);
+  font-size: 0.875rem;
 }

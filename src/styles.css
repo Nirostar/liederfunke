@@ -21,6 +21,9 @@
 }
 
 html {
+  &:has(.whole-song) {
+    --player-bar: calc(9.75rem + env(safe-area-inset-bottom, 0px));
+  }
   scroll-padding-block: var(--top-bar) var(--player-bar);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;

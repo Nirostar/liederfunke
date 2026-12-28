@@ -1,4 +1,4 @@
-import { Moment, placeAt } from './moment';
+import { Moment, placeAt, placeInSong, positionInSong } from './moment';
 
 const LENGTHS = { prelude: 5000, verse: 20_000, verses: 3, refrain: 0 };
 const WITH_REFRAIN = { ...LENGTHS, refrain: 8000 };
@@ -39,5 +39,25 @@ describe('placeAt', () => {
 
   it('does not go back when the time is a little earlier', () => {
     expect(placeAt(at(1, 0.25), LENGTHS, 900)).toEqual({ part: 1, position: 0.25 });
+  });
+});
+
+describe('position in the song', () => {
+  it('counts all verses', () => {
+    expect(positionInSong({ part: 1, position: 0.5 }, LENGTHS)).toBe(0.5);
+    expect(placeInSong(0.5, LENGTHS)).toEqual({ part: 1, position: 0.5 });
+  });
+
+  it('counts the refrain after the last verse', () => {
+    expect(positionInSong({ part: 3, position: 0.5 }, WITH_REFRAIN)).toBeCloseTo(64 / 68);
+    const place = placeInSong(64 / 68, WITH_REFRAIN);
+    expect(place.part).toBe(3);
+    expect(place.position).toBeCloseTo(0.5);
+  });
+
+  it('starts after the prelude and ends with the last part', () => {
+    expect(positionInSong({ part: 'prelude', position: 0.5 }, LENGTHS)).toBe(0);
+    expect(placeInSong(1, LENGTHS)).toEqual({ part: 2, position: 1 });
+    expect(placeInSong(1, WITH_REFRAIN)).toEqual({ part: 3, position: 1 });
   });
 });

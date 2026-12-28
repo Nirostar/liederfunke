@@ -48,6 +48,31 @@ export function placeAt(moment: Moment, lengths: Lengths, time: number): Place |
   return { part: verse, position: (elapsed % lengths.verse) / lengths.verse };
 }
 
+/** The parts of a song without the prelude. Verse and refrain are measured in the same unit. */
+export type SongParts = Omit<Lengths, 'prelude'>;
+
+/** Position within the whole song from 0 to 1. */
+export function positionInSong({ part, position }: Place, parts: SongParts): number {
+  if (part === 'prelude') return 0;
+  const { verse, verses, refrain } = parts;
+  const reached = part >= verses ? verses * verse + position * refrain : (part + position) * verse;
+  return reached / songLength(parts);
+}
+
+/** The opposite of `positionInSong`. */
+export function placeInSong(positionInSong: number, parts: SongParts): Place {
+  const { verse, verses, refrain } = parts;
+  const reached = positionInSong * songLength(parts);
+  if (refrain && reached >= verses * verse)
+    return { part: verses, position: Math.min(1, (reached - verses * verse) / refrain) };
+  const part = Math.min(verses - 1, Math.floor(reached / verse));
+  return { part, position: Math.min(1, reached / verse - part) };
+}
+
+function songLength({ verse, verses, refrain }: SongParts): number {
+  return verses * verse + refrain;
+}
+
 function placeInRefrain(elapsed: number, { refrain, verses }: Lengths): Place | null {
   return elapsed < refrain ? { part: verses, position: elapsed / refrain } : null;
 }

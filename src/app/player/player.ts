@@ -2,7 +2,17 @@ import { computed, DestroyRef, DOCUMENT, inject, Injectable, signal } from '@ang
 import type { MidiBuffer, NoteTimingEvent, TimingCallbacks, TuneObject } from 'abcjs';
 import { abcjs } from '../songs/abcjs';
 import { NotePlace, notePlacesOf } from '../songs/sung-words';
-import { BEGINNING, Lengths, Moment, Part, Place, placeAt } from './moment';
+import {
+  BEGINNING,
+  Lengths,
+  Moment,
+  Part,
+  Place,
+  placeAt,
+  placeInSong,
+  positionInSong,
+  SongParts,
+} from './moment';
 
 export type PlayerState = 'stopped' | 'loading' | 'playing' | 'failed';
 
@@ -57,12 +67,16 @@ export class Player {
   readonly currentNote = signal<SoundingNote | null>(null);
   /** Whether the prelude is heard, during which the position stays at the beginning of the song. */
   readonly isPrelude = signal(false);
-  private readonly parts = signal({ verses: 1, hasRefrain: false });
+  private readonly parts = signal<SongParts>({ verses: 1, verse: 1, refrain: 0 });
   readonly isRefrain = computed(
-    () => this.parts().hasRefrain && this.verse() >= this.parts().verses,
+    () => this.parts().refrain > 0 && this.verse() >= this.parts().verses,
   );
   /** Index of the last verse, or of the refrain after it. */
-  readonly lastPart = computed(() => this.parts().verses - (this.parts().hasRefrain ? 0 : 1));
+  readonly lastPart = computed(() => this.parts().verses - (this.parts().refrain ? 0 : 1));
+  /** Position within the whole song from 0 to 1. */
+  readonly songPosition = computed(() =>
+    positionInSong({ part: this.verse(), position: this.position() }, this.parts()),
+  );
   readonly isActive = computed(() => this.state() === 'playing' || this.state() === 'loading');
 
   private readonly lastChange = signal<Moment>({ ...BEGINNING, playing: false, time: 0 });
@@ -98,7 +112,8 @@ export class Player {
     this.prepared = null;
     this.parts.set({
       verses: Math.max(1, performance.verses),
-      hasRefrain: performance.refrain !== null,
+      verse: 1,
+      refrain: performance.refrain === null ? 0 : this.refrainPerVerse(),
     });
     if (isOtherSong) {
       this.leader = null;
@@ -142,6 +157,12 @@ export class Player {
   seek(position: number): void {
     if (this.state() === 'playing') this.start(this.verse(), position);
     else this.rest({ part: this.verse(), position });
+  }
+
+  seekInSong(songPosition: number): void {
+    const { part, position } = placeInSong(songPosition, this.parts());
+    if (part !== 'prelude') this.verse.set(part);
+    this.seek(position);
   }
 
   goToVerse(verse: number): void {
@@ -271,6 +292,11 @@ export class Player {
             (position) => this.position.set(position),
           );
     return (this.prepared = { song, prelude, refrain });
+  }
+
+  private refrainPerVerse(): number {
+    const { song, refrain } = this.prepare();
+    return refrain ? refrain.length / song.length : 0;
   }
 
   private lengths(): Lengths {
