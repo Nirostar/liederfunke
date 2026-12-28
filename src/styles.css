@@ -10,7 +10,8 @@
   --on-ember: light-dark(#ffffff, #241203);
   --title-font: ui-serif, 'Iowan Old Style', Georgia, serif;
   --top-bar: calc(3.5rem + env(safe-area-inset-top, 0px));
-  --player-bar: calc(7rem + env(safe-area-inset-bottom, 0px));
+  --player-bar: 0px;
+  --follower-bar: 0px;
 
   &:has(> head > meta[name='color-scheme'][content='light']) {
     color-scheme: light;
@@ -21,10 +22,16 @@
 }
 
 html {
-  &:has(.whole-song) {
-    --player-bar: calc(9.75rem + env(safe-area-inset-bottom, 0px));
+  &:has(app-player-bar:not(.hidden)) {
+    --player-bar: 7rem;
   }
-  scroll-padding-block: var(--top-bar) var(--player-bar);
+  &:has(app-player-bar:not(.hidden) .whole-song) {
+    --player-bar: 9.875rem;
+  }
+  &:has(app-follower-bar) {
+    --follower-bar: calc(3rem + env(safe-area-inset-bottom, 0px));
+  }
+  scroll-padding-block: calc(var(--top-bar) + var(--player-bar)) var(--follower-bar);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }

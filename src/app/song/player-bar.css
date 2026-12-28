@@ -1,10 +1,24 @@
+:host {
+  position: sticky;
+  inset-block-start: var(--top-bar);
+  z-index: 1;
+  display: block;
+  transition: transform 0.2s;
+}
+
+:host(.hidden) {
+  transform: translateY(-100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition: none;
+  }
+}
+
 section {
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: 0;
-  padding: 0.25rem max(1rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom))
-    max(1rem, env(safe-area-inset-left));
-  border-block-start: 1px solid var(--line);
+  padding: 0.25rem max(1rem, env(safe-area-inset-right)) 0.5rem max(1rem, env(safe-area-inset-left));
+  border-block: 1px solid var(--line);
   background: var(--raised);
 }
 

@@ -27,16 +27,8 @@ test('counts the refrain after the last verse', async ({ page }) => {
   expect(await percent(page)).toBeCloseTo(99, 0);
 });
 
-test('keeps the end of the song above the player', async ({ page }) => {
+test('both positions are easy to touch', async ({ page }) => {
   await page.goto('/songs/ihr-kinderlein-kommet');
-  await page.getByText('Lyrics', { exact: true }).click();
-  await expect(page.locator('app-lyrics section').first()).toBeVisible();
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  const end = await page.locator('main').evaluate((main) => {
-    const last = main.lastElementChild!.getBoundingClientRect().bottom;
-    return document.querySelector('app-player-bar section')!.getBoundingClientRect().top - last;
-  });
-  expect(end).toBeGreaterThan(0);
   for (const slider of [inSong(page), inVerse(page)])
     expect((await slider.boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });

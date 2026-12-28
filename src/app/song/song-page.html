@@ -43,6 +43,13 @@
   }
 </header>
 
+@if (song() && !follows()) {
+  <app-player-bar
+    [player]="player"
+    [verseCount]="verses().length"
+    [offline]="session.role() === 'leader' && !session.connected()"
+  />
+}
 <main>
   @if (song(); as song) {
     <h1 [lang]="song.language">{{ song.title }}</h1>
@@ -91,16 +98,8 @@
   }
 </main>
 
-@if (song()) {
-  @if (follows()) {
-    <app-follower-bar [player]="player" [verseCount]="verses().length" />
-  } @else {
-    <app-player-bar
-      [player]="player"
-      [verseCount]="verses().length"
-      [offline]="session.role() === 'leader' && !session.connected()"
-    />
-  }
+@if (song() && follows()) {
+  <app-follower-bar [player]="player" [verseCount]="verses().length" />
 }
 <app-adjust-sheet
   #adjustSheet

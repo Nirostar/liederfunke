@@ -20,7 +20,7 @@ const SHOWN_FOR = 6000;
     div {
       position: fixed;
       inset-inline: 1rem;
-      inset-block-start: calc(var(--top-bar) + 0.5rem);
+      inset-block-start: calc(var(--top-bar) + var(--player-bar) + 0.5rem);
       z-index: 2;
       display: grid;
       place-items: center;

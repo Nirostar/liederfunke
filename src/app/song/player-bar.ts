@@ -1,7 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Player } from '../player/player';
 import { Icon } from '../ui/icon';
+import { isScrollingAlong } from './scroll-into-reading-area';
+
+/** Pixels that a finger may tremble. */
+const TOLERATED_MOVEMENT = 6;
 
 @Component({
   selector: 'app-player-bar',
@@ -97,14 +109,41 @@ import { Icon } from '../ui/icon';
     </section>
   `,
   styleUrl: './player-bar.css',
+  host: {
+    '[class.hidden]': 'isHidden()',
+    '(window:scroll)': 'hideOrShow()',
+    '(focusin)': 'isScrolledAway.set(false)',
+  },
 })
 export class PlayerBar {
   readonly player = input.required<Player>();
   readonly verseCount = input.required<number>();
   /** Whether this phone leads a session without reaching it. */
   readonly offline = input(false);
+  protected readonly isScrolledAway = signal(false);
+  protected readonly isHidden = computed(
+    () => this.isScrolledAway() && this.player().state() !== 'failed',
+  );
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private lastScroll = window.scrollY;
   protected readonly percent = computed(() => this.player().position() * 100);
   protected readonly roundedPercent = computed(() => Math.round(this.percent()));
   protected readonly songPercent = computed(() => this.player().songPosition() * 100);
   protected readonly roundedSongPercent = computed(() => Math.round(this.songPercent()));
+
+  protected hideOrShow(): void {
+    // iPhones report places beyond both ends while the page bounces back.
+    const end = document.documentElement.scrollHeight - window.innerHeight;
+    const scroll = Math.max(0, Math.min(window.scrollY, end));
+    const movement = scroll - this.lastScroll;
+    if (isScrollingAlong()) {
+      this.lastScroll = scroll;
+    } else if (scroll < this.element.offsetHeight) {
+      this.lastScroll = scroll;
+      this.isScrolledAway.set(false);
+    } else if (Math.abs(movement) > TOLERATED_MOVEMENT) {
+      this.lastScroll = scroll;
+      this.isScrolledAway.set(movement > 0);
+    }
+  }
 }

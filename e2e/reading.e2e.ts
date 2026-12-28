@@ -280,9 +280,8 @@ for (const view of ['Notes', 'Lyrics']) {
     const hiddenPart = () =>
       sounding.evaluate((element) => {
         const { top, bottom } = element.getBoundingClientRect();
-        const header = document.querySelector('header')!.getBoundingClientRect().bottom;
-        const player = document.querySelector('app-player-bar section')!.getBoundingClientRect();
-        return Math.max(0, header - top, bottom - player.top);
+        const player = document.querySelector('app-player-bar')!.getBoundingClientRect().bottom;
+        return Math.max(0, player - top, bottom - innerHeight);
       });
 
     await page.getByRole('slider', { name: 'Position in the verse' }).fill('85');
