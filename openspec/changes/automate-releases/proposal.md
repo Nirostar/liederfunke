@@ -7,6 +7,7 @@ There are no versions yet. Whoever runs the songbook has to build the image from
 ## What Changes
 
 - Give every release a version, an entry in the changelog, a git tag and a GitHub release.
+- Derive the version and the changelog from the commit messages, which follow Conventional Commits.
 - Publish the image of every release to a container registry.
 - Start the image in CI and check that it answers, before a change can be merged.
 - Offer a script and a timer that update a server at night and return to the previous version if the new one does not start.

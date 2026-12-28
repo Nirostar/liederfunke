@@ -9,6 +9,13 @@ Every pull request SHALL pass the format check, the specs, all tests and a start
 - **WHEN** the image of a pull request can be built, but its health check fails
 - **THEN** the pull request cannot be merged
 
+### Requirement: Commit messages
+Every commit that is merged into `main` SHALL follow Conventional Commits.
+
+#### Scenario: Message without a type
+- **WHEN** a pull request contains a commit with the message "Add bells"
+- **THEN** a check fails and names the commit
+
 ### Requirement: Release by one decision
 Merging the release pull request SHALL create the version, the git tag, the GitHub release and the published image without further manual steps.
 
@@ -25,11 +32,15 @@ Merging the release pull request SHALL create the version, the git tag, the GitH
 - **THEN** no image is published
 
 ### Requirement: Changelog
-Every version SHALL list its noticeable changes in `CHANGELOG.md` and in the GitHub release, in words that people understand who only use the app.
+Every version SHALL list its features and fixes, taken from the commit messages, in `CHANGELOG.md` and in the GitHub release, in words that people understand who only use the app.
 
 #### Scenario: Looking up a version
 - **WHEN** an operator opens the GitHub release of a version
-- **THEN** it names the noticeable changes since the version before
+- **THEN** it names the features and fixes since the version before
+
+#### Scenario: Internal change
+- **WHEN** a commit of the type `docs` is part of a version
+- **THEN** the changelog does not list it
 
 ### Requirement: Published image
 The image SHALL be available for amd64 and arm64 under its full version, its minor version and `latest`, and SHALL contain no other songs than those in the public repository.

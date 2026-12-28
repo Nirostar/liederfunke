@@ -21,9 +21,13 @@
 
 ## Decisions
 
-**Changesets for versions and changelog.** A pull request that people will notice adds a small file with the kind of change and one sentence. A bot collects these files in a release pull request, which raises the version and writes `CHANGELOG.md`. Merging it is the release. The alternative release-please derives this from commits such as `feat: ...`, which contradicts the commit style of this project. Versions follow SemVer and begin with `0.1.0`.
+**release-please for versions and changelog.** It reads the commit messages on `main`, keeps a release pull request with the next version and `CHANGELOG.md`, and creates the tag and the GitHub release when that pull request is merged. No extra files are needed for a change. Changesets was the alternative: it allows texts written for the changelog, but every pull request needs one more file.
 
-**The package stays private.** Changesets must be told to version and tag private packages (`privatePackages`), and nothing goes to npm. The workflow creates the GitHub release itself.
+**Conventional Commits.** `feat` raises the minor version, `fix` the patch version, and other types appear neither in the changelog nor cause a release. Before `1.0.0`, a breaking change raises only the minor version (`bump-minor-pre-major`). The existing history was rewritten to this form before the first upload, so the changelog of the first version lists the features so far. Versions begin with `0.1.0`, and nothing goes to npm.
+
+**Rebase instead of squash or merge commits.** The history stays linear and every commit message counts, so CI checks every commit of a pull request, not only its title.
+
+**A token of its own for the release pull request.** Pull requests that a workflow creates with the default token do not start CI, so the required checks would never run on them. release-please therefore gets a token that is limited to this repository.
 
 **One workflow for tag, release and image.** Tags that a workflow pushes with the default token do not start other workflows. The image is therefore published by the workflow that creates the tag.
 
@@ -47,7 +51,8 @@
 
 - [A broken release passes the health check] → The phone tests run before every release. The operator can set an older version in `.env`.
 - [Someone gets hold of the registry token] → It belongs to one repository only, and actions are pinned to a commit.
-- [A forgotten changeset leaves the changelog incomplete] → CI points out pull requests without one, but does not block them, because many changes are not noticeable.
+- [A commit has the wrong type or an unclear text, and the changelog with it] → The owner reads the release pull request before merging. After the merge of a commit, its text can only be corrected in the changelog.
+- [The token for release pull requests expires] → The release workflow fails visibly. The README names the token and its rights.
 - [Anonymous downloads from Docker Hub are limited] → One download per server and night is far below the limit. Harbor avoids it.
 - [The app has no login] → Everyone who reaches the server can read the private songs. The README says so next to the instructions for servers.
 

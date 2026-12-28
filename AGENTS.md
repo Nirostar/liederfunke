@@ -46,7 +46,7 @@ On a Windows PC without a Docker daemon, use `.\docker.cmd` instead of `docker`.
 
 ## Rules
 
-- Code, specs and commit messages are in English. Commit messages are imperative and start with a capital letter.
+- Code, specs and commit messages are in English. Commit messages follow Conventional Commits, because the changelog is made from them: `feat: Filter the song list by category`. The text after the colon is imperative, starts with a capital letter and says what people notice. Use `feat` and `fix` only for changes that users or operators notice, and `docs`, `test`, `refactor`, `build`, `ci` or `chore` for the rest. Proposals and specs are `docs`. Mark a breaking change with `!`.
 - Prefer clear names to comments. Comment only what the code cannot say, such as an external constraint.
 - Every interface text goes into all files in `public/i18n/`. A test compares the keys.
 - Mobile first: check 320 pixels width, touch targets of at least 44 pixels, light and dark.
