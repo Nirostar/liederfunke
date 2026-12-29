@@ -2,7 +2,7 @@
 
 ## 1. Before the first upload
 
-- [ ] 1.1 Answer the open questions in the design; verify that the design names the decisions
+- [x] 1.1 Answer the open questions in the design; verify that the design names the decisions
 - [x] 1.2 Check the history, texts and licences for anything that must not be public; verify by listing what was searched and found
 - [ ] 1.3 The owner agrees to the upload and creates the token for release pull requests; verify that CI passes on `main`
 
@@ -23,6 +23,7 @@
 ## 4. Servers
 
 - [ ] 4.1 Add a compose file for the published image with registry and version in `.env`; verify with a fixed version
-- [ ] 4.2 Write the update script; verify a new version, nothing new, an unreachable registry, a version that does not start, and the night after it
-- [ ] 4.3 Add the systemd timer; verify on a server that it runs at night and that a failed update is visible
-- [ ] 4.4 Explain installation, updates, the recommended version setting, Harbor and the missing login in the README; verify by following it on an empty server
+- [ ] 4.2 Write the update script; verify a new version, nothing new, an unreachable registry, a version that does not start, and the run after it
+- [ ] 4.3 Add the systemd timer; verify that it starts the update and that a failed update is visible
+- [ ] 4.4 Write the installation command; verify on a Linux with systemd with curl and wget, that automatic updates are off by default, that running it again keeps settings and songs, and that a failed update is visible
+- [ ] 4.5 Explain installation, updates, the recommended version setting, Harbor and the missing login in the README; verify by following it on an empty server

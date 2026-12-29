@@ -17,8 +17,31 @@ An operator SHALL be able to run the songbook with a compose file and the publis
 - **WHEN** the operator has set the address of an internal registry
 - **THEN** the server fetches the image only from there
 
+### Requirement: Installation with one command
+The project SHALL offer a command that installs the published version in the current folder of a Linux server with systemd and Docker, starts it and asks whether it should update itself. Without an answer, automatic updates SHALL stay off.
+
+#### Scenario: Empty server
+- **WHEN** the operator runs the command on a server without the songbook
+- **THEN** the songbook runs, and the command asks about automatic updates
+
+#### Scenario: No answer
+- **WHEN** the operator only presses Enter, or the command runs without a terminal
+- **THEN** automatic updates are off, and the command says how to turn them on
+
+#### Scenario: Running it again
+- **WHEN** the operator has changed the settings, added songs and runs the command again
+- **THEN** the files of the project are renewed, and the settings, the songs and automatic updates that are on are kept
+
+#### Scenario: Wrong folder
+- **WHEN** the operator runs the command in a folder with the compose file of something else, or while the songbook is installed in another folder
+- **THEN** the command says so and changes nothing
+
+#### Scenario: Docker is missing
+- **WHEN** the server has no Docker with the compose plugin
+- **THEN** the command says so and changes nothing
+
 ### Requirement: Automatic update
-The project SHALL offer an update that a server runs on its own at a time set by the operator, and that keeps the song folder and the settings.
+The project SHALL offer an update that a server runs on its own every 5 minutes or in an interval set by the operator, and that keeps the song folder and the settings.
 
 #### Scenario: New version
 - **WHEN** a new version is published and the update runs
@@ -39,6 +62,6 @@ The update SHALL return to the version that ran before if the new one does not b
 - **WHEN** the new version does not pass its health check
 - **THEN** the previous version runs again, and the operator can see the failed update
 
-#### Scenario: Next night
+#### Scenario: Next run
 - **WHEN** the update runs again and the configured version is still the one that failed
 - **THEN** the server is not restarted

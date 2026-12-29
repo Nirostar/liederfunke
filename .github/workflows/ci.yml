@@ -51,4 +51,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker build --tag liederfunke .
+      - run: shellcheck --severity=warning deploy/*.sh tools/*.sh
+      - run: systemd-analyze verify deploy/*.service deploy/*.timer
       - run: sh tools/check-image.sh liederfunke
+      - run: sh tools/check-update.sh liederfunke
+      - run: sh tools/check-install.sh
