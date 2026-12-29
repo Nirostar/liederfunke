@@ -14,8 +14,17 @@
     "test:unit": "ng test --watch=false",
     "test:e2e": "playwright test",
     "format": "prettier --write .",
+    "prepare": "husky",
     "format:check": "prettier --check .",
+    "lint": "eslint .",
     "specs": "openspec validate --all --strict"
+  },
+  "lint-staged": {
+    "*.{html,js,mjs,ts}": [
+      "eslint --fix --no-warn-ignored",
+      "prettier --write"
+    ],
+    "!(*.{html,js,mjs,ts})": "prettier --write --ignore-unknown"
   },
   "private": true,
   "type": "module",
@@ -39,12 +48,21 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
+    "@eslint/js": "^10.0.1",
     "@fission-ai/openspec": "^2.4.2",
     "@playwright/test": "^1.66.1",
+    "angular-eslint": "^22.9.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-boundaries": "^7.4.5",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
     "jsdom": "^31.0.0",
     "jsqr": "^1.4.0",
+    "lint-staged": "^17.7.1",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^5.0.0"
   },
   "license": "MIT",
