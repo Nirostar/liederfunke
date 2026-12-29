@@ -6,20 +6,31 @@ If `AGENTS.local.md` exists, read it too. It holds private notes about this comp
 
 ## Where things are
 
-| Path                                 | Content                                                                                                                                                                                                |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `openspec/`                          | Specs and changes. The source of truth for what the app should do                                                                                                                                      |
-| `docs/roadmap.md`                    | Ideas after the current change, with what is already known about them                                                                                                                                  |
-| `songs/`                             | Example songs, one ABC file each                                                                                                                                                                       |
-| `server/`                            | Node server with `ws` as the only runtime dependency, and `songs.mjs`, which turns the song folder into `songs.json`                                                                                   |
-| `src/app/songs/`                     | Parsing: metadata and search text (`song.ts`), which words belong to which verse and pass (`sung-words.ts`), verses with chords (`lead-sheet.ts`), prelude (`prelude.ts`), last refrain (`refrain.ts`) |
-| `src/app/song/`                      | Song page: notation, lyrics, player bar, adjustments                                                                                                                                                   |
-| `src/app/session/`                   | Sessions with a leader: connection, clock, role, address, invitation. Server side in `server/sessions.mjs`                                                                                             |
-| `src/app/player/`                    | Playback state and sound                                                                                                                                                                               |
-| `src/app/settings/`, `src/app/i18n/` | Remembered settings, languages                                                                                                                                                                         |
-| `public/i18n/`                       | Translations                                                                                                                                                                                           |
-| `public/soundfont/`                  | Instrument samples, created by `tools/soundfont_samples.py`                                                                                                                                            |
-| `e2e/`                               | Playwright tests on phone-sized screens                                                                                                                                                                |
+| Path                    | Content                                                                                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `openspec/`             | Specs and changes. The source of truth for what the app should do                                                                                                              |
+| `docs/roadmap.md`       | Ideas after the current change, with what is already known about them                                                                                                          |
+| `songs/`                | Example songs, one ABC file each                                                                                                                                               |
+| `server/`               | Node server with `ws` as the only runtime dependency, and `songs.mjs`, which turns the song folder into `songs.json`                                                           |
+| `src/app/pages/`        | The two pages. They combine the slices and hold what belongs to more than one of them, such as the open song and the settings sheets                                           |
+| `src/app/song-library/` | Search, categories and the list of songs                                                                                                                                       |
+| `src/app/song-viewer/`  | Sheet music and lyrics (`ui/`), verses with chords (`lead-sheet.ts`), view, size and appearance                                                                                |
+| `src/app/song-player/`  | Playback and sound (`player.ts`), positions (`moment.ts`), prelude, last refrain, player bar                                                                                   |
+| `src/app/sessions/`     | Sessions with a leader: connection, clock, role, address, invitation. Server side in `server/sessions.mjs`                                                                     |
+| `src/app/localization/` | Languages of the interface                                                                                                                                                     |
+| `src/app/common/`       | Shared by several slices: songs and their parsing (`songs/`), which words belong to which verse and pass (`music/sung-words.ts`), stored settings, reusable components (`ui/`) |
+| `public/i18n/`          | Translations                                                                                                                                                                   |
+| `public/soundfont/`     | Instrument samples, created by `tools/soundfont_samples.py`                                                                                                                    |
+| `e2e/`                  | Playwright tests on phone-sized screens                                                                                                                                        |
+
+## Structure of the app
+
+The app is cut into vertical slices, one folder per spec in `openspec/specs/`. `server/architecture.test.mjs` checks these rules:
+
+- A slice imports only itself and `common/`. Whatever needs two slices belongs into `pages/`, whatever two slices need belongs into `common/`.
+- Components in a `ui/` folder are dumb: inputs, outputs and content, but no services. They may translate and link. Components directly in a slice or page are smart: they inject services and pass values on.
+- A dumb component moves from the `ui/` of its slice to `common/ui/` when a second slice or page needs it.
+- Settings belong to the slice that they change, not to a common settings service.
 
 ## Working with OpenSpec
 

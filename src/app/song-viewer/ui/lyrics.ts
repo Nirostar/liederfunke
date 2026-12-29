@@ -8,7 +8,7 @@ import {
   input,
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import type { SoundingNote } from '../../song-player/player';
+import type { SoundingNote } from '../../common/music/place';
 import type { Syllable, Verse, Word } from '../lead-sheet';
 import { scrollIntoReadingArea } from '../../common/ui/scroll-into-reading-area';
 

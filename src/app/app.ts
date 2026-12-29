@@ -3,7 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { LeaveWarning } from './sessions/leave-warning';
 import { LostLeadMessage } from './sessions/lost-lead-message';
 import { SessionNavigation } from './sessions/session-navigation';
-import { Settings } from './song-viewer/viewer-settings';
+import { ViewerSettings } from './song-viewer/viewer-settings';
 
 @Component({
   selector: 'app-root',
@@ -16,6 +16,9 @@ import { Settings } from './song-viewer/viewer-settings';
   `,
 })
 export class App {
-  protected readonly settings = inject(Settings);
-  protected readonly navigation = inject(SessionNavigation);
+  constructor() {
+    // Both take effect on every page.
+    inject(ViewerSettings);
+    inject(SessionNavigation);
+  }
 }

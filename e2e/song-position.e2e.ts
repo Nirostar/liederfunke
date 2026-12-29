@@ -22,7 +22,7 @@ test('shows and moves the position in the whole song', async ({ page }) => {
 test('counts the refrain after the last verse', async ({ page }) => {
   await page.goto('/songs/il-est-ne-le-divin-enfant');
   await inSong(page).fill('99');
-  await expect(page.locator('app-player-bar .verse')).toHaveText('Refrain');
+  await expect(page.locator('app-part-name')).toHaveText('Refrain');
   expect(await percent(page, inVerse(page))).toBeGreaterThan(80);
   expect(await percent(page)).toBeCloseTo(99, 0);
 });

@@ -1,4 +1,5 @@
-import { Moment, placeAt, placeInSong, positionInSong } from './moment';
+import type { Moment } from '../common/music/place';
+import { placeAt, placeInSong, positionInSong } from './moment';
 
 const LENGTHS = { prelude: 5000, verse: 20_000, verses: 3, refrain: 0 };
 const WITH_REFRAIN = { ...LENGTHS, refrain: 8000 };

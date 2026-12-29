@@ -1,24 +1,15 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Player } from '../song-player/player';
 import { Session } from './session';
 
-/** Takes the place of the player for people who follow a leader. */
+/** Takes the place of the player for people who follow a leader. The content names the part of the song. */
 @Component({
   selector: 'app-follower-bar',
   imports: [TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section [attr.aria-label]="'player.label' | transloco">
-      <span>
-        @if (player().isPrelude()) {
-          {{ 'player.prelude' | transloco }}
-        } @else if (player().isRefrain()) {
-          {{ 'song.refrain' | transloco }}
-        } @else if (verseCount() > 1) {
-          {{ 'player.verse' | transloco: { current: player().verse() + 1, total: verseCount() } }}
-        }
-      </span>
+      <span><ng-content /></span>
       <span role="status">
         @if (!session.connected()) {
           {{ 'session.noConnection' | transloco }}
@@ -51,7 +42,5 @@ import { Session } from './session';
   `,
 })
 export class FollowerBar {
-  readonly player = input.required<Player>();
-  readonly verseCount = input.required<number>();
   protected readonly session = inject(Session);
 }

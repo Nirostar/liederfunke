@@ -1,22 +1,15 @@
 import { computed, Service, signal } from '@angular/core';
-import { parseSong, searchable, Song, SongFile } from './song';
+import { parseSong, Song, SongFile } from './song';
 
-export type LibraryState = 'loading' | 'ready' | 'failed';
+export type CollectionState = 'loading' | 'ready' | 'failed';
 
+/** All songs of the server. */
 @Service()
-export class SongLibrary {
+export class SongCollection {
   private readonly loadedSongs = signal<readonly Song[]>([]);
   readonly songs = this.loadedSongs.asReadonly();
-  readonly state = signal<LibraryState>('loading');
+  readonly state = signal<CollectionState>('loading');
   private readonly songsById = computed(() => new Map(this.songs().map((song) => [song.id, song])));
-
-  /** The names of all categories, each as the first song writes it. */
-  readonly categories = computed<readonly string[]>(() => {
-    const names = new Map<string, string>();
-    for (const name of this.songs().flatMap((song) => song.categories))
-      if (!names.has(searchable(name))) names.set(searchable(name), name);
-    return [...names.values()].sort((a, b) => a.localeCompare(b));
-  });
 
   constructor() {
     void this.load();
@@ -40,18 +33,4 @@ export class SongLibrary {
   find(id: string): Song | undefined {
     return this.songsById().get(id);
   }
-
-  /** The songs that contain all words, within a category if one is given. */
-  search(query: string, category: string | null): readonly Song[] {
-    const words = searchable(query).split(' ');
-    return this.songs().filter(
-      (song) =>
-        (category === null || belongsTo(song, category)) &&
-        words.every((word) => song.searchText.includes(word)),
-    );
-  }
-}
-
-function belongsTo(song: Song, category: string): boolean {
-  return song.categories.some((name) => searchable(name) === searchable(category));
 }

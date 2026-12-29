@@ -1,9 +1,9 @@
 import { DOCUMENT, effect, inject } from '@angular/core';
-import { Settings } from './viewer-settings';
+import { ViewerSettings } from './viewer-settings';
 
 /** Keeps the screen on for as long as the calling component exists. */
 export function keepScreenOnWhileOpen(): void {
-  const settings = inject(Settings);
+  const settings = inject(ViewerSettings);
   const document = inject(DOCUMENT);
 
   effect((onCleanup) => {

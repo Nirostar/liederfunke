@@ -1,18 +1,9 @@
 import { computed, DestroyRef, DOCUMENT, inject, Injectable, signal } from '@angular/core';
 import type { MidiBuffer, NoteTimingEvent, TimingCallbacks, TuneObject } from 'abcjs';
 import { abcjs } from '../common/music/abcjs';
+import type { Moment, Part, Place, SoundingNote } from '../common/music/place';
 import { NotePlace, notePlacesOf } from '../common/music/sung-words';
-import {
-  BEGINNING,
-  Lengths,
-  Moment,
-  Part,
-  Place,
-  placeAt,
-  placeInSong,
-  positionInSong,
-  SongParts,
-} from './moment';
+import { BEGINNING, Lengths, placeAt, placeInSong, positionInSong, SongParts } from './moment';
 
 export type PlayerState = 'stopped' | 'loading' | 'playing' | 'failed';
 
@@ -27,13 +18,6 @@ export interface Performance {
   readonly melody: boolean;
   /** Percentage of the tempo in the song. */
   readonly tempo: number;
-}
-
-/** A note in the ABC text, and the pass if it stands in a repeat. */
-export interface SoundingNote {
-  readonly start: number;
-  readonly section: number;
-  readonly pass: number;
 }
 
 interface PreparedTune {
@@ -68,6 +52,7 @@ export class Player {
   /** Whether the prelude is heard, during which the position stays at the beginning of the song. */
   readonly isPrelude = signal(false);
   private readonly parts = signal<SongParts>({ verses: 1, verse: 1, refrain: 0 });
+  readonly verseCount = computed(() => this.parts().verses);
   readonly isRefrain = computed(
     () => this.parts().refrain > 0 && this.verse() >= this.parts().verses,
   );

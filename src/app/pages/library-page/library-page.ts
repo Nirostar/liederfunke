@@ -1,42 +1,31 @@
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  ElementRef,
-  inject,
-} from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Session } from '../../sessions/session';
-import { SessionSheet } from '../../sessions/session-sheet';
-import { SettingsSheet } from './settings-sheet';
-import { SongLibrary } from '../../common/songs/song-collection';
 import { Icon } from '../../common/ui/icon';
-import { LibrarySearch } from '../../song-library/library-search';
+import { RejoinButton } from '../../sessions/rejoin-button';
+import { Session } from '../../sessions/session';
+import { SessionButton } from '../../sessions/session-button';
+import { WaitingForLeader } from '../../sessions/waiting-for-leader';
+import { FoundSongs } from '../../song-library/found-songs';
+import { SongSearch } from '../../song-library/song-search';
+import { SettingsSheet } from './settings-sheet';
 
 @Component({
   selector: 'app-library-page',
-  imports: [Icon, RouterLink, SessionSheet, SettingsSheet, TranslocoPipe],
+  imports: [
+    FoundSongs,
+    Icon,
+    RejoinButton,
+    SessionButton,
+    SettingsSheet,
+    SongSearch,
+    TranslocoPipe,
+    WaitingForLeader,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './library-page.html',
   styleUrl: './library-page.css',
 })
 export class LibraryPage {
-  protected readonly library = inject(SongLibrary);
-  protected readonly session = inject(Session);
-  private readonly choice = inject(LibrarySearch);
-  protected readonly query = this.choice.query;
-  protected readonly category = this.choice.category;
-  protected readonly matches = computed(() => this.library.search(this.query(), this.category()));
-
-  constructor() {
-    const host: HTMLElement = inject(ElementRef).nativeElement;
-    afterNextRender(() => {
-      const row = host.querySelector<HTMLElement>('.categories');
-      const chosen = row?.querySelector<HTMLElement>('label:has(:checked)');
-      if (row && chosen)
-        row.scrollLeft = chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2;
-    });
-  }
+  private readonly session = inject(Session);
+  protected readonly follows = computed(() => this.session.role() === 'follower');
 }

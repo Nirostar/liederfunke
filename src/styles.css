@@ -112,54 +112,6 @@ legend {
   margin-block-end: 0.25rem;
 }
 
-.segments {
-  display: flex;
-  gap: 0.125rem;
-  padding: 0.125rem;
-  border-radius: 0.75rem;
-  background: var(--line);
-}
-
-.segments label {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  min-block-size: 2.75rem;
-  padding-inline: 1rem;
-  border-radius: 0.625rem;
-  cursor: pointer;
-}
-
-.segments label:has(:checked) {
-  background: var(--raised);
-  font-weight: 600;
-}
-
-.segments label:has(:focus-visible) {
-  outline: 2px solid var(--ember);
-}
-
-.segments input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-block-size: 3.5rem;
-}
-
-.switch input {
-  flex: none;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
-  accent-color: var(--ember);
-}
-
 input[type='range'] {
   inline-size: 100%;
   block-size: 2.75rem;

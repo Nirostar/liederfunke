@@ -1,15 +1,7 @@
 <header>
   <div class="title-row">
     <h1>{{ 'library.title' | transloco }}</h1>
-    <button
-      type="button"
-      class="icon-button session"
-      [class.active]="session.role() !== 'none'"
-      [attr.aria-label]="'session.open' | transloco"
-      (click)="sessionSheet.open()"
-    >
-      <app-icon name="session" />
-    </button>
+    <app-session-button />
     <button
       type="button"
       class="icon-button"
@@ -19,99 +11,18 @@
       <app-icon name="settings" />
     </button>
   </div>
-  @if (session.role() !== 'follower') {
-    <search>
-      <app-icon name="search" />
-      <input
-        #search
-        type="search"
-        autocomplete="off"
-        enterkeyhint="search"
-        [value]="query()"
-        [placeholder]="'library.search' | transloco"
-        [attr.aria-label]="'library.search' | transloco"
-        (input)="query.set(search.value)"
-        (keydown.enter)="search.blur()"
-      />
-    </search>
-    @if (library.categories().length) {
-      <fieldset class="categories">
-        <legend class="visually-hidden">{{ 'library.category' | transloco }}</legend>
-        <label>
-          <input
-            type="radio"
-            name="category"
-            [checked]="category() === null"
-            (change)="category.set(null)"
-          />
-          {{ 'library.allSongs' | transloco }}
-        </label>
-        @for (name of library.categories(); track name) {
-          <label>
-            <input
-              type="radio"
-              name="category"
-              [checked]="category() === name"
-              (change)="category.set(name)"
-            />
-            {{ name }}
-          </label>
-        }
-      </fieldset>
-    }
+  @if (!follows()) {
+    <app-song-search />
   }
 </header>
 
 <main>
-  @if (session.role() === 'follower') {
-    <p role="status">
-      {{ (session.connected() ? 'session.waiting' : 'session.noConnection') | transloco }}
-    </p>
-    <button type="button" class="text-button" (click)="session.leave()">
-      {{ 'session.leave' | transloco }}
-    </button>
+  @if (follows()) {
+    <app-waiting-for-leader />
   } @else {
-    @if (session.canRejoin()) {
-      <button type="button" class="primary-button rejoin" (click)="session.rejoin()">
-        {{ 'session.rejoin' | transloco }}
-      </button>
-    }
-    @switch (library.state()) {
-      @case ('loading') {
-        <p role="status">{{ 'library.loading' | transloco }}</p>
-      }
-      @case ('failed') {
-        <p role="alert">{{ 'library.failed' | transloco }}</p>
-        <button type="button" class="primary-button" (click)="library.load()">
-          {{ 'library.retry' | transloco }}
-        </button>
-      }
-      @case ('ready') {
-        <ul>
-          @for (song of matches(); track song.id) {
-            <li [lang]="song.language">
-              <a [routerLink]="['/songs', song.id]" queryParamsHandling="preserve">
-                <span class="song-title">{{ song.title }}</span>
-                <span class="first-line">{{ song.firstLine }}</span>
-              </a>
-            </li>
-          } @empty {
-            <li class="empty" role="status">
-              {{
-                !query()
-                  ? ('library.empty' | transloco)
-                  : category() === null
-                    ? ('library.noMatch' | transloco: { query: query() })
-                    : ('library.noMatchInCategory'
-                      | transloco: { query: query(), category: category() })
-              }}
-            </li>
-          }
-        </ul>
-      }
-    }
+    <app-rejoin-button />
+    <app-found-songs />
   }
 </main>
 
 <app-settings-sheet #settingsSheet />
-<app-session-sheet #sessionSheet />

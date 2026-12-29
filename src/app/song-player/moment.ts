@@ -1,18 +1,4 @@
-/** The prelude, or the index of a verse. The refrain after the last verse has the next index. */
-export type Part = 'prelude' | number;
-
-export interface Place {
-  readonly part: Part;
-  /** Position within the part from 0 to 1. */
-  readonly position: number;
-}
-
-/** Where the music is at a certain time. */
-export interface Moment extends Place {
-  readonly playing: boolean;
-  /** Milliseconds on the clock of this phone. */
-  readonly time: number;
-}
+import type { Moment, Place } from '../common/music/place';
 
 /** Durations in milliseconds. */
 export interface Lengths {

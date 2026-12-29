@@ -30,46 +30,6 @@ main {
     max(0.75rem, env(safe-area-inset-left));
 }
 
-h1 {
-  margin: 0;
-  font: 700 1.625rem/1.25 var(--title-font);
-  text-wrap: balance;
-}
-
-.authors {
-  margin: 0.25rem 0 1.25rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
-.authors span {
-  display: block;
-}
-
 .buttons {
   display: flex;
-}
-
-.active {
-  color: var(--ember);
-}
-
-.extra-verses section {
-  position: relative;
-  padding-inline-start: 1.875em;
-  margin-block: 1.75em;
-}
-
-.extra-verses p,
-.extra-verses .label {
-  margin: 0;
-  font-size: 1.25em;
-  line-height: 1.5;
-}
-
-.extra-verses .label {
-  position: absolute;
-  inset-inline-start: 0;
-  color: var(--muted);
-  font-weight: 700;
 }

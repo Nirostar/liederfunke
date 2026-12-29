@@ -141,10 +141,10 @@ for (const view of ['Notes', 'Lyrics']) {
     await page.getByRole('button', { name: 'Play' }).click();
     for (const word of ['three', 'four', 'sing', 'now'])
       await expect(highlighted).toHaveText(new RegExp(word), { timeout: 15_000 });
-    await expect(page.locator('.verse')).toHaveText('Refrain');
+    await expect(page.locator('app-part-name')).toHaveText('Refrain');
     await expect(next).toBeDisabled();
     if (view === 'Lyrics') await expect(refrain.locator('.sounding')).toHaveCount(1);
     await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
-    await expect(page.locator('.verse')).toHaveText('Verse 1 of 2');
+    await expect(page.locator('app-part-name')).toHaveText('Verse 1 of 2');
   });
 }

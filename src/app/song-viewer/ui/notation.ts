@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import type { TuneObject } from 'abcjs';
 import { abcjs } from '../../common/music/abcjs';
-import type { SoundingNote } from '../../song-player/player';
+import type { SoundingNote } from '../../common/music/place';
 import { NotePlace, readSungTune, SungTune } from '../../common/music/sung-words';
 import { scrollIntoReadingArea } from '../../common/ui/scroll-into-reading-area';
 import { spaceWords } from './space-words';
