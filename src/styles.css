@@ -22,7 +22,7 @@
   }
 }
 
-html {
+:root {
   &:has(app-player-bar:not(.hidden)) {
     --player-bar: 7rem;
   }
