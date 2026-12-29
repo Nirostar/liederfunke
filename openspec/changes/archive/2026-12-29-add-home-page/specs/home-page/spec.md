@@ -7,15 +7,15 @@ Greet people and lead them quickly to what they most likely want to do next.
 ## ADDED Requirements
 
 ### Requirement: Home page
-The app SHALL open with a home page that offers a search, singing together, the songs opened last, the categories and the list of all songs.
+The app SHALL open with a home page that offers a search, singing together and the songs opened last. The side menu SHALL offer all songs, so the home page does not list them.
 
 #### Scenario: Searching
 - **WHEN** a person types into the search of the home page
 - **THEN** the matching songs take the place of the other offers, and these return when the search is empty
 
-#### Scenario: Choosing a category
-- **WHEN** a person chooses a category on the home page
-- **THEN** the list opens with the songs of this category
+#### Scenario: Returning from a song that was found
+- **WHEN** a person opens a song from the search and goes back
+- **THEN** the same results are shown
 
 #### Scenario: Wide screen
 - **WHEN** the side menu is visible beside the home page

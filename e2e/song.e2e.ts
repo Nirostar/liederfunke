@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { exampleSongCount } from './example-songs';
 import { useSongPrelude } from './song-prelude';
 
 // These tests are about the song itself, which would otherwise start only after the prelude.
@@ -95,7 +94,7 @@ test.describe('with the service worker', () => {
   test.use({ serviceWorkers: 'allow' });
 
   test('works offline for songs that were never opened', async ({ page, context }) => {
-    await page.goto('/songs');
+    await page.goto('/');
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
       const isComplete = async () => {
@@ -110,7 +109,7 @@ test.describe('with the service worker', () => {
       while (!(await isComplete())) await new Promise((done) => setTimeout(done, 200));
     });
     await page.reload();
-    await expect(page.getByRole('listitem')).toHaveCount(exampleSongCount);
+    await expect(page.getByRole('searchbox')).toBeVisible();
     await context.setOffline(true);
     await page.goto('/songs/jingle-bells');
     await page.getByRole('button', { name: 'Play' }).click();

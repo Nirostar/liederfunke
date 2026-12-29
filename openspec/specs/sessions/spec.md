@@ -29,7 +29,7 @@ Followers SHALL see the song, key, tempo, verse, prelude and position of the lea
 - **THEN** all followers see that song
 
 #### Scenario: Leader looks for the next song
-- **WHEN** the leader returns to the list of songs
+- **WHEN** the leader returns to the home page
 - **THEN** the followers keep seeing the last song, and playback has stopped
 
 #### Scenario: Following along
@@ -89,7 +89,7 @@ The app SHALL reconnect by itself and SHALL then show the current state of the s
 Everybody SHALL be able to leave a session and use the app alone again. The app SHALL warn followers before they leave the session by going to another page.
 
 #### Scenario: Follower wants to see other songs
-- **WHEN** a follower goes back to the list of songs, in the app or with the back button of the phone
+- **WHEN** a follower goes back to the home page, in the app or with the back button of the phone
 - **THEN** the app warns that this leaves the session and offers to stay
 
 #### Scenario: Follower stays
@@ -98,14 +98,14 @@ Everybody SHALL be able to leave a session and use the app alone again. The app 
 
 #### Scenario: Follower confirms the warning
 - **WHEN** a follower confirms the warning
-- **THEN** the list of songs opens outside the session
+- **THEN** the home page opens outside the session
 
 #### Scenario: Follower leaves
 - **WHEN** a follower leaves the session
 - **THEN** the song stays open, playback controls return, and the address no longer contains the session
 
 ### Requirement: Returning to the last session
-The app SHALL remember the last session on the device and SHALL offer one button on the list of songs to join it again. The button SHALL disappear 12 hours after the person was last in the session.
+The app SHALL remember the last session on the device and SHALL offer one button on the home page and in the side menu to join it again. The button SHALL disappear 12 hours after the person was last in the session.
 
 #### Scenario: Follower returns
 - **WHEN** a follower left the session or closed the app, and presses the button

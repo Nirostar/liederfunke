@@ -3,47 +3,33 @@ import { searchable, Song } from '../common/songs/song';
 import { SongCollection } from '../common/songs/song-collection';
 import type { Folder } from './ui/song-tree';
 
-/** Keeps the search and the category while a song is open, so that going back shows the same list. */
+/** Keeps the search while a song is open, so that going back shows the same results. */
 @Service()
 export class LibrarySearch {
   private readonly collection = inject(SongCollection);
   readonly query = signal('');
-  /** The chosen category, or null for all songs. */
-  readonly category = signal<string | null>(null);
 
-  /** The names of all categories, each as the first song writes it. */
-  readonly categories = computed<readonly string[]>(() => {
-    const names = new Map<string, string>();
-    for (const name of this.collection.songs().flatMap((song) => song.categories))
-      if (!names.has(searchable(name))) names.set(searchable(name), name);
-    return [...names.values()].sort((a, b) => a.localeCompare(b));
+  /** One folder for each category, named as the first song writes it. */
+  readonly folders = computed<readonly Folder[]>(() => {
+    const folders = new Map<string, { name: string; songs: Song[] }>();
+    for (const song of this.collection.songs())
+      for (const name of song.categories) {
+        const key = searchable(name);
+        const folder = folders.get(key) ?? { name, songs: [] };
+        if (!folder.songs.includes(song)) folder.songs.push(song);
+        folders.set(key, folder);
+      }
+    return [...folders.values()].sort((a, b) => a.name.localeCompare(b.name));
   });
-
-  readonly folders = computed<readonly Folder[]>(() =>
-    this.categories().map((name) => ({
-      name,
-      songs: this.collection.songs().filter((song) => belongsTo(song, name)),
-    })),
-  );
   readonly songsWithoutCategory = computed(() =>
     this.collection.songs().filter((song) => !song.categories.length),
   );
 
   /** The songs that contain all words of the search. */
-  readonly matchesInAllCategories = computed<readonly Song[]>(() => {
+  readonly matches = computed<readonly Song[]>(() => {
     const words = searchable(this.query()).split(' ');
     return this.collection
       .songs()
       .filter((song) => words.every((word) => song.searchText.includes(word)));
   });
-  readonly matches = computed<readonly Song[]>(() => {
-    const category = this.category();
-    return this.matchesInAllCategories().filter(
-      (song) => category === null || belongsTo(song, category),
-    );
-  });
-}
-
-function belongsTo(song: Song, category: string): boolean {
-  return song.categories.some((name) => searchable(name) === searchable(category));
 }

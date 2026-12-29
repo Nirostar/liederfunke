@@ -8,25 +8,21 @@
   "library": {
     "title": "Liederbuch",
     "search": "Titel und Texte durchsuchen",
-    "category": "Kategorie",
-    "allSongs": "Alle",
     "loading": "Lieder werden geladen …",
     "failed": "Die Lieder konnten nicht geladen werden. Prüfe die Verbindung zum Liederbuch-Server.",
     "retry": "Nochmal versuchen",
     "empty": "Es gibt noch keine Lieder.",
-    "noMatch": "Kein Lied enthält „{{query}}“.",
-    "noMatchInCategory": "In „{{category}}“ enthält kein Lied „{{query}}“."
+    "noMatch": "Kein Lied enthält „{{query}}“."
   },
   "menu": {
     "open": "Menü",
-    "close": "Menü schließen",
-    "allSongs": "Alle Lieder"
+    "close": "Menü schließen"
   },
   "version": {
     "newer": "Version {{version}} ist verfügbar"
   },
   "song": {
-    "back": "Zurück zu allen Liedern",
+    "back": "Zurück zur Startseite",
     "notFound": "Dieses Lied gibt es nicht.",
     "view": "Ansicht",
     "notes": "Noten",

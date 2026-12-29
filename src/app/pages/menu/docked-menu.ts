@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { NewerRelease } from '../../app-version/newer-release';
-import { LibrarySearch } from '../../song-library/library-search';
 import { MenuContent } from './menu-content';
 
 /** The menu beside the page. It lies outside of the pages, so that it stays as it is when another one opens. */
@@ -31,8 +30,6 @@ import { MenuContent } from './menu-content';
 })
 export class DockedMenu {
   constructor() {
-    // Its folders take the place of the choice above the list.
-    inject(LibrarySearch).category.set(null);
     void inject(NewerRelease).check();
   }
 }

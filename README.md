@@ -80,7 +80,7 @@ If a song begins with a refrain that also ends it, write `!fine!` before the las
 
 Everything that ABC has no standard field for stands in a comment `% key: value`.
 
-`% category:` puts the song into one or more categories, separated by commas. The song list offers every category that a song names, exactly as you write it. Write `NONE` for a song without a category.
+`% category:` puts the song into one or more categories, separated by commas. The side menu has a folder for every category that a song names, exactly as you write it. Write `NONE` for a song without a category.
 
 `% prelude:` chooses what is played before the first verse:
 

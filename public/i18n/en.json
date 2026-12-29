@@ -8,25 +8,21 @@
   "library": {
     "title": "Songbook",
     "search": "Search titles and lyrics",
-    "category": "Category",
-    "allSongs": "All",
     "loading": "Loading songs …",
     "failed": "The songs could not be loaded. Check the connection to the songbook server.",
     "retry": "Try again",
     "empty": "There are no songs yet.",
-    "noMatch": "No song contains “{{query}}”.",
-    "noMatchInCategory": "No song in “{{category}}” contains “{{query}}”."
+    "noMatch": "No song contains “{{query}}”."
   },
   "menu": {
     "open": "Menu",
-    "close": "Close menu",
-    "allSongs": "All songs"
+    "close": "Close menu"
   },
   "version": {
     "newer": "Version {{version}} is available"
   },
   "song": {
-    "back": "Back to all songs",
+    "back": "Back to the start page",
     "notFound": "This song does not exist.",
     "view": "View",
     "notes": "Notes",

@@ -1,5 +1,6 @@
 import { Browser, BrowserContext, expect, Page, test as base } from '@playwright/test';
 import jsQR from 'jsqr';
+import { openFromHome } from './example-songs';
 import { useSongPrelude } from './song-prelude';
 
 /** Opens a separate phone, which shares nothing with the others. */
@@ -37,9 +38,9 @@ const isLeaderAddress = /leader=true/;
 
 const localPart = (link: string) => new URL(link).pathname + new URL(link).search;
 
-async function startSession(page: Page, path = '/songs') {
+async function startSession(page: Page, path = '/') {
   await page.goto(path);
-  await button(page, 'Sing together').click();
+  await page.getByRole('button', { name: /^Sing together/ }).click();
   await button(page, 'Start a session').click();
   const invitation = page.getByRole('textbox', { name: 'Invitation' });
   await expect(invitation).toBeVisible();
@@ -53,7 +54,7 @@ async function startSession(page: Page, path = '/songs') {
 }
 
 async function choose(page: Page, song: string) {
-  await page.getByRole('link', { name: song }).click();
+  await openFromHome(page, song);
   await expect(title(page, song)).toBeVisible();
 }
 
@@ -95,7 +96,7 @@ test('invites with a QR code and does not reveal the lead', async ({ newPhone })
   expect(invitation).toMatch(/^\/\?session=[0-9a-f-]{36}$/);
   expect(lead).toBe(`${invitation}&leader=true`);
 
-  await button(leader, 'Sing together').click();
+  await leader.getByRole('button', { name: /^Sing together/ }).click();
   const image = await leader.getByRole('img', { name: 'QR code of the invitation' }).screenshot();
   const pixels = await leader.evaluate(
     async (png) => {
@@ -116,7 +117,7 @@ test('copies the invitation', async ({ newPhone }) => {
   const leader = await newPhone();
   const { invitation } = await startSession(leader);
   await leader.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await button(leader, 'Sing together').click();
+  await leader.getByRole('button', { name: /^Sing together/ }).click();
   await button(leader, 'Copy link').first().click();
   await expect(leader.getByText('Copied')).toBeVisible();
   expect(await leader.evaluate(() => navigator.clipboard.readText())).toBe(
@@ -134,7 +135,7 @@ test('says when other phones cannot open the address', async ({ newPhone }) => {
     });
   });
   await startSession(leader);
-  await button(leader, 'Sing together').click();
+  await leader.getByRole('button', { name: /^Sing together/ }).click();
   await expect(leader.getByText('Other phones cannot open this address')).toBeVisible();
   await expect(leader.getByRole('img', { name: 'QR code of the invitation' })).toHaveCount(0);
 });
@@ -186,8 +187,8 @@ test('followers see song, place and key of the leader without sound', async ({ n
   await expect(follower.locator('.chord').first()).toHaveText('E♭');
   await button(leader, 'Done').click();
 
-  await leader.getByRole('link', { name: 'Back to all songs' }).click();
-  await expect(leader).toHaveURL(/\/songs\?session=.*leader=true/);
+  await leader.getByRole('link', { name: 'Back to the start page' }).click();
+  await expect(leader).toHaveURL(/\/\?session=.*leader=true/);
   await expect(title(follower, 'Jingle Bells')).toBeVisible();
   await choose(leader, 'Stille Nacht');
   await expect(title(follower, 'Stille Nacht')).toBeVisible();
@@ -354,7 +355,7 @@ test('a follower without reception catches up', async ({ newPhone }) => {
   connection.interrupt();
   await expect(playerRegion(follower).getByText('No connection to the session')).toBeVisible();
   await expect(follower.locator('app-notation svg').first()).toBeVisible();
-  await leader.getByRole('link', { name: 'Back to all songs' }).click();
+  await leader.getByRole('link', { name: 'Back to the start page' }).click();
   await choose(leader, 'O Tannenbaum');
   connection.restore();
   await expect(title(follower, 'O Tannenbaum')).toBeVisible({ timeout: 15_000 });
@@ -367,7 +368,7 @@ test('warns followers before they leave and lets them return', async ({ newPhone
   await expect(title(follower, 'Stille Nacht')).toBeVisible();
   const warning = follower.getByRole('alertdialog', { name: 'Leave the session?' });
 
-  await follower.getByRole('link', { name: 'Back to all songs' }).click();
+  await follower.getByRole('link', { name: 'Back to the start page' }).click();
   await expect(button(follower, 'Stay')).toBeFocused();
   await button(follower, 'Stay').click();
   await expect(warning).toBeHidden();
@@ -389,7 +390,7 @@ test('warns followers before they leave and lets them return', async ({ newPhone
   await follower.evaluate(() => history.back());
   await warning.getByRole('button', { name: 'Leave session' }).click();
   await expect(follower).toHaveURL(/\/$/);
-  await expect(follower.getByRole('link', { name: /All songs/ })).toBeVisible();
+  await expect(follower.getByRole('searchbox')).toBeVisible();
   await follower.waitForTimeout(500);
   await expect(follower).toHaveURL(/\/$/);
 
@@ -428,13 +429,13 @@ test('a leader leaves, which pauses the followers, and returns as leader', async
   await follower.waitForTimeout(1500);
   expect(await sounding(follower).evaluate((element) => element.getAttribute('class'))).toBe(note);
 
-  await leader.getByRole('link', { name: 'Back to all songs' }).click();
+  await leader.getByRole('link', { name: 'Back to the start page' }).click();
   await button(leader, 'Return to the last session').click();
   await expect(leader).toHaveURL(isLeaderAddress);
   await expect(follower.getByText('Following', { exact: true })).toBeVisible();
 
-  await leader.getByRole('link', { name: 'Back to all songs' }).click();
-  await button(leader, 'Sing together').click();
+  await leader.getByRole('link', { name: 'Back to the start page' }).click();
+  await leader.getByRole('button', { name: /^Sing together/ }).click();
   await button(leader, 'Leave session').click();
   await follower.goto(lead);
   await expect(button(follower, 'Play')).toBeVisible();
@@ -442,6 +443,24 @@ test('a leader leaves, which pauses the followers, and returns as leader', async
   await button(leader, 'Return to the last session').click();
   await expect(lostLead(leader)).toBeVisible();
   await expect(leader).not.toHaveURL(isLeaderAddress);
+});
+
+test('leads back to the last session from the menu', async ({ newPhone }, testInfo) => {
+  const phone = await newPhone();
+  await startSession(phone, '/songs/stille-nacht');
+  await button(phone, 'Sing together').click();
+  await button(phone, 'Leave session').click();
+  await button(phone, 'Done').click();
+  await phone.getByRole('link', { name: 'Back to the start page' }).click();
+  await button(phone, 'Menu').click();
+  const menu = phone.getByRole('dialog', { name: 'Menu' });
+  const rejoin = menu.getByRole('button', { name: 'Return to the last session' });
+  await expect(rejoin).toBeInViewport({ ratio: 1 });
+  await phone.screenshot({ path: testInfo.outputPath('menu.png'), animations: 'disabled' });
+  await rejoin.click();
+  await expect(phone).toHaveURL(isLeaderAddress);
+  await expect(menu).toHaveCount(0);
+  await expect(title(phone, 'Stille Nacht')).toBeVisible();
 });
 
 test('offers the last session only for 12 hours', async ({ newPhone }) => {
@@ -456,15 +475,15 @@ test('offers the last session only for 12 hours', async ({ newPhone }) => {
       (value) => localStorage.setItem('liederfunke.lastSession', value),
       JSON.stringify(seen(hours)),
     );
-  await phone.goto('/songs');
-  await expect(phone.getByRole('link', { name: 'Jingle Bells' })).toBeVisible();
+  await phone.goto('/');
+  await expect(phone.getByRole('searchbox')).toBeVisible();
   await expect(button(phone, 'Return to the last session')).toHaveCount(0);
   await store(11);
   await phone.reload();
   await expect(button(phone, 'Return to the last session')).toBeVisible();
   await store(13);
   await phone.reload();
-  await expect(phone.getByRole('link', { name: 'Jingle Bells' })).toBeVisible();
+  await expect(phone.getByRole('searchbox')).toBeVisible();
   await expect(button(phone, 'Return to the last session')).toHaveCount(0);
 });
 

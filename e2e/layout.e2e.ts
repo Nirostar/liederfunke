@@ -17,26 +17,6 @@ for (const song of exampleSongs) {
   }
 }
 
-test('many categories fit the screen in one row', async ({ page }) => {
-  await useCategories(page);
-  await page.goto('/songs');
-  const labels = page.getByRole('group', { name: 'Category' }).locator('label');
-  await expect(labels).toHaveCount(5);
-  const boxes = await labels.evaluateAll((all) =>
-    all.map((label) => label.getBoundingClientRect()).map(({ y, height }) => ({ y, height })),
-  );
-  expect(new Set(boxes.map(({ y }) => y)).size).toBe(1);
-  expect(Math.min(...boxes.map(({ height }) => height))).toBeGreaterThanOrEqual(44);
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
-  ).toBeLessThanOrEqual(0);
-  await labels.last().click();
-  await expect(page.getByRole('listitem')).toHaveCount(2);
-  await page.getByRole('link', { name: /Angels/ }).click();
-  await page.getByRole('link', { name: 'Back to all songs' }).click();
-  await expect(labels.last()).toBeInViewport({ ratio: 1 });
-});
-
 for (const colorScheme of ['light', 'dark'] as const)
   test(`the ${colorScheme} menu fits the screen`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme });
@@ -44,7 +24,7 @@ for (const colorScheme of ['light', 'dark'] as const)
     await page.route('**/newer-release.json', (route) =>
       route.fulfill({ json: { version: '9.1.0' } }),
     );
-    await page.goto('/songs');
+    await page.goto('/');
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     const panel = page.locator('.panel');
     await expect.poll(async () => (await panel.boundingBox())?.x).toBeCloseTo(0, 0);

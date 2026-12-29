@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { exampleSongCount } from './example-songs';
+import { openFromHome } from './example-songs';
 import { useSongPrelude } from './song-prelude';
 
 // These tests are about the song itself, which would otherwise start only after the prelude.
@@ -213,11 +213,11 @@ for (const [chosen, device] of [
 ] as const) {
   test(`stays ${chosen} on a ${device} device when chosen`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: device });
-    await page.goto('/songs');
+    await page.goto('/');
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByText(chosen === 'dark' ? 'Dark' : 'Light', { exact: true }).click();
     await page.getByRole('button', { name: 'Done' }).click();
-    await page.getByRole('link', { name: /Stille Nacht/ }).click();
+    await openFromHome(page, 'Stille Nacht');
     await expectAppearance(page, chosen);
     await page.reload();
     await expectAppearance(page, chosen);
@@ -242,15 +242,14 @@ test.describe('screen lock', () => {
         },
       });
     });
-    await page.goto('/songs');
-    await expect(page.getByRole('listitem')).toHaveCount(exampleSongCount);
+    await page.goto('/');
   });
 
   test('keeps the screen on only while a song is open', async ({ page }) => {
     expect(await heldLocks(page)).toBe(0);
-    await page.getByRole('link', { name: /Stille Nacht/ }).click();
+    await openFromHome(page, 'Stille Nacht');
     await expect.poll(() => heldLocks(page)).toBe(1);
-    await page.getByRole('link', { name: 'Back to all songs' }).click();
+    await page.getByRole('link', { name: 'Back to the start page' }).click();
     await expect.poll(() => heldLocks(page)).toBe(0);
   });
 
@@ -258,7 +257,7 @@ test.describe('screen lock', () => {
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByRole('checkbox', { name: /Keep the screen on/ }).uncheck();
     await page.getByRole('button', { name: 'Done' }).click();
-    await page.getByRole('link', { name: /Stille Nacht/ }).click();
+    await openFromHome(page, 'Stille Nacht');
     await expect(page.locator('app-notation svg')).toBeVisible();
     expect(await heldLocks(page)).toBe(0);
   });

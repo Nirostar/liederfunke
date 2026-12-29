@@ -7,13 +7,12 @@ import { SessionCard } from '../../sessions/session-card';
 import { WaitingForLeader } from '../../sessions/waiting-for-leader';
 import { FoundSongs } from '../../song-library/found-songs';
 import { LibrarySearch } from '../../song-library/library-search';
-import { LibraryTiles } from '../../song-library/library-tiles';
 import { RecentSongs } from '../../song-library/recent-songs';
 import { SearchField } from '../../song-library/ui/search-field';
 import { SongList } from '../../song-library/ui/song-list';
 import { Menu } from '../menu/menu';
 import { MenuButton } from '../menu/menu-button';
-import { SettingsSheet } from '../settings-sheet';
+import { SettingsSheet } from './settings-sheet';
 
 /** The first page, with what people most likely want to do next. */
 @Component({
@@ -21,7 +20,6 @@ import { SettingsSheet } from '../settings-sheet';
   imports: [
     FoundSongs,
     Icon,
-    LibraryTiles,
     MenuButton,
     SearchField,
     SessionCard,
@@ -41,9 +39,4 @@ export class HomePage {
   protected readonly recent = inject(RecentSongs);
   protected readonly menu = inject(Menu);
   protected readonly follows = computed(() => this.session.role() === 'follower');
-
-  constructor() {
-    // The search of this page covers all songs.
-    this.search.category.set(null);
-  }
 }

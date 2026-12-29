@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Session } from './session';
 
@@ -9,7 +9,7 @@ import { Session } from './session';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (session.canRejoin()) {
-      <button type="button" class="primary-button" (click)="session.rejoin()">
+      <button type="button" class="primary-button" (click)="rejoin()">
         {{ 'session.rejoin' | transloco }}
       </button>
     }
@@ -22,5 +22,11 @@ import { Session } from './session';
   `,
 })
 export class RejoinButton {
+  readonly rejoined = output();
   protected readonly session = inject(Session);
+
+  protected rejoin(): void {
+    this.session.rejoin();
+    this.rejoined.emit();
+  }
 }

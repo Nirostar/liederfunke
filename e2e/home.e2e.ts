@@ -4,7 +4,7 @@ import { useCategories } from './categories';
 const wide = { width: 1280, height: 800 };
 const titles = (page: Page) => page.locator('.song-title');
 const recent = (page: Page) => page.getByRole('region', { name: 'Opened last' });
-const tiles = (page: Page) => page.getByRole('region', { name: 'Songbook' }).getByRole('link');
+const card = (page: Page) => page.getByRole('button', { name: /^Sing together/ });
 
 test.beforeEach(async ({ page }) => useCategories(page));
 
@@ -13,28 +13,10 @@ test('finds songs right away and offers the rest again afterwards', async ({ pag
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Liederfunke');
   await page.getByRole('searchbox').fill('bell');
   await expect(titles(page)).toHaveText(['Bells']);
-  await expect(tiles(page)).toHaveCount(0);
+  await expect(card(page)).toHaveCount(0);
   await page.getByRole('searchbox').fill('');
-  await expect(tiles(page)).toHaveCount(5);
+  await expect(card(page)).toBeVisible();
   await expect(titles(page)).toHaveCount(0);
-});
-
-test('leads to a category and to all songs', async ({ page }) => {
-  await page.goto('/');
-  await expect(tiles(page)).toHaveText([
-    /All songs\s*4/,
-    /Kinderlieder\s*1/,
-    /Kirchenlieder\s*1/,
-    /Pfadfinderlieder\s*1/,
-    /Weihnachtslieder\s*2/,
-  ]);
-  await tiles(page).filter({ hasText: 'Weihnachtslieder' }).click();
-  await expect(page).toHaveURL('/songs');
-  await expect(titles(page)).toHaveText(['Angels', 'Bells']);
-  await expect(page.getByRole('radio', { name: 'Weihnachtslieder' })).toBeChecked();
-  await page.goBack();
-  await tiles(page).filter({ hasText: 'All songs' }).click();
-  await expect(titles(page)).toHaveCount(4);
 });
 
 test('remembers the songs opened last, the newest first', async ({ page }) => {
@@ -61,7 +43,7 @@ test('keeps at most five songs and mentions none before the first', async ({ pag
   }));
   await page.route('**/songs.json', (route) => route.fulfill({ json: songs }));
   await page.goto('/');
-  await expect(tiles(page)).toHaveCount(1);
+  await expect(card(page)).toBeVisible();
   await expect(recent(page)).toHaveCount(0);
   for (const { id } of songs) {
     await page.goto(`/songs/${id}`);
@@ -75,34 +57,31 @@ test('keeps at most five songs and mentions none before the first', async ({ pag
 
 test('starts a session and leads back to it', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: /Sing together/ }).click();
+  await card(page).click();
   await page.getByRole('button', { name: 'Start a session' }).click();
   await expect(page.getByRole('textbox', { name: 'Invitation' })).toBeVisible();
   await page.getByRole('button', { name: 'Done' }).first().click();
   await expect(page).toHaveURL(/\/\?session=.*leader=true/);
   await page.goto('/');
-  await expect(page.locator('app-rejoin-button button')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Return to the last session' })).toBeVisible();
 });
 
 test('waits for the leader and offers nothing else', async ({ page }) => {
   await page.goto('/?session=11111111-1111-4111-8111-111111111111');
   await expect(page.getByText('Waiting for the leader')).toBeVisible();
   await expect(page.getByRole('searchbox')).toHaveCount(0);
-  await expect(tiles(page)).toHaveCount(0);
+  await expect(card(page)).toHaveCount(0);
 });
 
-test('leaves the search to the menu on a wide screen and names the category', async ({ page }) => {
+test('leaves the search to the menu on a wide screen', async ({ page }) => {
   await page.setViewportSize(wide);
   await page.goto('/');
   const menu = page.getByRole('complementary', { name: 'Menu' });
   await expect(menu.locator('[aria-current]')).toHaveText('Home');
   await expect(page.getByRole('searchbox')).toHaveCount(1);
-  await tiles(page).filter({ hasText: 'Weihnachtslieder' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Weihnachtslieder');
-  await expect(titles(page)).toHaveCount(2);
-  await menu.getByRole('link', { name: 'All songs' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Songbook');
-  await expect(titles(page)).toHaveCount(4);
+  await menu.getByRole('searchbox').fill('bell');
+  await expect(card(page)).toBeVisible();
+  await menu.getByRole('link', { name: 'Bells' }).click();
   await menu.getByRole('link', { name: 'Home' }).click();
   await expect(page).toHaveURL('/');
 });
