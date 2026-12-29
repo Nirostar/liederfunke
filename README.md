@@ -21,7 +21,7 @@ Then open <http://localhost:8080>. On Windows, `.\docker.cmd compose up --build`
 
 ### On a server
 
-For a Linux server with systemd, Docker and its compose plugin. This installs the published version in the current folder, starts it on port 8080 and asks whether it should update itself:
+For a Linux server with systemd, Docker and its compose plugin. This installs the published version in the current folder, starts it on port 7464 ("SING" on the keypad of a phone) and asks whether it should update itself:
 
 ```sh
 mkdir liederfunke && cd liederfunke

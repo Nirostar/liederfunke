@@ -28,7 +28,7 @@ install_at_terminal() {
 
 (cd "$folder" && curl -fsSL "$url" | sudo --preserve-env=LIEDERFUNKE_SOURCE sh)
 cp songs/stille-nacht.abc "$folder/songs"
-[ "$(songs 8080)" = '"id":"stille-nacht"' ] || fail 'the songs of the folder are not offered'
+[ "$(songs 7464)" = '"id":"stille-nacht"' ] || fail 'the songs of the folder are not offered'
 if timer_is_active; then fail 'automatic updates are on without a question'; fi
 echo 'ok: installed without a terminal, automatic updates are off'
 
