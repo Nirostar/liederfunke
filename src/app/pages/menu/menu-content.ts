@@ -11,7 +11,7 @@ import { LibraryMenu } from '../../song-library/library-menu';
     <app-library-menu
       [withSearch]="withSearch()"
       [openSong]="navigation.openSong() ?? null"
-      (listed)="listed.emit()"
+      (left)="left.emit()"
     />
     <app-version-note />
   `,
@@ -32,6 +32,6 @@ import { LibraryMenu } from '../../song-library/library-menu';
 })
 export class MenuContent {
   readonly withSearch = input(false);
-  readonly listed = output();
+  readonly left = output();
   protected readonly navigation = inject(SessionNavigation);
 }

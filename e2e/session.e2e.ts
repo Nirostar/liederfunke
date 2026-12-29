@@ -37,7 +37,7 @@ const isLeaderAddress = /leader=true/;
 
 const localPart = (link: string) => new URL(link).pathname + new URL(link).search;
 
-async function startSession(page: Page, path = '/') {
+async function startSession(page: Page, path = '/songs') {
   await page.goto(path);
   await button(page, 'Sing together').click();
   await button(page, 'Start a session').click();
@@ -187,7 +187,7 @@ test('followers see song, place and key of the leader without sound', async ({ n
   await button(leader, 'Done').click();
 
   await leader.getByRole('link', { name: 'Back to all songs' }).click();
-  await expect(leader).toHaveURL(/\/\?session=.*leader=true/);
+  await expect(leader).toHaveURL(/\/songs\?session=.*leader=true/);
   await expect(title(follower, 'Jingle Bells')).toBeVisible();
   await choose(leader, 'Stille Nacht');
   await expect(title(follower, 'Stille Nacht')).toBeVisible();
@@ -389,7 +389,7 @@ test('warns followers before they leave and lets them return', async ({ newPhone
   await follower.evaluate(() => history.back());
   await warning.getByRole('button', { name: 'Leave session' }).click();
   await expect(follower).toHaveURL(/\/$/);
-  await expect(follower.getByRole('link', { name: 'Jingle Bells' })).toBeVisible();
+  await expect(follower.getByRole('link', { name: /All songs/ })).toBeVisible();
   await follower.waitForTimeout(500);
   await expect(follower).toHaveURL(/\/$/);
 
@@ -456,7 +456,7 @@ test('offers the last session only for 12 hours', async ({ newPhone }) => {
       (value) => localStorage.setItem('liederfunke.lastSession', value),
       JSON.stringify(seen(hours)),
     );
-  await phone.goto('/');
+  await phone.goto('/songs');
   await expect(phone.getByRole('link', { name: 'Jingle Bells' })).toBeVisible();
   await expect(button(phone, 'Return to the last session')).toHaveCount(0);
   await store(11);

@@ -111,3 +111,10 @@ The app SHALL have a side menu with all songs in folders, one for each category,
 #### Scenario: Following a leader
 - **WHEN** a person follows a session
 - **THEN** there is no menu, because the leader chooses the songs
+
+### Requirement: Address of the list
+The list of all songs SHALL have the address `/songs`, and the side menu SHALL lead to it and to the home page.
+
+#### Scenario: Category from the home page on a wide screen
+- **WHEN** a person chooses a category on the home page while the side menu is visible
+- **THEN** the list names the category in its heading, and choosing all songs in the menu shows all of them again

@@ -24,7 +24,7 @@ import { MenuContent } from './menu-content';
     </button>
     @if (!menu.isWide()) {
       <app-side-panel [label]="'menu.open' | transloco" (opened)="newerRelease.check()">
-        <app-menu-content (listed)="panel()?.close()" />
+        <app-menu-content (left)="panel()?.close()" />
       </app-side-panel>
     }
   `,

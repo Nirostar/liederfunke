@@ -23,7 +23,7 @@ test('stays beside the list and shows a newer version', async ({ page }) => {
   await page.route('**/newer-release.json', (route) =>
     route.fulfill({ json: { version: '9.1.0' } }),
   );
-  await page.goto('/');
+  await page.goto('/songs');
   await expect(menu(page).getByRole('link', { name: 'Version 9.1.0 is available' })).toBeVisible();
   await expect(menu(page).locator('[aria-current]')).toHaveText('All songs');
   await expect(page.getByRole('radio')).toHaveCount(0);
@@ -48,7 +48,7 @@ test('searches in all folders, also while a song is open', async ({ page }) => {
 for (const colorScheme of ['light', 'dark'] as const)
   test(`stays as it is while songs are opened, ${colorScheme}`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme });
-    await page.goto('/');
+    await page.goto('/songs');
     await menu(page).getByText('Weihnachtslieder').click();
     await page.screenshot({ path: testInfo.outputPath('list.png') });
     for (const title of ['Angels', 'Bells']) {
@@ -72,7 +72,7 @@ test('folds the other folder when one is opened, and keeps the opened one in sig
     })),
   );
   await page.route('**/songs.json', (route) => route.fulfill({ json: songs }));
-  await page.goto('/');
+  await page.goto('/songs');
   const folder = (name: string) => menu(page).locator('summary', { hasText: name });
   await folder('First').click();
   await expect(menu(page).getByRole('listitem')).toHaveCount(30);
@@ -108,7 +108,7 @@ test('keeps its place in a long folder', async ({ page }) => {
 });
 
 test('stays hidden on every page until it is shown again', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/songs');
   await expect(burger(page)).toHaveAttribute('aria-expanded', 'true');
   await burger(page).click();
   await expect(menu(page)).toHaveCount(0);
@@ -124,7 +124,7 @@ test('stays hidden on every page until it is shown again', async ({ page }) => {
 });
 
 test('covers the page again when the window gets narrow', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/songs');
   await expect(menu(page)).toBeVisible();
   await page.setViewportSize({ width: 900, height: 800 });
   await expect(menu(page)).toHaveCount(0);

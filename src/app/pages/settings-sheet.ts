@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { TranslocoPipe, translateSignal } from '@jsverse/transloco';
-import { Segments } from '../../common/ui/segments';
-import { Sheet } from '../../common/ui/sheet';
-import { Switch } from '../../common/ui/switch';
-import { InterfaceLanguage } from '../../localization/i18n';
-import { LANGUAGES } from '../../localization/languages';
-import { ViewerSettings } from '../../song-viewer/viewer-settings';
+import { Segments } from '../common/ui/segments';
+import { Sheet } from '../common/ui/sheet';
+import { Switch } from '../common/ui/switch';
+import { InterfaceLanguage } from '../localization/i18n';
+import { LANGUAGES } from '../localization/languages';
+import { ViewerSettings } from '../song-viewer/viewer-settings';
 
 @Component({
   selector: 'app-settings-sheet',
