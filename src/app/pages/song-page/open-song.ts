@@ -1,0 +1,74 @@
+import { computed, inject, Signal, signal } from '@angular/core';
+import { abcjs } from '../../common/music/abcjs';
+import { SongCollection } from '../../common/songs/song-collection';
+import { Performance } from '../../song-player/player';
+import { PlayerSettings } from '../../song-player/player-settings';
+import { preludeOf } from '../../song-player/prelude';
+import { refrainOf } from '../../song-player/refrain';
+import { keyOf, refrainIn, versesOf } from '../../song-viewer/lead-sheet';
+
+const ORIGINAL_TEMPO = 100;
+
+/** The song of the page with the adjustments that last until it is closed. */
+export class OpenSong {
+  private readonly collection = inject(SongCollection);
+  private readonly settings = inject(PlayerSettings);
+
+  readonly song = computed(() => this.collection.find(this.id()));
+  readonly transpose = signal(0);
+  /** Percentage of the tempo in the song. */
+  readonly tempo = signal(ORIGINAL_TEMPO);
+  readonly playPrelude = signal(true);
+
+  private readonly tune = computed(() => {
+    const song = this.song();
+    return song && abcjs.parseOnly(song.music, { visualTranspose: this.transpose() })[0];
+  });
+  private readonly verses = computed(() => {
+    const tune = this.tune();
+    return tune ? versesOf(tune, this.song()!.music) : [];
+  });
+  private readonly refrain = computed(() => {
+    const tune = this.tune();
+    return tune ? refrainOf(tune, this.song()!.music) : null;
+  });
+  /** The verses in the order in which they are sung, with the refrain after the last one. */
+  readonly sungParts = computed(() => {
+    const [verses, refrain] = [this.verses(), this.refrain()];
+    return refrain && verses.length
+      ? [...verses, refrainIn(verses.at(-1)!, refrain.length)]
+      : verses;
+  });
+  private readonly prelude = computed(() => {
+    const song = this.song();
+    return song ? preludeOf(song) : null;
+  });
+  readonly hasPrelude = computed(() => this.prelude() !== null);
+  readonly key = computed(() => {
+    const tune = this.tune();
+    return tune ? keyOf(tune) : { note: '', minor: false };
+  });
+  readonly performance = computed<Performance | null>(() => {
+    const song = this.song();
+    if (!song) return null;
+    return {
+      music: song.music,
+      prelude: this.playPrelude() ? this.prelude() : null,
+      verses: this.verses().length,
+      refrain: this.refrain(),
+      transpose: this.transpose(),
+      melody: this.settings.playMelody(),
+      tempo: this.tempo(),
+    };
+  });
+  readonly hasOriginalKeyAndTempo = computed(
+    () => this.transpose() === 0 && this.tempo() === ORIGINAL_TEMPO,
+  );
+
+  constructor(private readonly id: Signal<string>) {}
+
+  resetKeyAndTempo(): void {
+    this.transpose.set(0);
+    this.tempo.set(ORIGINAL_TEMPO);
+  }
+}

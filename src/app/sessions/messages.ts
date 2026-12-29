@@ -1,4 +1,4 @@
-import type { Part } from '../song-player/moment';
+import type { Part } from '../common/music/place';
 
 /** What everybody in a session sees. The server checks the same fields. */
 export interface SessionState {

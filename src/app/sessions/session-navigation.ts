@@ -1,6 +1,6 @@
 import { effect, inject, Service, signal, untracked } from '@angular/core';
 import { CanDeactivateFn, NavigationEnd, Router } from '@angular/router';
-import { SongLibrary } from '../common/songs/song-collection';
+import { SongCollection } from '../common/songs/song-collection';
 import { Session } from './session';
 import { isSessionId } from './session-id';
 
@@ -12,7 +12,7 @@ export class SessionNavigation {
 
   private readonly router = inject(Router);
   private readonly session = inject(Session);
-  private readonly library = inject(SongLibrary);
+  private readonly songs = inject(SongCollection);
   /** Undefined until the first page is open, and null when no song is open. */
   private readonly openSong = signal<string | null | undefined>(undefined);
   private searchedAgainFor: string | null = null;
@@ -69,10 +69,10 @@ export class SessionNavigation {
     const song = (follows ? this.session.state() : this.session.inherited())?.song;
     if (openSong === undefined || song === undefined) return;
 
-    if (this.library.state() === 'ready' && !this.library.find(song)) {
+    if (this.songs.state() === 'ready' && !this.songs.find(song)) {
       if (this.searchedAgainFor !== song) {
         this.searchedAgainFor = song;
-        untracked(() => void this.library.load());
+        untracked(() => void this.songs.load());
       } else if (!follows) {
         this.session.inherited.set(null);
         return;
