@@ -1,4 +1,10 @@
 {
+  "home": {
+    "title": "Home",
+    "question": "What shall we sing?",
+    "recentSongs": "Opened last",
+    "sessionHint": "Everyone sees the same line on their own phone."
+  },
   "library": {
     "title": "Songbook",
     "search": "Search titles and lyrics",

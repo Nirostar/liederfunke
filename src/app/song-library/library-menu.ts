@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LibrarySearch } from './library-search';
 import { SearchField } from './ui/search-field';
@@ -8,7 +8,7 @@ import { SongTree } from './ui/song-tree';
 /** All songs in folders, one for each category. A search lists the songs of all folders that it finds. */
 @Component({
   selector: 'app-library-menu',
-  imports: [RouterLink, SearchField, SongTree, TranslocoPipe],
+  imports: [RouterLink, RouterLinkActive, SearchField, SongTree, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (withSearch()) {
@@ -17,7 +17,18 @@ import { SongTree } from './ui/song-tree';
     <a
       routerLink="/"
       queryParamsHandling="preserve"
-      [attr.aria-current]="openSong() === null ? 'page' : null"
+      routerLinkActive
+      [routerLinkActiveOptions]="samePage"
+      ariaCurrentWhenActive="page"
+      (click)="left.emit()"
+      >{{ 'home.title' | transloco }}</a
+    >
+    <a
+      routerLink="/songs"
+      queryParamsHandling="preserve"
+      routerLinkActive
+      [routerLinkActiveOptions]="samePage"
+      ariaCurrentWhenActive="page"
       (click)="showAll()"
       >{{ 'menu.allSongs' | transloco }}</a
     >
@@ -75,16 +86,22 @@ import { SongTree } from './ui/song-tree';
 })
 export class LibraryMenu {
   protected readonly search = inject(LibrarySearch);
+  protected readonly samePage: IsActiveMatchOptions = {
+    paths: 'exact',
+    queryParams: 'ignored',
+    matrixParams: 'ignored',
+    fragment: 'ignored',
+  };
   readonly withSearch = input(false);
-  /** The id of the open song, or null while the list is open. */
+  /** The id of the open song, if there is one. */
   readonly openSong = input.required<string | null>();
-  /** The list shows all songs now. */
-  readonly listed = output();
+  /** Another page was chosen that is not a song. */
+  readonly left = output();
 
   protected showAll(): void {
     this.search.category.set(null);
     this.search.query.set('');
     window.scrollTo({ top: 0 });
-    this.listed.emit();
+    this.left.emit();
   }
 }

@@ -16,7 +16,7 @@ async function openMenu(page: Page) {
 test.beforeEach(async ({ page }) => useCategories(page));
 
 test('opens a song from a folder', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/songs');
   await openMenu(page);
   await expect(menu(page).locator('summary')).toHaveText([
     'Kinderlieder',
@@ -34,7 +34,7 @@ test('opens a song from a folder', async ({ page }) => {
 });
 
 test('leads back to all songs', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/songs');
   await page.locator('label', { hasText: 'Weihnachtslieder' }).click();
   await page.getByRole('searchbox').fill('bell');
   await expect(titles(page)).toHaveText(['Bells']);
@@ -67,7 +67,7 @@ const waysToClose: Record<string, (page: Page) => Promise<void>> = {
 };
 for (const [way, close] of Object.entries(waysToClose))
   test(`closes with ${way}`, async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/songs');
     const opener = page.getByRole('button', { name: 'Menu', exact: true });
     await openMenu(page);
     await expect(opener).toHaveAttribute('aria-expanded', 'true');
@@ -80,7 +80,7 @@ for (const [way, close] of Object.entries(waysToClose))
 
 test('opens at once with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/songs');
   await openMenu(page);
   await page.keyboard.press('Escape');
   await expect(menu(page)).toBeHidden();
@@ -90,7 +90,7 @@ test('has no folders without categories', async ({ page }) => {
   await page.route('**/songs.json', (route) =>
     route.fulfill({ json: [{ id: 'a', abc: 'X:1\nT:Alone\nK:C\nC4|]\n' }] }),
   );
-  await page.goto('/');
+  await page.goto('/songs');
   await expect(titles(page)).toHaveText(['Alone']);
   await openMenu(page);
   await expect(menu(page).getByRole('listitem')).toHaveText(['Alone']);
@@ -105,7 +105,7 @@ test('is not there while a person waits for the leader', async ({ page }) => {
 
 test('shows its version, also when nobody knows the newest one', async ({ page }) => {
   await page.route('**/newer-release.json', (route) => route.abort());
-  await page.goto('/');
+  await page.goto('/songs');
   await openMenu(page);
   await expect(menu(page).getByText(`Liederfunke ${version}`)).toBeInViewport();
   await expect(menu(page).getByRole('link', { name: /Version/ })).toHaveCount(0);
@@ -115,7 +115,7 @@ test('links to the changes of a newer version', async ({ page }) => {
   await page.route('**/newer-release.json', (route) =>
     route.fulfill({ json: { version: '9.1.0' } }),
   );
-  await page.goto('/');
+  await page.goto('/songs');
   await openMenu(page);
   await expect(
     menu(page).getByRole('link', { name: 'Version 9.1.0 is available' }),

@@ -213,7 +213,7 @@ for (const [chosen, device] of [
 ] as const) {
   test(`stays ${chosen} on a ${device} device when chosen`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: device });
-    await page.goto('/');
+    await page.goto('/songs');
     await page.getByRole('button', { name: 'Settings' }).click();
     await page.getByText(chosen === 'dark' ? 'Dark' : 'Light', { exact: true }).click();
     await page.getByRole('button', { name: 'Done' }).click();
@@ -242,7 +242,7 @@ test.describe('screen lock', () => {
         },
       });
     });
-    await page.goto('/');
+    await page.goto('/songs');
     await expect(page.getByRole('listitem')).toHaveCount(exampleSongCount);
   });
 

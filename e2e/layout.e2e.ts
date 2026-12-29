@@ -19,7 +19,7 @@ for (const song of exampleSongs) {
 
 test('many categories fit the screen in one row', async ({ page }) => {
   await useCategories(page);
-  await page.goto('/');
+  await page.goto('/songs');
   const labels = page.getByRole('group', { name: 'Category' }).locator('label');
   await expect(labels).toHaveCount(5);
   const boxes = await labels.evaluateAll((all) =>
@@ -44,7 +44,7 @@ for (const colorScheme of ['light', 'dark'] as const)
     await page.route('**/newer-release.json', (route) =>
       route.fulfill({ json: { version: '9.1.0' } }),
     );
-    await page.goto('/');
+    await page.goto('/songs');
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     const panel = page.locator('.panel');
     await expect.poll(async () => (await panel.boundingBox())?.x).toBeCloseTo(0, 0);

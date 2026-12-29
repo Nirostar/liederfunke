@@ -19,6 +19,7 @@ import { PartName } from '../../song-player/part-name';
 import { Player } from '../../song-player/player';
 import { PlayerBar } from '../../song-player/player-bar';
 import { keepScreenOnWhileOpen } from '../../song-viewer/screen-wake-lock';
+import { RecentSongs } from '../../song-library/recent-songs';
 import { SizeButtons } from '../../song-viewer/size-buttons';
 import { SongViewer } from '../../song-viewer/song-viewer';
 import { ViewChoice } from '../../song-viewer/view-choice';
@@ -67,6 +68,11 @@ export default class SongPage {
   constructor() {
     keepScreenOnWhileOpen();
     const title = inject(Title);
+    const recent = inject(RecentSongs);
+    effect(() => {
+      const song = this.song();
+      if (song) untracked(() => recent.add(song.id));
+    });
     effect(() => title.setTitle(this.song()?.title ?? 'Liederfunke'));
     effect(() => {
       const performance = this.opened.performance();

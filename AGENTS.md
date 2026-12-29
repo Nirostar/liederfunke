@@ -12,7 +12,7 @@ If `AGENTS.local.md` exists, read it too. It holds private notes about this comp
 | `docs/roadmap.md`       | Ideas after the current change, with what is already known about them                                                                                                          |
 | `songs/`                | Example songs, one ABC file each                                                                                                                                               |
 | `server/`               | Node server with `ws` as the only runtime dependency, and `songs.mjs`, which turns the song folder into `songs.json`                                                           |
-| `src/app/pages/`        | The two pages. They combine the slices and hold what belongs to more than one of them, such as the open song and the settings sheets                                           |
+| `src/app/pages/`        | The pages. They combine the slices and hold what belongs to more than one of them, such as the open song and the settings sheets                                               |
 | `src/app/song-library/` | Search, categories and the list of songs                                                                                                                                       |
 | `src/app/song-viewer/`  | Sheet music and lyrics (`ui/`), verses with chords (`lead-sheet.ts`), view, size and appearance                                                                                |
 | `src/app/song-player/`  | Playback and sound (`player.ts`), positions (`moment.ts`), prelude, last refrain, player bar                                                                                   |

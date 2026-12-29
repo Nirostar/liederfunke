@@ -3,7 +3,7 @@
     @if (!follows()) {
       <app-menu-button />
     }
-    <h1>{{ 'library.title' | transloco }}</h1>
+    <h1>{{ namedCategory() ?? ('library.title' | transloco) }}</h1>
     <app-session-button />
     <button
       type="button"

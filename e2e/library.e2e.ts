@@ -3,7 +3,7 @@ import { useCategories } from './categories';
 import { exampleSongCount } from './example-songs';
 
 test('finds a song by words from the middle of a verse', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/songs');
   await expect(page.getByRole('listitem')).toHaveCount(exampleSongCount);
   await page.getByRole('searchbox').fill('durch der engelein');
   await expect(page.getByRole('listitem')).toHaveCount(1);
@@ -12,14 +12,14 @@ test('finds a song by words from the middle of a verse', async ({ page }) => {
 });
 
 test('says so when nothing is found', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/songs');
   await page.getByRole('searchbox').fill('xyz');
   await expect(page.getByText('No song contains “xyz”.')).toBeVisible();
 });
 
 test('lists the songs of a category, also after returning from a song', async ({ page }) => {
   await useCategories(page);
-  await page.goto('/');
+  await page.goto('/songs');
   const titles = page.locator('.song-title');
   await expect(page.getByRole('radio')).toHaveCount(5);
   await expect(page.getByRole('group', { name: 'Category' }).locator('label')).toHaveText([
@@ -41,7 +41,7 @@ test('lists the songs of a category, also after returning from a song', async ({
 
 test('searches within the category', async ({ page }) => {
   await useCategories(page);
-  await page.goto('/');
+  await page.goto('/songs');
   await page.locator('label', { hasText: 'Weihnachtslieder' }).click();
   await page.getByRole('searchbox').fill('bell');
   await expect(page.locator('.song-title')).toHaveText(['Bells']);
@@ -53,13 +53,13 @@ test('offers no choice without categories', async ({ page }) => {
   await page.route('**/songs.json', (route) =>
     route.fulfill({ json: [{ id: 'a', abc: 'X:1\nT:Alone\nK:C\nC4|]\n' }] }),
   );
-  await page.goto('/');
+  await page.goto('/songs');
   await expect(page.locator('.song-title')).toHaveText('Alone');
   await expect(page.getByRole('radio')).toHaveCount(0);
 });
 
 test('changes the language at once and remembers it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/songs');
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByText('Deutsch').click();
   await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible();
@@ -71,7 +71,7 @@ test('changes the language at once and remembers it', async ({ page }) => {
 test.describe('with a German device', () => {
   test.use({ locale: 'de-AT' });
   test('starts in German', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/songs');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Liederbuch');
   });
 });

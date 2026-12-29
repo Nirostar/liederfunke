@@ -95,7 +95,7 @@ test.describe('with the service worker', () => {
   test.use({ serviceWorkers: 'allow' });
 
   test('works offline for songs that were never opened', async ({ page, context }) => {
-    await page.goto('/');
+    await page.goto('/songs');
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
       const isComplete = async () => {

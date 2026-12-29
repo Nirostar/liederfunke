@@ -1,0 +1,52 @@
+<header>
+  @if (!follows()) {
+    <app-menu-button />
+  }
+  <button
+    type="button"
+    class="icon-button settings"
+    [attr.aria-label]="'settings.open' | transloco"
+    (click)="settingsSheet.open()"
+  >
+    <app-icon name="settings" />
+  </button>
+</header>
+
+<main>
+  <div class="welcome">
+    <img src="icons/icon.svg" alt="" width="88" height="88" />
+    <h1>Liederfunke</h1>
+    @if (!follows()) {
+      <p>{{ 'home.question' | transloco }}</p>
+    }
+  </div>
+
+  @if (follows()) {
+    <app-waiting-for-leader />
+  } @else {
+    @if (!menu.isDocked()) {
+      <app-search-field [label]="'library.search' | transloco" [(query)]="search.query" />
+    }
+    @if (search.query() && !menu.isDocked()) {
+      <app-found-songs />
+    } @else {
+      <app-session-card />
+      @if (collection.state() === 'ready') {
+        @if (recent.songs().length) {
+          <section aria-labelledby="recent-songs">
+            <h2 id="recent-songs">{{ 'home.recentSongs' | transloco }}</h2>
+            <app-song-list [songs]="recent.songs()" />
+          </section>
+        }
+        <section aria-labelledby="songbook">
+          <h2 id="songbook">{{ 'library.title' | transloco }}</h2>
+          <app-library-tiles />
+        </section>
+      } @else {
+        <app-found-songs />
+      }
+    }
+  }
+</main>
+
+<app-settings-sheet #settingsSheet />

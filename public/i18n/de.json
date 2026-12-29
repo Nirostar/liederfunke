@@ -1,4 +1,10 @@
 {
+  "home": {
+    "title": "Start",
+    "question": "Was singen wir?",
+    "recentSongs": "Zuletzt geöffnet",
+    "sessionHint": "Alle sehen auf ihrem Handy dieselbe Zeile."
+  },
   "library": {
     "title": "Liederbuch",
     "search": "Titel und Texte durchsuchen",
