@@ -7,7 +7,7 @@ import {
 } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
-import { provideTranslations } from './i18n/i18n';
+import { provideTranslations } from './localization/i18n';
 
 export const appConfig: ApplicationConfig = {
   providers: [

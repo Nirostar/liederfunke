@@ -1,12 +1,12 @@
 import { Routes } from '@angular/router';
-import { warnBeforeLeavingSession } from './session/session-navigation';
-import { LibraryPage } from './library/library-page';
+import { warnBeforeLeavingSession } from './sessions/session-navigation';
+import { LibraryPage } from './pages/library-page/library-page';
 
 export const routes: Routes = [
   { path: '', component: LibraryPage, title: 'Liederfunke' },
   {
     path: 'songs/:id',
-    loadComponent: () => import('./song/song-page'),
+    loadComponent: () => import('./pages/song-page/song-page'),
     canDeactivate: [warnBeforeLeavingSession],
   },
   { path: '**', redirectTo: '' },
