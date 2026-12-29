@@ -1,6 +1,6 @@
 {
   "name": "liederfunke",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "scripts": {
     "songs": "node server/songs.mjs songs public/songs.json",
     "prestart": "npm run songs",
