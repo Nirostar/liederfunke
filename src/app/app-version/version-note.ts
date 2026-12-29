@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, isDevMode } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { version } from '../../../package.json';
 import { NewerRelease } from './newer-release';
@@ -34,7 +34,7 @@ import { NewerRelease } from './newer-release';
   `,
 })
 export class VersionNote {
-  protected readonly version = version;
+  protected readonly version = isDevMode() ? `${version}-dev` : version;
   protected readonly newerRelease = inject(NewerRelease);
   protected readonly changes = computed(
     () => `https://github.com/Nirostar/liederfunke/releases/tag/v${this.newerRelease.version()}`,

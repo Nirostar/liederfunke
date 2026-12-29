@@ -1,11 +1,16 @@
 <header>
-  <a
-    class="icon-button"
-    routerLink="/"
-    queryParamsHandling="preserve"
-    [attr.aria-label]="'song.back' | transloco"
-    ><app-icon name="back"
-  /></a>
+  <div class="buttons">
+    @if (isWide() && !follows()) {
+      <app-main-menu />
+    }
+    <a
+      class="icon-button"
+      routerLink="/"
+      queryParamsHandling="preserve"
+      [attr.aria-label]="'song.back' | transloco"
+      ><app-icon name="back"
+    /></a>
+  </div>
   @if (song()) {
     <app-view-choice />
     <div class="buttons">
