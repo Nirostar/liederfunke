@@ -1,0 +1,11 @@
+name: liederfunke
+services:
+  liederfunke:
+    image: ${LIEDERFUNKE_IMAGE:-ghcr.io/nirostar/liederfunke}:${LIEDERFUNKE_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - '${LIEDERFUNKE_PORT:-8080}:8080'
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:-}
+    volumes:
+      - ${SONGS_DIR:-./songs}:/songs:ro

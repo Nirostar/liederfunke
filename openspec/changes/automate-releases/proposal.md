@@ -10,7 +10,8 @@ There are no versions yet. Whoever runs the songbook has to build the image from
 - Derive the version and the changelog from the commit messages, which follow Conventional Commits.
 - Publish the image of every release to a container registry.
 - Start the image in CI and check that it answers, before a change can be merged.
-- Offer a script and a timer that update a server at night and return to the previous version if the new one does not start.
+- Offer one command that installs the songbook on a server.
+- Offer a script and a timer that update a server, if the operator wants it, and return to the previous version if the new one does not start.
 - Keep dependencies, the base image and the CI actions up to date with pull requests.
 
 Out of scope: deploying from GitHub into the internal network, a login for the app, several servers behind one address, and updating the private songs.
