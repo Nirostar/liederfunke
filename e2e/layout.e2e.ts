@@ -48,9 +48,11 @@ for (const colorScheme of ['light', 'dark'] as const)
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     const panel = page.locator('.panel');
     await expect.poll(async () => (await panel.boundingBox())?.x).toBeCloseTo(0, 0);
-    await expect(panel.getByRole('link')).toBeInViewport({ ratio: 1 });
+    await panel.getByText('Weihnachtslieder').click();
+    await expect(panel.getByRole('link', { name: 'Bells' })).toBeVisible();
+    await expect(panel.getByRole('link', { name: /Version/ })).toBeInViewport({ ratio: 1 });
     const targets = await panel
-      .locator('button, a')
+      .locator('button, summary, a:visible')
       .evaluateAll((all) => all.map((target) => target.getBoundingClientRect().height));
     expect(Math.min(...targets)).toBeGreaterThanOrEqual(44);
     expect(

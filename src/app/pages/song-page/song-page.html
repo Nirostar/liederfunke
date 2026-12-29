@@ -1,7 +1,7 @@
 <header>
   <div class="buttons">
-    @if (isWide() && !follows()) {
-      <app-main-menu />
+    @if (menu.isWide() && !follows()) {
+      <app-menu-button />
     }
     <a
       class="icon-button"

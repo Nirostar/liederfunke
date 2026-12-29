@@ -1,6 +1,7 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { searchable, Song } from '../common/songs/song';
 import { SongCollection } from '../common/songs/song-collection';
+import type { Folder } from './ui/song-tree';
 
 /** Keeps the search and the category while a song is open, so that going back shows the same list. */
 @Service()
@@ -18,17 +19,28 @@ export class LibrarySearch {
     return [...names.values()].sort((a, b) => a.localeCompare(b));
   });
 
-  /** The songs of the category that contain all words of the search. */
-  readonly matches = computed<readonly Song[]>(() => {
+  readonly folders = computed<readonly Folder[]>(() =>
+    this.categories().map((name) => ({
+      name,
+      songs: this.collection.songs().filter((song) => belongsTo(song, name)),
+    })),
+  );
+  readonly songsWithoutCategory = computed(() =>
+    this.collection.songs().filter((song) => !song.categories.length),
+  );
+
+  /** The songs that contain all words of the search. */
+  readonly matchesInAllCategories = computed<readonly Song[]>(() => {
     const words = searchable(this.query()).split(' ');
-    const category = this.category();
     return this.collection
       .songs()
-      .filter(
-        (song) =>
-          (category === null || belongsTo(song, category)) &&
-          words.every((word) => song.searchText.includes(word)),
-      );
+      .filter((song) => words.every((word) => song.searchText.includes(word)));
+  });
+  readonly matches = computed<readonly Song[]>(() => {
+    const category = this.category();
+    return this.matchesInAllCategories().filter(
+      (song) => category === null || belongsTo(song, category),
+    );
   });
 }
 

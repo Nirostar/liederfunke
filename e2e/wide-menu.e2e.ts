@@ -19,33 +19,71 @@ async function expectPageBesideMenu(page: Page) {
 
 test.beforeEach(async ({ page }) => useCategories(page));
 
-test('stays beside the list and lists a category', async ({ page }) => {
+test('stays beside the list and shows a newer version', async ({ page }) => {
   await page.route('**/newer-release.json', (route) =>
     route.fulfill({ json: { version: '9.1.0' } }),
   );
   await page.goto('/');
   await expect(menu(page).getByRole('link', { name: 'Version 9.1.0 is available' })).toBeVisible();
+  await expect(menu(page).locator('[aria-current]')).toHaveText('All songs');
+  await expect(page.getByRole('radio')).toHaveCount(0);
   await expectPageBesideMenu(page);
-  await menu(page).getByRole('button', { name: 'Weihnachtslieder' }).click();
-  await expect(titles(page)).toHaveText(['Angels', 'Bells']);
-  await expect(menu(page).locator('[aria-current]')).toHaveText('Weihnachtslieder');
+});
+
+test('searches in all folders, also while a song is open', async ({ page }) => {
+  await page.goto('/songs/dance');
+  await expect(page.getByRole('searchbox')).toHaveCount(1);
+  await page.getByRole('searchbox').fill('bell');
+  await expect(menu(page).getByRole('listitem')).toHaveText(['Bells']);
+  await expect(menu(page).locator('summary')).toHaveCount(0);
+  await menu(page).getByRole('link', { name: 'Bells' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bells');
+  await page.getByRole('searchbox').fill('xyz');
+  await expect(menu(page).getByText('No song contains “xyz”.')).toBeVisible();
+  await menu(page).getByRole('link', { name: 'All songs' }).click();
+  await expect(titles(page)).toHaveCount(4);
+  await expect(menu(page).locator('summary')).toHaveCount(4);
 });
 
 for (const colorScheme of ['light', 'dark'] as const)
-  test(`stays beside a song and leads back to a category, ${colorScheme}`, async ({
-    page,
-  }, testInfo) => {
+  test(`stays as it is while songs are opened, ${colorScheme}`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme });
     await page.goto('/');
-    await expect(titles(page)).toHaveCount(4);
+    await menu(page).getByText('Weihnachtslieder').click();
     await page.screenshot({ path: testInfo.outputPath('list.png') });
-    await page.getByRole('link', { name: /Angels/ }).click();
+    for (const title of ['Angels', 'Bells']) {
+      await menu(page).getByRole('link', { name: title }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+      await expect(menu(page).locator('[aria-current]:visible')).toHaveText(title);
+      await expect(menu(page).locator('details[open]')).toHaveCount(1);
+    }
     await expect(page.locator('app-notation svg').first()).toBeVisible();
     await expectPageBesideMenu(page);
     await page.screenshot({ path: testInfo.outputPath('song.png') });
-    await menu(page).getByRole('button', { name: 'Weihnachtslieder' }).click();
-    await expect(titles(page)).toHaveText(['Angels', 'Bells']);
   });
+
+test('unfolds the folder of a song that is opened by its address', async ({ page }) => {
+  await page.goto('/songs/campfire');
+  await expect(menu(page).locator('details[open] > summary')).toHaveText('Kinderlieder');
+  await expect(menu(page).locator('[aria-current]:visible')).toHaveText('Campfire');
+});
+
+test('keeps its place in a long folder', async ({ page }) => {
+  const songs = Array.from({ length: 60 }, (_, index) => ({
+    id: `song-${index + 10}`,
+    abc: `X:1\nT:Song ${index + 10}\n% category: Many\nM:4/4\nL:1/4\nK:C\nC4|]\nw:la\n`,
+  }));
+  await page.route('**/songs.json', (route) => route.fulfill({ json: songs }));
+  await page.goto('/songs/song-60');
+  const link = (title: string) => menu(page).getByRole('link', { name: title });
+  await expect(link('Song 60')).toBeInViewport({ ratio: 1 });
+  await link('Song 65').scrollIntoViewIfNeeded();
+  const before = (await link('Song 65').boundingBox())!.y;
+  await link('Song 65').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Song 65');
+  expect((await link('Song 65').boundingBox())!.y).toBe(before);
+  await expect(menu(page).getByText(/^Liederfunke/)).toBeInViewport({ ratio: 1 });
+});
 
 test('stays hidden on every page until it is shown again', async ({ page }) => {
   await page.goto('/');
@@ -77,4 +115,27 @@ test('is not there for followers', async ({ page }) => {
   await expect(page.getByText('Waiting for the leader')).toBeVisible();
   await expect(menu(page)).toHaveCount(0);
   await expect(burger(page)).toHaveCount(0);
+});
+
+test.describe('with the example songs', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.unroute('**/songs.json');
+  });
+
+  test('stops the music and resets the key when another song is opened', async ({ page }) => {
+    await page.goto('/songs/jingle-bells');
+    await page.getByRole('button', { name: 'Key, tempo and size' }).click();
+    await page.getByRole('button', { name: 'Raise the key' }).click();
+    await page.getByRole('button', { name: 'Done' }).click();
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await menu(page)
+      .getByRole('link', { name: /Stille Nacht/ })
+      .first()
+      .click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stille Nacht, Heilige Nacht');
+    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Key, tempo and size' }).click();
+    await expect(page.getByRole('button', { name: 'Original key and tempo' })).toBeDisabled();
+  });
 });

@@ -54,7 +54,7 @@ test('offers no choice without categories', async ({ page }) => {
     route.fulfill({ json: [{ id: 'a', abc: 'X:1\nT:Alone\nK:C\nC4|]\n' }] }),
   );
   await page.goto('/');
-  await expect(page.getByText('Alone')).toBeVisible();
+  await expect(page.locator('.song-title')).toHaveText('Alone');
   await expect(page.getByRole('radio')).toHaveCount(0);
 });
 

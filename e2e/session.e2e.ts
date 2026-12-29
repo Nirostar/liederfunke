@@ -471,3 +471,20 @@ test('offers the last session only for 12 hours', async ({ newPhone }) => {
   await expect(phone.getByRole('link', { name: 'Jingle Bells' })).toBeVisible();
   await expect(button(phone, 'Return to the last session')).toHaveCount(0);
 });
+
+test('takes followers along when the leader goes from song to song', async ({ newPhone }) => {
+  const [leader, follower] = [await newPhone(), await newPhone()];
+  await leader.setViewportSize({ width: 1280, height: 800 });
+  const { invitation } = await startSession(leader, '/songs/jingle-bells');
+  await follower.goto(invitation);
+  await expect(title(follower, 'Jingle Bells')).toBeVisible();
+  await play(leader);
+  await expect(sounding(follower)).toHaveCount(1);
+  const menu = leader.getByRole('complementary', { name: 'Menu' });
+  await menu.getByRole('link', { name: 'O Tannenbaum' }).first().click();
+  await expect(title(follower, 'O Tannenbaum')).toBeVisible();
+  await expect(button(leader, 'Play')).toBeVisible();
+  await expect(sounding(follower)).toHaveCount(0);
+  await play(leader);
+  await expect(sounding(follower)).toHaveCount(1);
+});

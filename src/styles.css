@@ -12,7 +12,7 @@
   --top-bar: calc(3.5rem + env(safe-area-inset-top, 0px));
   --player-bar: 0px;
   --follower-bar: 0px;
-  --docked-menu: 17rem;
+  --docked-menu: 19rem;
 
   &:has(> head > meta[name='color-scheme'][content='light']) {
     color-scheme: light;
@@ -45,7 +45,7 @@ html {
 
 body {
   margin: 0;
-  &:has(.docked-menu) {
+  &:has(app-docked-menu) {
     padding-inline-start: var(--docked-menu);
   }
   background: var(--page);

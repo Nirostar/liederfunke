@@ -7,7 +7,8 @@ import { SessionButton } from '../../sessions/session-button';
 import { WaitingForLeader } from '../../sessions/waiting-for-leader';
 import { FoundSongs } from '../../song-library/found-songs';
 import { SongSearch } from '../../song-library/song-search';
-import { MainMenu } from '../main-menu';
+import { Menu } from '../menu/menu';
+import { MenuButton } from '../menu/menu-button';
 import { SettingsSheet } from './settings-sheet';
 
 @Component({
@@ -15,7 +16,7 @@ import { SettingsSheet } from './settings-sheet';
   imports: [
     FoundSongs,
     Icon,
-    MainMenu,
+    MenuButton,
     RejoinButton,
     SessionButton,
     SettingsSheet,
@@ -29,5 +30,6 @@ import { SettingsSheet } from './settings-sheet';
 })
 export class LibraryPage {
   private readonly session = inject(Session);
+  protected readonly menu = inject(Menu);
   protected readonly follows = computed(() => this.session.role() === 'follower');
 }
