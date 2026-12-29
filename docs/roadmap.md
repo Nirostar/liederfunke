@@ -28,9 +28,34 @@ State in the song file whether a song is free and how that is known, for example
 - The song check could demand the field and refuse protected songs in this repository.
 - Who may permit printing or showing a protected song, such as its publisher, still has to be researched.
 
+## Side menu
+
+A side menu behind a burger button, as people know it from other apps on the phone. It leads to the library and lists the categories directly, later also the setlists.
+
+- The categories are now in the song list. Decide whether they move to the menu or are in both places.
+- On wide screens, the menu could stay open.
+- At the bottom, it shows the version in small print and whether a newer one is available, with a link to its changelog.
+- The app must not contact third parties, so the server asks GitHub for the newest release, not the phone. The operator can turn this off, and without internet the check is silent.
+
 ## Setlists
 
 Choose songs and an order for an evening, swipe to the next song, also within a session.
+
+- A setlist is public or private. Only its owner and the people whom the owner names can see a private one, and each of them either edits or only reads.
+- A private setlist can be played in a session. Everybody in the session then sees its songs, but nobody finds the setlist by themselves.
+- Storing setlists for people needs user accounts.
+
+## User accounts
+
+Simple accounts, so that setlists have owners, editors and readers, and songs are not open to everybody.
+
+- Whoever is signed in sees all songs. Without an account, people see only the songs that are marked as public, for example with `% visibility: public` in the song file. A song without the mark is not public.
+- Joining a session needs no account. Guests see the songs of the session while it lasts, also those that are not public, but not the rest of the library.
+- The server must enforce this, because it now sends all songs to every phone at once. The phone of a guest must not keep a song of a session for offline use.
+- Prefer a simple standard system to passwords of our own. Any provider for OpenID Connect would fit, for example Pocket ID, Authelia, Authentik or Keycloak. The songbook must still work without one. To decide: whether it then shows all songs, as now, or only the public ones.
+- The server stores nothing so far. Setlists and their rights need a place outside the song folder, which stays read-only, for example an SQLite file. The update of a server must keep it.
+- Setlists of the signed-in person should also open without reception.
+- Editing songs needs the same login.
 
 ## Better accompaniment as MP3
 
@@ -54,4 +79,4 @@ Lyrics and chords probably need a separate text recognition step. Run the recogn
 
 ## Editing
 
-Edit ABC in the app with a live preview. Saving commits to the song repository, so every change can be undone. This needs a login, which the read-only server does not have. The archived change `add-private-songs` describes how writing and git could work.
+Edit ABC in the app with a live preview. Saving commits to the song repository, so every change can be undone. This needs the user accounts, because the server has no login yet. The archived change `add-private-songs` describes how writing and git could work.
