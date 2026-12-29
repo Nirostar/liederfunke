@@ -1,11 +1,10 @@
 #!/bin/sh
-# Installs the songbook in the current folder, and with automatic updates if you want them.
+# Installs the songbook in a folder of your choice, and with automatic updates if you want them.
 # Run it again there to renew the files. Your settings in .env and your songs are kept.
-# LIEDERFUNKE_AUTO_UPDATE=yes or =no answers the question about updates beforehand.
+# LIEDERFUNKE_FOLDER=<folder> and LIEDERFUNKE_AUTO_UPDATE=yes or =no answer the questions beforehand.
 set -eu
 
 source=${LIEDERFUNKE_SOURCE:-https://raw.githubusercontent.com/Nirostar/liederfunke/main/deploy}
-folder=$(pwd)
 service=/etc/systemd/system/liederfunke-update.service
 timer=/etc/systemd/system/liederfunke-update.timer
 
@@ -22,13 +21,43 @@ download() {
   fi || fail "$source/$1 could not be downloaded."
 }
 
-# The standard input can be this script itself, so the answer comes from the terminal.
-wants_automatic_updates() {
-  answer=${LIEDERFUNKE_AUTO_UPDATE:-}
-  if [ -z "$answer" ] && (: < /dev/tty) 2> /dev/null; then
-    printf 'Install new versions automatically? This checks every 5 minutes and restarts the app at once. [y/N] ' > /dev/tty
+# Sets "answer". The standard input can be this script itself, so the answer comes from the terminal.
+# Never call this in $(...) or (...): sudo-rs, the sudo of newer Ubuntu versions, then waits forever.
+ask() {
+  answer=''
+  if (: < /dev/tty) 2> /dev/null; then
+    printf '%s ' "$1" > /dev/tty
     read -r answer < /dev/tty || true
   fi
+}
+
+is_songbook() {
+  grep -q '^name: liederfunke$' "$1/compose.yaml" 2> /dev/null
+}
+
+choose_folder() {
+  chosen=${LIEDERFUNKE_FOLDER:-}
+  if [ -z "$chosen" ] && ! is_songbook .; then
+    ask 'Folder for the songbook [./]'
+    chosen=$answer
+  fi
+  case "$chosen" in
+    \~ | \~/*) chosen="$(getent passwd "${SUDO_USER:-root}" | cut -d : -f 6)${chosen#?}" ;;
+  esac
+  folder=$(realpath -m -- "${chosen:-.}")
+}
+
+make_folder() {
+  [ -d "$1" ] || {
+    make_folder "$(dirname "$1")"
+    mkdir "$1"
+    chown --reference="$(dirname "$1")" "$1"
+  }
+}
+
+wants_automatic_updates() {
+  answer=${LIEDERFUNKE_AUTO_UPDATE:-}
+  [ -n "$answer" ] || ask 'Install new versions automatically? This checks every 5 minutes and restarts the app at once. [y/N]'
   case "$answer" in
     [Yy] | [Yy][Ee][Ss]) return 0 ;;
     *) return 1 ;;
@@ -40,11 +69,12 @@ install_songbook() {
   command -v systemctl > /dev/null || fail 'This needs a Linux with systemd.'
   docker compose version > /dev/null 2>&1 || fail 'This needs Docker with the compose plugin: https://docs.docker.com/engine/install/'
 
-  if [ -f compose.yaml ] && ! grep -q '^name: liederfunke$' compose.yaml; then
+  choose_folder
+  if [ -e "$folder/compose.yaml" ] && ! is_songbook "$folder"; then
     fail "$folder contains the compose.yaml of something else. Please use a folder of its own."
   fi
   installed=$(sed -n 's/^WorkingDirectory=//p' "$service" 2> /dev/null || true)
-  if [ -n "$installed" ] && [ "$installed" != "$folder" ] && [ -f "$installed/compose.yaml" ]; then
+  if [ -n "$installed" ] && [ "$(realpath -m -- "$installed")" != "$folder" ] && [ -f "$installed/compose.yaml" ]; then
     fail "The songbook is already installed in $installed. Run this there to renew it."
   fi
 
@@ -62,11 +92,10 @@ install_songbook() {
     download "$file" "$downloads"
   done
 
+  make_folder "$folder"
+  cd "$folder"
   install -m 644 "$downloads/compose.yaml" "$downloads/.env.example" "$downloads/update.sh" .
-  if [ ! -d songs ]; then
-    mkdir songs
-    chown --reference=. songs
-  fi
+  make_folder "$folder/songs"
   if [ ! -f .env ]; then
     cp .env.example .env
     chown --reference=. .env
@@ -75,7 +104,7 @@ install_songbook() {
   sed "s|^WorkingDirectory=.*|WorkingDirectory=$escaped_folder|" "$downloads/liederfunke-update.service" > "$service"
   install -m 644 "$downloads/liederfunke-update.timer" "$timer"
 
-  docker compose up --detach --wait || fail "The songbook did not start. See: docker compose logs"
+  docker compose up --detach --wait || fail "The songbook did not start. See: cd '$folder' && docker compose logs"
   systemctl daemon-reload
   case "$automatic_updates" in
     on*) systemctl enable --now liederfunke-update.timer ;;

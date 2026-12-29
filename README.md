@@ -21,16 +21,15 @@ Then open <http://localhost:8080>. On Windows, `.\docker.cmd compose up --build`
 
 ### On a server
 
-For a Linux server with systemd, Docker and its compose plugin. This installs the published version in the current folder, starts it on port 7464 ("SING" on the keypad of a phone) and asks whether it should update itself:
+For a Linux server with systemd, Docker and its compose plugin. This installs the published version and starts it on port 7464 ("SING" on the keypad of a phone). It asks for the folder, by default the current one, and whether the songbook should update itself:
 
 ```sh
-mkdir liederfunke && cd liederfunke
 curl -fsSL https://raw.githubusercontent.com/Nirostar/liederfunke/main/deploy/install.sh | sudo sh
 ```
 
 Without curl, use `wget -qO- <address> | sudo sh`. To see first what it does, read [install.sh](deploy/install.sh).
 
-Put your songs into the folder `songs` there. The settings are in `.env`, and `sudo docker compose up --detach` applies them.
+Put your songs into the folder `songs` in it. The settings are in `.env`, and `sudo docker compose up --detach` applies them.
 
 - **Versions:** `LIEDERFUNKE_VERSION=latest` installs every new version. The [releases](https://github.com/Nirostar/liederfunke/releases) say when a version needs a manual step. From `1.0.0` on, use `1` instead: it gets features and fixes, but no version that needs a manual step.
 - **Automatic updates** are off unless you answer `y`. The server then looks for a new version every 5 minutes and installs it at once, which interrupts the app and running sessions for a moment. If a new version does not start, the previous one runs again, and the failed one is not tried again. Turn them on or off later with `sudo systemctl enable --now liederfunke-update.timer` or `disable --now`, and change the interval with `sudo systemctl edit liederfunke-update.timer`.

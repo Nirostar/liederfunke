@@ -4,8 +4,8 @@ set -eu
 [ "${GITHUB_ACTIONS:-}" = true ] || { echo 'This changes the system, so it only runs in CI.'; exit 1; }
 
 port=8098
-folder="$(mktemp -d)/songbook & more"
-mkdir "$folder"
+parent=$(mktemp -d)
+folder="$parent/new/songbook & more"
 python3 -m http.server "$port" --bind 127.0.0.1 --directory deploy > /dev/null 2>&1 &
 web_server=$!
 trap 'kill "$web_server"' EXIT
@@ -21,22 +21,24 @@ songs() { curl --silent --fail http://127.0.0.1:"$1"/songs.json | grep -o '"id":
 
 export LIEDERFUNKE_SOURCE="http://127.0.0.1:$port"
 timer_is_active() { systemctl is-active --quiet liederfunke-update.timer; }
-# Runs the command as someone at a terminal, who types the first argument.
+# Runs the command in a folder, as someone at a terminal who types the given lines.
 install_at_terminal() {
-  (cd "$folder" && printf '%s\n' "$1" | script --quiet --return --command "$2 '$url' | sudo --preserve-env=LIEDERFUNKE_SOURCE sh" /dev/null)
+  (cd "$1" && printf '%s\n' "$2" | script --quiet --return --command "$3 '$url' | sudo --preserve-env=LIEDERFUNKE_SOURCE sh" /dev/null)
 }
 
-(cd "$folder" && curl -fsSL "$url" | sudo --preserve-env=LIEDERFUNKE_SOURCE sh)
+install_at_terminal "$parent" 'new/songbook & more
+' 'curl -fsSL'
 cp songs/stille-nacht.abc "$folder/songs"
 [ "$(songs 7464)" = '"id":"stille-nacht"' ] || fail 'the songs of the folder are not offered'
-if timer_is_active; then fail 'automatic updates are on without a question'; fi
-echo 'ok: installed without a terminal, automatic updates are off'
-
-install_at_terminal '' 'curl -fsSL'
+[ "$(stat --format %U "$parent/new" "$folder" "$folder/songs" "$folder/.env" | sort -u)" = "$(id -un)" ] || fail 'new folders belong to someone else'
 if timer_is_active; then fail 'automatic updates are on without an answer'; fi
-echo 'ok: automatic updates are off by default'
+echo 'ok: installed in a new folder, automatic updates are off by default'
 
-install_at_terminal y 'curl -fsSL'
+(cd "$folder" && curl -fsSL "$url" | sudo --preserve-env=LIEDERFUNKE_SOURCE sh)
+if timer_is_active; then fail 'automatic updates are on without a question'; fi
+echo 'ok: installed again without a terminal, automatic updates are off'
+
+install_at_terminal "$folder" y 'curl -fsSL'
 timer_is_active || fail 'automatic updates are off after the answer "y"'
 echo 'ok: automatic updates are on after the answer "y"'
 
@@ -60,7 +62,7 @@ echo 'ok: the timer starts the update'
 
 sudo sed -i 's/^LIEDERFUNKE_PORT=.*/LIEDERFUNKE_PORT=8097/' "$folder/.env"
 sudo mv "$(command -v curl)" /tmp/curl-away
-install_at_terminal '' 'wget -qO-'
+install_at_terminal "$folder" '' 'wget -qO-'
 sudo mv /tmp/curl-away /usr/bin/curl
 [ "$(songs 8097)" = '"id":"stille-nacht"' ] || fail 'installing again loses the settings or the songs'
 timer_is_active || fail 'installing again turns automatic updates off'

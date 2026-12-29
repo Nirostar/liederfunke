@@ -18,7 +18,7 @@ An operator SHALL be able to run the songbook with a compose file and the publis
 - **THEN** the server fetches the image only from there
 
 ### Requirement: Installation with one command
-The project SHALL offer a command that installs the published version in the current folder of a Linux server with systemd and Docker, starts it and asks whether it should update itself. Without an answer, automatic updates SHALL stay off.
+The project SHALL offer a command that asks for a folder, by default the current one, and installs the published version there on a Linux server with systemd and Docker, starts it and asks whether it should update itself. Without an answer, automatic updates SHALL stay off.
 
 #### Scenario: Empty server
 - **WHEN** the operator runs the command on a server without the songbook
@@ -28,12 +28,16 @@ The project SHALL offer a command that installs the published version in the cur
 - **WHEN** the operator only presses Enter, or the command runs without a terminal
 - **THEN** automatic updates are off, and the command says how to turn them on
 
+#### Scenario: Folder that does not exist
+- **WHEN** the operator enters a folder that does not exist yet
+- **THEN** the command creates it for the owner of the folder around it
+
 #### Scenario: Running it again
 - **WHEN** the operator has changed the settings, added songs and runs the command again
 - **THEN** the files of the project are renewed, and the settings, the songs and automatic updates that are on are kept
 
 #### Scenario: Wrong folder
-- **WHEN** the operator runs the command in a folder with the compose file of something else, or while the songbook is installed in another folder
+- **WHEN** the operator chooses a folder with the compose file of something else, or while the songbook is installed in another folder
 - **THEN** the command says so and changes nothing
 
 #### Scenario: Docker is missing
