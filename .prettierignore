@@ -10,3 +10,4 @@ test-results
 playwright-report
 AGENTS.local.md
 CHANGELOG.md
+.release-please-manifest.json
