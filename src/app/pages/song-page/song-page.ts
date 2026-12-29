@@ -12,7 +12,6 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { SongCollection } from '../../common/songs/song-collection';
 import { Icon } from '../../common/ui/icon';
-import { isWideScreen } from '../../common/wide-screen';
 import { FollowerBar } from '../../sessions/follower-bar';
 import { Session } from '../../sessions/session';
 import { SessionButton } from '../../sessions/session-button';
@@ -22,7 +21,8 @@ import { PlayerBar } from '../../song-player/player-bar';
 import { keepScreenOnWhileOpen } from '../../song-viewer/screen-wake-lock';
 import { SongViewer } from '../../song-viewer/song-viewer';
 import { ViewChoice } from '../../song-viewer/view-choice';
-import { MainMenu } from '../main-menu';
+import { Menu } from '../menu/menu';
+import { MenuButton } from '../menu/menu-button';
 import { AdjustSheet } from './adjust-sheet';
 import { OpenSong } from './open-song';
 import { SharedPlayback } from './shared-playback';
@@ -33,7 +33,7 @@ import { SharedPlayback } from './shared-playback';
     AdjustSheet,
     FollowerBar,
     Icon,
-    MainMenu,
+    MenuButton,
     PartName,
     PlayerBar,
     RouterLink,
@@ -56,7 +56,7 @@ export default class SongPage {
   protected readonly opened = new OpenSong(this.id);
   protected readonly song = this.opened.song;
   protected readonly follows = computed(() => this.session.role() === 'follower');
-  protected readonly isWide = isWideScreen();
+  protected readonly menu = inject(Menu);
   protected readonly leadsWithoutConnection = computed(
     () => this.session.role() === 'leader' && !this.session.connected(),
   );

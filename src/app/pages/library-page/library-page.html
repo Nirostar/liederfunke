@@ -1,7 +1,7 @@
 <header>
   <div class="title-row">
     @if (!follows()) {
-      <app-main-menu />
+      <app-menu-button />
     }
     <h1>{{ 'library.title' | transloco }}</h1>
     <app-session-button />
@@ -14,7 +14,7 @@
       <app-icon name="settings" />
     </button>
   </div>
-  @if (!follows()) {
+  @if (!follows() && !menu.isDocked()) {
     <app-song-search />
   }
 </header>

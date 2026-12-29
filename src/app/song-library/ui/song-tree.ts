@@ -1,0 +1,154 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  afterRenderEffect,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import type { Song } from '../../common/songs/song';
+import { Icon } from '../../common/ui/icon';
+
+export interface Folder {
+  readonly name: string;
+  readonly songs: readonly Song[];
+}
+
+/** Folders of songs, followed by the songs outside of them. */
+@Component({
+  selector: 'app-song-tree',
+  imports: [Icon, NgTemplateOutlet, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <nav [attr.aria-label]="label()">
+      @for (folder of folders(); track folder.name) {
+        <details
+          #details
+          [open]="unfolded().has(folder.name)"
+          (toggle)="remember(folder.name, details.open)"
+        >
+          <summary><app-icon name="unfold" />{{ folder.name }}</summary>
+          <ng-container
+            [ngTemplateOutlet]="links"
+            [ngTemplateOutletContext]="{ $implicit: folder.songs }"
+          />
+        </details>
+      }
+      @if (songs().length) {
+        <ng-container
+          [ngTemplateOutlet]="links"
+          [ngTemplateOutletContext]="{ $implicit: songs() }"
+        />
+      }
+    </nav>
+    <ng-template #links let-songs>
+      <ul>
+        @for (song of songs; track song.id) {
+          <li [lang]="song.language">
+            <a
+              [routerLink]="['/songs', song.id]"
+              queryParamsHandling="preserve"
+              [attr.aria-current]="song.id === openSong() ? 'page' : null"
+              >{{ song.title }}</a
+            >
+          </li>
+        }
+      </ul>
+    </ng-template>
+  `,
+  styles: `
+    :host {
+      flex: 1;
+      display: block;
+      min-block-size: 0;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+    }
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    details ul {
+      margin-inline-start: 1.25rem;
+      padding-inline-start: 0.5rem;
+      border-inline-start: 1px solid var(--line);
+    }
+    summary,
+    a {
+      display: flex;
+      align-items: center;
+      min-block-size: 2.75rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.75rem;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+    summary {
+      gap: 0.25rem;
+      padding-inline-start: 0.5rem;
+      font-weight: 600;
+      list-style: none;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] app-icon {
+      rotate: 90deg;
+    }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    [aria-current] {
+      background: var(--ember);
+      color: var(--on-ember);
+      font-weight: 600;
+    }
+    @media (hover: hover) {
+      summary:hover,
+      a:not([aria-current]):hover {
+        background: var(--page);
+      }
+    }
+    :focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -4px;
+    }
+  `,
+})
+export class SongTree {
+  readonly label = input.required<string>();
+  readonly folders = input<readonly Folder[]>([]);
+  readonly songs = input.required<readonly Song[]>();
+  readonly openSong = input.required<string | null>();
+  protected readonly unfolded = signal<ReadonlySet<string>>(new Set());
+
+  constructor() {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    afterRenderEffect(() => {
+      const id = this.openSong();
+      const containing = this.folders().filter(({ songs }) => songs.some((song) => song.id === id));
+      const isVisible = untracked(() => containing.some(({ name }) => this.unfolded().has(name)));
+      if (!containing.length || isVisible) return;
+      this.remember(containing[0].name, true);
+      requestAnimationFrame(() =>
+        host.querySelector('[open] [aria-current]')?.scrollIntoView({ block: 'nearest' }),
+      );
+    });
+  }
+
+  protected remember(folder: string, isOpen: boolean): void {
+    this.unfolded.update((names) => {
+      if (names.has(folder) === isOpen) return names;
+      const changed = new Set(names);
+      if (isOpen) changed.add(folder);
+      else changed.delete(folder);
+      return changed;
+    });
+  }
+}

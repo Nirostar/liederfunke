@@ -9,12 +9,12 @@ import { isSessionId } from './session-id';
 export class SessionNavigation {
   /** Whether a follower is about to go to another page. */
   readonly asksBeforeLeaving = signal(false);
+  /** Undefined until the first page is open, and null when no song is open. */
+  readonly openSong = signal<string | null | undefined>(undefined);
 
   private readonly router = inject(Router);
   private readonly session = inject(Session);
   private readonly songs = inject(SongCollection);
-  /** Undefined until the first page is open, and null when no song is open. */
-  private readonly openSong = signal<string | null | undefined>(undefined);
   private searchedAgainFor: string | null = null;
 
   constructor() {

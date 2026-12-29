@@ -1,4 +1,4 @@
-import { computed, inject, Signal, signal } from '@angular/core';
+import { computed, inject, linkedSignal, Signal, WritableSignal } from '@angular/core';
 import { abcjs } from '../../common/music/abcjs';
 import { SongCollection } from '../../common/songs/song-collection';
 import { Performance } from '../../song-player/player';
@@ -9,16 +9,16 @@ import { keyOf, refrainIn, versesOf } from '../../song-viewer/lead-sheet';
 
 const ORIGINAL_TEMPO = 100;
 
-/** The song of the page with the adjustments that last until it is closed. */
+/** The song of the page with the adjustments that last until it is closed or another one takes its place. */
 export class OpenSong {
   private readonly collection = inject(SongCollection);
   private readonly settings = inject(PlayerSettings);
 
   readonly song = computed(() => this.collection.find(this.id()));
-  readonly transpose = signal(0);
+  readonly transpose = this.untilNextSong(0);
   /** Percentage of the tempo in the song. */
-  readonly tempo = signal(ORIGINAL_TEMPO);
-  readonly playPrelude = signal(true);
+  readonly tempo = this.untilNextSong<number>(ORIGINAL_TEMPO);
+  readonly playPrelude = this.untilNextSong(true);
 
   private readonly tune = computed(() => {
     const song = this.song();
@@ -70,5 +70,9 @@ export class OpenSong {
   resetKeyAndTempo(): void {
     this.transpose.set(0);
     this.tempo.set(ORIGINAL_TEMPO);
+  }
+
+  private untilNextSong<T>(value: T): WritableSignal<T> {
+    return linkedSignal({ source: () => this.id(), computation: () => value });
   }
 }

@@ -14,8 +14,7 @@
   "menu": {
     "open": "Menü",
     "close": "Menü schließen",
-    "allSongs": "Alle Lieder",
-    "categories": "Kategorien"
+    "allSongs": "Alle Lieder"
   },
   "version": {
     "newer": "Version {{version}} ist verfügbar"
