@@ -1,23 +1,14 @@
 :host {
   display: block;
   min-block-size: 100dvh;
+  /* The glow reaches behind the bar at the top. */
+  margin-block-start: calc(-1 * var(--top-bar));
+  padding-block-start: var(--top-bar);
   background: radial-gradient(
     circle at 50% 5rem,
     color-mix(in srgb, var(--ember) 18%, transparent),
     transparent 20rem
   );
-}
-
-header {
-  display: flex;
-  min-block-size: var(--top-bar);
-  padding: env(safe-area-inset-top) max(0.5rem, env(safe-area-inset-right)) 0
-    max(0.5rem, env(safe-area-inset-left));
-  align-items: center;
-}
-
-.settings {
-  margin-inline-start: auto;
 }
 
 main {

@@ -47,7 +47,7 @@ Song files that are part of this repository or written by the app SHALL state ev
 - **THEN** its file contains `% prelude: LAST_LINE`
 
 ### Requirement: Side menu
-The app SHALL have a side menu with all songs in folders, one for each category, sorted alphabetically, followed by the songs without a category. A song MAY belong to several categories. It SHALL mark the open song.
+The app SHALL have a side menu with all songs in folders, one for each category, sorted alphabetically, followed by the songs without a category. A song MAY belong to several categories. It SHALL mark the open song. It SHALL also have a search and the settings of the app. The button that opens it SHALL be at the top of every page.
 
 #### Scenario: Opening a song from a folder
 - **WHEN** a person unfolds a category in the menu and chooses a song
@@ -65,8 +65,8 @@ The app SHALL have a side menu with all songs in folders, one for each category,
 - **WHEN** a person opens the home page or a song on a screen that is at least 60 rem wide
 - **THEN** the menu stays visible beside it, and its unfolded folder and its place stay the same while the person goes from song to song
 
-#### Scenario: Searching on a wide screen
-- **WHEN** a person types into the search of the menu on a wide screen
+#### Scenario: Searching in the menu
+- **WHEN** a person types into the search of the menu
 - **THEN** the menu lists the matching songs of all folders, also while a song is open
 
 #### Scenario: Opening a song by its address
@@ -78,7 +78,7 @@ The app SHALL have a side menu with all songs in folders, one for each category,
 - **THEN** the page gets the room, and the menu stays hidden on later visits until the person shows it again
 
 #### Scenario: Narrow screen
-- **WHEN** a person opens the menu with the burger button of the home page on a narrow screen
+- **WHEN** a person opens the menu with the burger button on a narrow screen
 - **THEN** it covers the page until the person swipes it away, taps beside it, presses Escape, uses the button to close it or chooses something
 
 #### Scenario: Songs without categories
@@ -86,5 +86,5 @@ The app SHALL have a side menu with all songs in folders, one for each category,
 - **THEN** the menu lists all songs without folders
 
 #### Scenario: Following a leader
-- **WHEN** a person follows a session
-- **THEN** there is no menu, because the leader chooses the songs
+- **WHEN** a follower opens the menu
+- **THEN** it offers the same as for everybody else, and choosing another song or the home page asks whether to leave the session

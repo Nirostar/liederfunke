@@ -1,5 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 import { useSongPrelude } from './song-prelude';
+import { goHome } from './menu';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const position = (page: Page) => page.getByRole('slider', { name: 'Position in the verse' });
@@ -85,7 +86,7 @@ test('turns the prelude off until the song is closed', async ({ page }) => {
   await expect(sounding(page)).toHaveCount(1, { timeout: 15_000 });
   await expect(prelude(page)).toBeHidden();
 
-  await page.getByRole('link', { name: 'Back to the start page' }).click();
+  await goHome(page);
   await page.getByRole('link', { name: /Jingle Bells/ }).click();
   await button(page, 'Key and tempo').click();
   await expect(choice).toBeChecked();

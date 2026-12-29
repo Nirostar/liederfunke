@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 const PATHS = {
-  back: 'M15 5l-7 7 7 7',
   settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',
   menu: 'M4 6h16M4 12h16M4 18h16',
   unfold: 'M10 7l5 5-5 5',

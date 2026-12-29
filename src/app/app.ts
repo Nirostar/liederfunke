@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { DockedMenu } from './pages/menu/docked-menu';
 import { Menu } from './pages/menu/menu';
+import { TopBar } from './pages/top-bar/top-bar';
 import { LeaveWarning } from './sessions/leave-warning';
 import { LostLeadMessage } from './sessions/lost-lead-message';
 import { SessionNavigation } from './sessions/session-navigation';
@@ -9,12 +10,13 @@ import { ViewerSettings } from './song-viewer/viewer-settings';
 
 @Component({
   selector: 'app-root',
-  imports: [DockedMenu, LeaveWarning, LostLeadMessage, RouterOutlet],
+  imports: [DockedMenu, LeaveWarning, LostLeadMessage, RouterOutlet, TopBar],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (menu.isDocked()) {
       <app-docked-menu />
     }
+    <app-top-bar />
     <router-outlet />
     <app-leave-warning />
     <app-lost-lead-message />

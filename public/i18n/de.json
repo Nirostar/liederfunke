@@ -22,7 +22,6 @@
     "newer": "Version {{version}} ist verfügbar"
   },
   "song": {
-    "back": "Zurück zur Startseite",
     "notFound": "Dieses Lied gibt es nicht.",
     "view": "Ansicht",
     "notes": "Noten",
@@ -97,7 +96,7 @@
     "leave": "Session verlassen",
     "stay": "Bleiben",
     "leaveTitle": "Session verlassen?",
-    "leaveWarning": "Andere Lieder gibt es nur außerhalb der Session. Über die Liederliste kannst du wieder beitreten.",
+    "leaveWarning": "Andere Lieder gibt es nur außerhalb der Session. Über die Startseite oder das Menü kannst du wieder beitreten.",
     "rejoin": "Zurück zur letzten Session",
     "waiting": "Warte, bis die Leitung ein Lied auswählt …",
     "lostLead": "Jemand anderes leitet jetzt die Session. Du folgst.",

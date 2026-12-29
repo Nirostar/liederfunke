@@ -7,6 +7,7 @@ export const exampleSongs = readdirSync('songs')
 
 /** Finds a song on the home page and opens it. */
 export async function openFromHome(page: Page, song: string) {
-  await page.getByRole('searchbox').fill(song);
-  await page.getByRole('link', { name: song }).click();
+  const home = page.getByRole('main');
+  await home.getByRole('searchbox').fill(song);
+  await home.getByRole('link', { name: song }).click();
 }

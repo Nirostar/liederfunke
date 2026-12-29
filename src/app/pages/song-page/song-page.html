@@ -1,24 +1,12 @@
-<header>
-  <div class="buttons">
-    @if (menu.isWide() && !follows()) {
-      <app-menu-button />
-    }
-    <a
-      class="icon-button"
-      routerLink="/"
-      queryParamsHandling="preserve"
-      [attr.aria-label]="'song.back' | transloco"
-      ><app-icon name="back"
-    /></a>
-  </div>
-  @if (song()) {
+@if (song()) {
+  <ng-template appTopBarTools>
     <app-view-choice />
-    <div class="buttons">
+    <div class="tools">
       <app-size-buttons />
       <app-session-button (leaving)="sharedPlayback.showPauseToFollowers()" />
     </div>
-  }
-</header>
+  </ng-template>
+}
 
 @if (song() && !follows()) {
   <app-player-bar [offline]="leadsWithoutConnection()">

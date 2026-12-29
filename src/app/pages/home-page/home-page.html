@@ -1,17 +1,3 @@
-<header>
-  @if (!follows()) {
-    <app-menu-button />
-  }
-  <button
-    type="button"
-    class="icon-button settings"
-    [attr.aria-label]="'settings.open' | transloco"
-    (click)="settingsSheet.open()"
-  >
-    <app-icon name="settings" />
-  </button>
-</header>
-
 <main>
   <div class="welcome">
     <img src="icons/icon.svg" alt="" width="88" height="88" />
@@ -42,5 +28,3 @@
     }
   }
 </main>
-
-<app-settings-sheet #settingsSheet />

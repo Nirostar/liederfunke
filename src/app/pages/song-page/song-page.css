@@ -2,24 +2,8 @@
   display: block;
 }
 
-header {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
-  align-items: center;
-  min-block-size: var(--top-bar);
-  padding: env(safe-area-inset-top) max(0.5rem, env(safe-area-inset-right)) 0
-    max(0.5rem, env(safe-area-inset-left));
-  background: var(--page);
-}
-
-header > :first-child {
-  justify-self: start;
-}
-
-header > :last-child:not(:first-child) {
+.tools {
+  display: flex;
   justify-self: end;
 }
 
@@ -28,14 +12,4 @@ main {
   margin-inline: auto;
   padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) calc(var(--follower-bar) + 2rem)
     max(0.75rem, env(safe-area-inset-left));
-}
-
-.buttons {
-  display: flex;
-}
-
-@media (max-width: 24rem) {
-  header {
-    --segment-padding: 0.5rem;
-  }
 }

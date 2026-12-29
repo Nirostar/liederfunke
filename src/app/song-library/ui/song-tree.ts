@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   input,
+  output,
   signal,
   untracked,
 } from '@angular/core';
@@ -52,6 +53,7 @@ export interface Folder {
             <a
               [routerLink]="['/songs', song.id]"
               queryParamsHandling="preserve"
+              (click)="chosen.emit()"
               [attr.aria-current]="song.id === openSong() ? 'page' : null"
               >{{ song.title }}</a
             >
@@ -126,6 +128,7 @@ export class SongTree {
   readonly folders = input<readonly Folder[]>([]);
   readonly songs = input.required<readonly Song[]>();
   readonly openSong = input.required<string | null>();
+  readonly chosen = output();
   protected readonly unfolded = signal<string | null>(null);
 
   constructor() {

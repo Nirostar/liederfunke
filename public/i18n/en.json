@@ -22,7 +22,6 @@
     "newer": "Version {{version}} is available"
   },
   "song": {
-    "back": "Back to the start page",
     "notFound": "This song does not exist.",
     "view": "View",
     "notes": "Notes",
@@ -97,7 +96,7 @@
     "leave": "Leave session",
     "stay": "Stay",
     "leaveTitle": "Leave the session?",
-    "leaveWarning": "Other songs are only available outside the session. You can join again from the list of songs.",
+    "leaveWarning": "Other songs are only available outside the session. You can join again from the start page or the menu.",
     "rejoin": "Return to the last session",
     "waiting": "Waiting for the leader to choose a song …",
     "lostLead": "Somebody else leads the session now. You follow.",

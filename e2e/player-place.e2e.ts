@@ -4,13 +4,13 @@ const player = (page: Page) => page.locator('app-player-bar');
 const bottomOf = async (page: Page, selector: string) =>
   page.locator(selector).evaluate((element) => Math.round(element.getBoundingClientRect().bottom));
 const isBehindTopBar = async (page: Page) =>
-  (await bottomOf(page, 'app-player-bar')) <= (await bottomOf(page, 'app-song-page > header'));
+  (await bottomOf(page, 'app-player-bar')) <= (await bottomOf(page, 'app-top-bar > header'));
 const isBelowTopBar = async (page: Page) =>
   player(page).evaluate(
     (bar) =>
       Math.abs(
         bar.getBoundingClientRect().top -
-          document.querySelector('app-song-page > header')!.getBoundingClientRect().bottom,
+          document.querySelector('app-top-bar > header')!.getBoundingClientRect().bottom,
       ) < 1,
   );
 
@@ -85,7 +85,9 @@ test('the header fits a narrow screen in every language', async ({ page }) => {
     );
     await page.goto('/songs/stille-nacht');
     await expect(page.locator('html')).toHaveAttribute('lang', language);
-    const targets = page.locator('app-song-page > header').locator('a, button:visible, label');
+    const targets = page
+      .locator('app-top-bar > header')
+      .locator('app-menu-button > button, app-view-choice label, .tools button:visible');
     await expect(targets).toHaveCount(6);
     const boxes = await targets.evaluateAll((all) =>
       all.map((target) => target.getBoundingClientRect()).map(({ x, right }) => ({ x, right })),
