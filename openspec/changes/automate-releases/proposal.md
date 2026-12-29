@@ -29,4 +29,4 @@ Out of scope: deploying from GitHub into the internal network, a login for the a
 
 CI workflow, a new release workflow, `package.json`, `CHANGELOG.md`, a compose file and an update script for servers, README and `AGENTS.md`. The app itself does not change.
 
-It needs a GitHub repository and an account at the registry. Both are created by the owner, and nothing is uploaded before the owner agrees.
+It needs a GitHub repository, whose registry also holds the image, and a token for release pull requests, which the owner creates. Nothing becomes public before the owner agrees.

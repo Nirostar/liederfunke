@@ -56,6 +56,12 @@ The app is cut into vertical slices, one folder per spec in `openspec/specs/`. E
 
 On Windows, use `.\docker.cmd` instead of `docker`. It passes the arguments to `docker` if its daemon is running, and otherwise to `nerdctl` of Rancher Desktop.
 
+## Releases
+
+- On every push to `main`, `.github/workflows/release.yml` updates a release pull request with the next version and `CHANGELOG.md`. Merging it creates the tag, the GitHub release and the image `ghcr.io/nirostar/liederfunke`. Never change the version or the changelog by hand.
+- The secret `RELEASE_PLEASE_TOKEN` belongs to the owner. It is limited to this repository and may write contents, pull requests and issues. If the release workflow fails at its first step, it has probably expired.
+- `tools/check-image.sh <image>` starts an image and checks it, as CI does.
+
 ## Rules
 
 - Code, specs and commit messages are in English. Commit messages follow Conventional Commits, because the changelog is made from them: `feat: Filter the song list by category`. The text after the colon is imperative, starts with a capital letter and says what people notice. Use `feat` and `fix` only for changes that users or operators notice, and `docs`, `test`, `refactor`, `build`, `ci` or `chore` for the rest. Proposals and specs are `docs`. Mark a change with `!` if operators have to act after the update, for example a renamed setting or song files that must be changed.

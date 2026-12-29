@@ -2,7 +2,7 @@
 
 ## Context
 
-- A CI workflow exists for pushes to `main` and for pull requests. It runs all checks and tests, and builds the image without starting it. It has never run, because the repository has no remote.
+- A CI workflow exists for pushes to `main` and for pull requests. It runs all checks and tests, and builds the image without starting it. The repository is private on GitHub.
 - `package.json` has the version `0.0.0`, and there are no tags.
 - The image contains only the public songs. It has a health check that asks for `/songs.json`.
 - A restart interrupts sessions. The phones reconnect, and the leader restores the state.
@@ -33,9 +33,9 @@
 
 **One workflow for tag, release and image.** Tags that a workflow pushes with the default token do not start other workflows. The image is therefore published by the workflow that creates the tag.
 
-**The published image is the tested one.** The release workflow builds the image once, starts it, checks it and then publishes it with the tags `0.2.0`, `0.2` and `latest`, and from `1.0.0` on also with the major version, such as `1`. It is built for amd64 and arm64, so that a Raspberry Pi works too.
+**The published image is the tested one.** The release workflow builds the image for each platform, starts it, checks it and then publishes the same layers with the tags `0.2.0`, `0.2` and `latest`, and from `1.0.0` on also with the major version, such as `1`. It is built for amd64 and arm64, so that a Raspberry Pi works too.
 
-**Docker Hub as the public registry.** An access token that may only write to this one repository is stored as a secret in GitHub, if the registry allows such a limit. Login without a stored token needs a paid organisation at Docker. An internal Harbor does not replace this: the hosted runners of GitHub probably cannot reach it. Harbor can fetch the image from Docker Hub instead, as a proxy cache or by replication, and the servers then only use Harbor. The address of the image is a setting on the server, so both ways work with the same files.
+**The registry of GitHub.** The image is `ghcr.io/nirostar/liederfunke`. The release workflow logs in with its own short-lived token, so no further account or secret is needed. While the repository is private, the image is private too, and every server needs a login. Docker Hub was the alternative, but it needs a stored token and limits anonymous downloads. An internal Harbor does not replace a public registry, because the hosted runners of GitHub probably cannot reach it. Harbor can fetch the image from there instead, and the servers then only use Harbor. The address of the image is a setting on the server, so both ways work with the same files.
 
 **Servers pull.** A systemd timer runs a script at night, because a restart interrupts sessions. No server has to be reachable from outside, and no access to the servers is stored in GitHub. Watchtower is not used: the original project is archived, and it needs full access to the container engine.
 
@@ -54,15 +54,13 @@
 ## Risks / Trade-offs
 
 - [A broken release passes the health check] → The phone tests run before every release. The operator can set an older version in `.env`.
-- [Someone gets hold of the registry token] → It belongs to one repository only, and actions are pinned to a commit.
+- [An action is taken over by someone else] → Actions are pinned to a commit, and only the job that publishes may write images.
 - [A commit has the wrong type or an unclear text, and the changelog with it] → The owner reads the release pull request before merging. After the merge of a commit, its text can only be corrected in the changelog.
 - [The token for release pull requests expires] → The release workflow fails visibly. The README names the token and its rights.
-- [Anonymous downloads from Docker Hub are limited] → One download per server and night is far below the limit. Harbor avoids it.
 - [The app has no login] → Everyone who reaches the server can read the private songs. The README says so next to the instructions for servers.
 
 ## Open Questions
 
-- Do the servers use Docker Hub directly or an internal Harbor?
+- Do the servers use the registry of GitHub directly or an internal Harbor?
 - Do the servers run Linux with systemd and Docker Compose? The timer and the script assume it.
-- What are the names of the GitHub repository and of the image?
-- Should the first release be public, or should repository and image stay private at first? A private image needs a login on every server.
+- When do repository and image become public? They start private.
