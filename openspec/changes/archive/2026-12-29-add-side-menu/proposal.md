@@ -7,12 +7,13 @@ People know a side menu behind a burger button from other apps on the phone. The
 ## What Changes
 
 - Add a side menu to the list of songs, with all songs and all categories. It opens with a burger button and closes with a swipe, a tap beside it, or Escape.
+- Keep the menu open beside the list and the song on wide screens, where the burger button hides and shows it.
 - Show the version of the app at the bottom of the menu, and whether a newer one is available.
 - Let the server ask GitHub for the newest release, so that the phone still contacts no third party. The operator can turn this off.
 
 The categories above the list stay, because they need only one tap. The page of a song keeps its way back in the corner instead of a burger button, because a narrow phone has no room for both.
 
-Out of scope: setlists, user accounts, and a menu that stays open on wide screens.
+Out of scope: setlists and user accounts.
 
 ## Capabilities
 

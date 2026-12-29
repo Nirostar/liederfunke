@@ -9,6 +9,10 @@ The side menu SHALL show the version of the app in small print at the bottom, al
 - **WHEN** a person opens the side menu
 - **THEN** it shows the version at the bottom
 
+#### Scenario: Development server
+- **WHEN** a person opens the menu of a development server
+- **THEN** the version is the last released one followed by `-dev`, for example `0.1.0-dev`
+
 ### Requirement: Hint at a newer version
 The side menu SHALL say when a newer version than that of the server has been released, and link to its changes. The phone SHALL get this information only from its own server.
 
