@@ -19,7 +19,8 @@ import { SessionNavigation } from './session-navigation';
       role="alertdialog"
       aria-labelledby="leave-title"
       aria-describedby="leave-warning"
-      (close)="navigation.asksBeforeLeaving.set(false)"
+      (cancel)="$event.preventDefault(); stay()"
+      (close)="stayUnlessClosedByApp()"
     >
       <h2 id="leave-title">{{ 'session.leaveTitle' | transloco }}</h2>
       <p id="leave-warning">{{ 'session.leaveWarning' | transloco }}</p>
@@ -27,7 +28,7 @@ import { SessionNavigation } from './session-navigation';
         <button type="button" class="text-button" (click)="navigation.leave()">
           {{ 'session.leave' | transloco }}
         </button>
-        <button type="button" class="primary-button" autofocus (click)="dialog.close()">
+        <button type="button" class="primary-button" autofocus (click)="stay()">
           {{ 'session.stay' | transloco }}
         </button>
       </div>
@@ -61,11 +62,26 @@ export class LeaveWarning {
   protected readonly navigation = inject(SessionNavigation);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
+  private isClosedByApp = false;
+
   constructor() {
     effect(() => {
       const dialog = this.dialog().nativeElement;
-      if (this.navigation.asksBeforeLeaving()) dialog.showModal();
-      else dialog.close();
+      if (this.navigation.asksBeforeLeaving() === dialog.open) return;
+      if (dialog.open) {
+        this.isClosedByApp = true;
+        dialog.close();
+      } else dialog.showModal();
     });
+  }
+
+  protected stay(): void {
+    this.navigation.asksBeforeLeaving.set(false);
+  }
+
+  /** The browser reports the closing later. By then, the next warning may already be due. */
+  protected stayUnlessClosedByApp(): void {
+    if (!this.isClosedByApp) this.stay();
+    this.isClosedByApp = false;
   }
 }

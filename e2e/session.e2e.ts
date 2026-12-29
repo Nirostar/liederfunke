@@ -385,6 +385,12 @@ test('warns followers before they leave and lets them return', async ({ newPhone
   }
 
   await follower.evaluate(() => history.back());
+  await expect(warning).toBeVisible();
+  await follower.keyboard.press('Escape');
+  await expect(warning).toBeHidden();
+  await expect(follower).toHaveURL(/\/songs\/stille-nacht\?session=/);
+
+  await follower.evaluate(() => history.back());
   await warning.getByRole('button', { name: 'Leave session' }).click();
   await expect(follower).toHaveURL(/\/$/);
   await expect(follower.getByRole('link', { name: 'Jingle Bells' })).toBeVisible();
