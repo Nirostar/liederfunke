@@ -25,7 +25,7 @@ If `AGENTS.local.md` exists, read it too. It holds private notes about this comp
 
 ## Structure of the app
 
-The app is cut into vertical slices, one folder per spec in `openspec/specs/`. `server/architecture.test.mjs` checks these rules:
+The app is cut into vertical slices, one folder per spec in `openspec/specs/`. ESLint checks the imports, and `server/architecture.test.mjs` the names:
 
 - A slice imports only itself and `common/`. Whatever needs two slices belongs into `pages/`, whatever two slices need belongs into `common/`.
 - Components in a `ui/` folder are dumb: inputs, outputs and content, but no services. They may translate and link. Components directly in a slice or page are smart: they inject services and pass values on.
@@ -50,8 +50,9 @@ The app is cut into vertical slices, one folder per spec in `openspec/specs/`. `
 | `npm test`                        | Server, content and unit tests                                                                        |
 | `npm run test:e2e`                | Phone tests. They need a fresh `npm run build`. `PLAYWRIGHT_CHANNEL=msedge` uses an installed browser |
 | `npm run check-songs -- <folder>` | Check the songs of a folder, for example a private collection                                         |
+| `npm run lint`                    | Lint the code, including the borders between the slices                                               |
 | `npm run specs`                   | Validate the specs                                                                                    |
-| `npm run format`                  | Format the code                                                                                       |
+| `npm run format`                  | Format the code. A hook lints and formats the changed files on every commit                           |
 
 On Windows, use `.\docker.cmd` instead of `docker`. It passes the arguments to `docker` if its daemon is running, and otherwise to `nerdctl` of Rancher Desktop.
 
