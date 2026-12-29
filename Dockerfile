@@ -1,12 +1,12 @@
 # The app is the same on every platform, so it is built only once.
-FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-FROM node:24-alpine
+FROM node:26-alpine
 WORKDIR /app
 ENV NODE_ENV=production PORT=8080 SONGS_DIR=/songs APP_DIR=/app/browser
 COPY server/server.mjs server/sessions.mjs server/songs.mjs ./server/
