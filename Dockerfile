@@ -1,4 +1,5 @@
-FROM node:24-alpine AS build
+# The app is the same on every platform, so it is built only once.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund

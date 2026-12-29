@@ -3,8 +3,8 @@
 ## 1. Before the first upload
 
 - [ ] 1.1 Answer the open questions in the design; verify that the design names the decisions
-- [ ] 1.2 Check the history, texts and licences for anything that must not be public; verify by listing what was searched and found
-- [ ] 1.3 The owner agrees to the upload and creates the GitHub repository, the registry account and its token; verify that CI passes on `main`
+- [x] 1.2 Check the history, texts and licences for anything that must not be public; verify by listing what was searched and found
+- [ ] 1.3 The owner agrees to the upload and creates the token for release pull requests; verify that CI passes on `main`
 
 ## 2. Checks
 
@@ -16,7 +16,7 @@
 
 ## 3. Releases
 
-- [ ] 3.1 Set up release-please; verify with a dry run that it proposes version `0.1.0` and a changelog with the features so far
+- [x] 3.1 Set up release-please; verify with a dry run that it proposes version `0.1.0` and a changelog with the features so far
 - [ ] 3.2 Create the release pull request, the tag and the GitHub release; verify that CI runs on the pull request, and with version `0.1.0`
 - [ ] 3.3 Publish the tested image for amd64 and arm64 with its tags; verify the tags for `0.1.0` and, in a dry run, for `1.0.0`, by starting both images, and that only the example songs are offered
 
