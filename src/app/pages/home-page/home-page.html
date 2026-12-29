@@ -31,19 +31,13 @@
       <app-found-songs />
     } @else {
       <app-session-card />
-      @if (collection.state() === 'ready') {
-        @if (recent.songs().length) {
-          <section aria-labelledby="recent-songs">
-            <h2 id="recent-songs">{{ 'home.recentSongs' | transloco }}</h2>
-            <app-song-list [songs]="recent.songs()" />
-          </section>
-        }
-        <section aria-labelledby="songbook">
-          <h2 id="songbook">{{ 'library.title' | transloco }}</h2>
-          <app-library-tiles />
-        </section>
-      } @else {
+      @if (!collection.songs().length) {
         <app-found-songs />
+      } @else if (recent.songs().length) {
+        <section aria-labelledby="recent-songs">
+          <h2 id="recent-songs">{{ 'home.recentSongs' | transloco }}</h2>
+          <app-song-list [songs]="recent.songs()" />
+        </section>
       }
     }
   }

@@ -1,11 +1,11 @@
 import { expect, type Page, test } from '@playwright/test';
 import { useCategories } from './categories';
+import { openFromHome } from './example-songs';
 
 test.use({ viewport: { width: 1280, height: 800 }, isMobile: false });
 
 const menu = (page: Page) => page.getByRole('complementary', { name: 'Menu' });
 const burger = (page: Page) => page.getByRole('button', { name: 'Menu', exact: true });
-const titles = (page: Page) => page.locator('.song-title');
 
 async function expectPageBesideMenu(page: Page) {
   const { x, width } = (await menu(page).boundingBox())!;
@@ -19,14 +19,14 @@ async function expectPageBesideMenu(page: Page) {
 
 test.beforeEach(async ({ page }) => useCategories(page));
 
-test('stays beside the list and shows a newer version', async ({ page }) => {
+test('stays beside the start page and shows a newer version', async ({ page }) => {
   await page.route('**/newer-release.json', (route) =>
     route.fulfill({ json: { version: '9.1.0' } }),
   );
-  await page.goto('/songs');
+  await page.goto('/');
   await expect(menu(page).getByRole('link', { name: 'Version 9.1.0 is available' })).toBeVisible();
-  await expect(menu(page).locator('[aria-current]')).toHaveText('All songs');
-  await expect(page.getByRole('radio')).toHaveCount(0);
+  await expect(menu(page).locator('[aria-current]')).toHaveText('Home');
+  await expect(page.getByRole('searchbox')).toHaveCount(1);
   await expectPageBesideMenu(page);
 });
 
@@ -40,15 +40,16 @@ test('searches in all folders, also while a song is open', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Bells');
   await page.getByRole('searchbox').fill('xyz');
   await expect(menu(page).getByText('No song contains “xyz”.')).toBeVisible();
-  await menu(page).getByRole('link', { name: 'All songs' }).click();
-  await expect(titles(page)).toHaveCount(4);
+  await menu(page).getByRole('link', { name: 'Home' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('searchbox')).toHaveValue('');
   await expect(menu(page).locator('summary')).toHaveCount(4);
 });
 
 for (const colorScheme of ['light', 'dark'] as const)
   test(`stays as it is while songs are opened, ${colorScheme}`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme });
-    await page.goto('/songs');
+    await page.goto('/');
     await menu(page).getByText('Weihnachtslieder').click();
     await page.screenshot({ path: testInfo.outputPath('list.png') });
     for (const title of ['Angels', 'Bells']) {
@@ -72,7 +73,7 @@ test('folds the other folder when one is opened, and keeps the opened one in sig
     })),
   );
   await page.route('**/songs.json', (route) => route.fulfill({ json: songs }));
-  await page.goto('/songs');
+  await page.goto('/');
   const folder = (name: string) => menu(page).locator('summary', { hasText: name });
   await folder('First').click();
   await expect(menu(page).getByRole('listitem')).toHaveCount(30);
@@ -108,23 +109,23 @@ test('keeps its place in a long folder', async ({ page }) => {
 });
 
 test('stays hidden on every page until it is shown again', async ({ page }) => {
-  await page.goto('/songs');
+  await page.goto('/');
   await expect(burger(page)).toHaveAttribute('aria-expanded', 'true');
   await burger(page).click();
   await expect(menu(page)).toHaveCount(0);
   await expect(burger(page)).toHaveAttribute('aria-expanded', 'false');
   await page.reload();
-  await expect(titles(page)).toHaveCount(4);
+  await expect(page.getByRole('searchbox')).toHaveCount(1);
   await expect(menu(page)).toHaveCount(0);
-  await page.getByRole('link', { name: /Angels/ }).click();
-  await expect(page.getByRole('link', { name: 'Back to all songs' })).toBeVisible();
+  await openFromHome(page, 'Angels');
+  await expect(page.getByRole('link', { name: 'Back to the start page' })).toBeVisible();
   await expect(menu(page)).toHaveCount(0);
   await burger(page).click();
   await expect(menu(page)).toBeVisible();
 });
 
 test('covers the page again when the window gets narrow', async ({ page }) => {
-  await page.goto('/songs');
+  await page.goto('/');
   await expect(menu(page)).toBeVisible();
   await page.setViewportSize({ width: 900, height: 800 });
   await expect(menu(page)).toHaveCount(0);

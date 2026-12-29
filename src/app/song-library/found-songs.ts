@@ -22,12 +22,9 @@ import { SongList } from './ui/song-list';
       @case ('ready') {
         <app-song-list [songs]="search.matches()">
           {{
-            !search.query()
-              ? ('library.empty' | transloco)
-              : search.category() === null
-                ? ('library.noMatch' | transloco: { query: search.query() })
-                : ('library.noMatchInCategory'
-                  | transloco: { query: search.query(), category: search.category() })
+            search.query()
+              ? ('library.noMatch' | transloco: { query: search.query() })
+              : ('library.empty' | transloco)
           }}
         </app-song-list>
       }

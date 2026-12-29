@@ -20,25 +20,16 @@ import { SongTree } from './ui/song-tree';
       routerLinkActive
       [routerLinkActiveOptions]="samePage"
       ariaCurrentWhenActive="page"
-      (click)="left.emit()"
+      (click)="goHome()"
       >{{ 'home.title' | transloco }}</a
-    >
-    <a
-      routerLink="/songs"
-      queryParamsHandling="preserve"
-      routerLinkActive
-      [routerLinkActiveOptions]="samePage"
-      ariaCurrentWhenActive="page"
-      (click)="showAll()"
-      >{{ 'menu.allSongs' | transloco }}</a
     >
     @if (withSearch() && search.query()) {
       <app-song-tree
         [label]="'library.title' | transloco"
-        [songs]="search.matchesInAllCategories()"
+        [songs]="search.matches()"
         [openSong]="openSong()"
       />
-      @if (!search.matchesInAllCategories().length) {
+      @if (!search.matches().length) {
         <p role="status">{{ 'library.noMatch' | transloco: { query: search.query() } }}</p>
       }
     } @else {
@@ -98,8 +89,7 @@ export class LibraryMenu {
   /** Another page was chosen that is not a song. */
   readonly left = output();
 
-  protected showAll(): void {
-    this.search.category.set(null);
+  protected goHome(): void {
     this.search.query.set('');
     window.scrollTo({ top: 0 });
     this.left.emit();
