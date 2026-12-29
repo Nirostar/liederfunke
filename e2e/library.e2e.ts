@@ -29,7 +29,7 @@ test('lists the songs of a category, also after returning from a song', async ({
     'Pfadfinderlieder',
     'Weihnachtslieder',
   ]);
-  await page.getByText('Weihnachtslieder', { exact: true }).click();
+  await page.locator('label', { hasText: 'Weihnachtslieder' }).click();
   await expect(titles).toHaveText(['Angels', 'Bells']);
   await page.getByRole('link', { name: /Bells/ }).click();
   await page.getByRole('link', { name: 'Back to all songs' }).click();
@@ -42,7 +42,7 @@ test('lists the songs of a category, also after returning from a song', async ({
 test('searches within the category', async ({ page }) => {
   await useCategories(page);
   await page.goto('/');
-  await page.getByText('Weihnachtslieder', { exact: true }).click();
+  await page.locator('label', { hasText: 'Weihnachtslieder' }).click();
   await page.getByRole('searchbox').fill('bell');
   await expect(page.locator('.song-title')).toHaveText(['Bells']);
   await page.getByRole('searchbox').fill('campfire');

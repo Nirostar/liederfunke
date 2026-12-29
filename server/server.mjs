@@ -5,6 +5,7 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
+import { newerReleaseThan } from './newer-release.mjs';
 import { addSessions, readPublicUrl } from './sessions.mjs';
 import { readSongs } from './songs.mjs';
 
@@ -51,7 +52,11 @@ async function send(request, response, body, type, cacheControl) {
   response.writeHead(200, headers).end(request.method === 'HEAD' ? undefined : body);
 }
 
-export async function createSongbookServer({ appFolder, songFolder }) {
+export async function createSongbookServer({
+  appFolder,
+  songFolder,
+  findNewerRelease = async () => null,
+}) {
   const app = await loadApp(appFolder);
 
   async function respond(request, response) {
@@ -63,6 +68,11 @@ export async function createSongbookServer({ appFolder, songFolder }) {
     if (pathname === '/songs.json') {
       const songs = JSON.stringify(await readSongs(songFolder));
       await send(request, response, songs, CONTENT_TYPES['.json'], 'no-cache');
+      return;
+    }
+    if (pathname === '/newer-release.json') {
+      const release = JSON.stringify({ version: await findNewerRelease() });
+      await send(request, response, release, CONTENT_TYPES['.json'], 'no-cache');
       return;
     }
     const isPage = !extname(pathname);
@@ -96,7 +106,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const songFolder = resolve(process.env.SONGS_DIR ?? 'songs');
   const appFolder = resolve(process.env.APP_DIR ?? 'dist/liederfunke/browser');
   const publicUrl = readPublicUrl(process.env.PUBLIC_URL);
-  const server = await createSongbookServer({ appFolder, songFolder });
+  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
+  const findNewerRelease =
+    process.env.UPDATE_CHECK === 'off' ? undefined : newerReleaseThan(version);
+  const server = await createSongbookServer({ appFolder, songFolder, findNewerRelease });
   const sessions = addSessions(server, { publicUrl });
   server.listen(port, () =>
     console.log(`Liederfunke listens on port ${port} and reads songs from ${songFolder}`),

@@ -1,5 +1,5 @@
 import {
-  afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
@@ -84,7 +84,8 @@ export class CategoryFilter {
 
   constructor() {
     const host: HTMLElement = inject(ElementRef).nativeElement;
-    afterNextRender(() => {
+    afterRenderEffect(() => {
+      this.chosen();
       const row = host.querySelector('fieldset')!;
       const chosen = row.querySelector<HTMLElement>('label:has(:checked)');
       if (chosen) row.scrollLeft = chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2;

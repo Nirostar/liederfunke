@@ -36,3 +36,25 @@ test('many categories fit the screen in one row', async ({ page }) => {
   await page.getByRole('link', { name: 'Back to all songs' }).click();
   await expect(labels.last()).toBeInViewport({ ratio: 1 });
 });
+
+for (const colorScheme of ['light', 'dark'] as const)
+  test(`the ${colorScheme} menu fits the screen`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ colorScheme });
+    await useCategories(page);
+    await page.route('**/newer-release.json', (route) =>
+      route.fulfill({ json: { version: '9.1.0' } }),
+    );
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    const panel = page.locator('.panel');
+    await expect.poll(async () => (await panel.boundingBox())?.x).toBeCloseTo(0, 0);
+    await expect(panel.getByRole('link')).toBeInViewport({ ratio: 1 });
+    const targets = await panel
+      .locator('button, a')
+      .evaluateAll((all) => all.map((target) => target.getBoundingClientRect().height));
+    expect(Math.min(...targets)).toBeGreaterThanOrEqual(44);
+    expect(
+      await panel.evaluate((element) => element.scrollWidth - element.clientWidth),
+    ).toBeLessThanOrEqual(0);
+    await page.screenshot({ path: testInfo.outputPath('page.png') });
+  });

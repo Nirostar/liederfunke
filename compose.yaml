@@ -8,5 +8,6 @@ services:
     environment:
       # Address in the invitations to a session, if it differs from the one in the browser of the leader.
       PUBLIC_URL: ${PUBLIC_URL:-}
+      UPDATE_CHECK: ${UPDATE_CHECK:-on}
     volumes:
       - ./songs:/songs:ro

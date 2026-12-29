@@ -11,6 +11,15 @@
     "noMatch": "Kein Lied enthält „{{query}}“.",
     "noMatchInCategory": "In „{{category}}“ enthält kein Lied „{{query}}“."
   },
+  "menu": {
+    "open": "Menü",
+    "close": "Menü schließen",
+    "allSongs": "Alle Lieder",
+    "categories": "Kategorien"
+  },
+  "version": {
+    "newer": "Version {{version}} ist verfügbar"
+  },
   "song": {
     "back": "Zurück zu allen Liedern",
     "notFound": "Dieses Lied gibt es nicht.",

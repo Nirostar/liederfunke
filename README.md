@@ -130,6 +130,7 @@ location /session {
 
 ### Good to know
 
+- The menu shows the version, and whether there is a newer one. For that, the server asks GitHub at most once an hour, and only while people use the menu. The environment variable `UPDATE_CHECK=off` turns this off.
 - Offline use and installation need HTTPS, for example through a reverse proxy.
 - iPhones play no sound while the ring switch is on silent.
 - The server has no login. Everybody who can reach it can read the songs, so keep protected songs on a private network.

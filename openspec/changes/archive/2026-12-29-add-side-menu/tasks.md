@@ -1,0 +1,8 @@
+# Tasks
+
+- [x] 1.1 Add a side panel that opens with a button and closes with a swipe, a tap beside it, Escape and a button; verify each in a phone test
+- [x] 1.2 List all songs and the categories in the menu; verify choosing one, songs without categories, and following a leader in phone tests
+- [x] 1.3 Look at the menu at 320 pixels width in light and dark; verify that nothing is cut off and touch targets have at least 44 pixels
+- [x] 2.1 Let the server find the newest release; verify a newer, the same and an unreachable one, the pause of an hour, and that it can be turned off
+- [x] 2.2 Show the version and the hint at the bottom of the menu; verify both in phone tests
+- [x] 2.3 Add `package.json` to the image and the setting to the templates and the README; verify that the server starts from exactly the files of the image and answers
