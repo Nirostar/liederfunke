@@ -129,7 +129,7 @@ Sessions need the server as well: run `npm run build` once and keep `npm run ser
 
 The project is specified with [OpenSpec](https://github.com/Fission-AI/OpenSpec) in `openspec/`. [AGENTS.md](AGENTS.md) describes the structure and the rules.
 
-**Add a language:** copy `public/i18n/en.json`, translate it, and add the language in `src/app/i18n/languages.ts`.
+**Add a language:** copy `public/i18n/en.json`, translate it, and add the language in `src/app/localization/languages.ts`.
 
 **Add an example song:** only if melody, words and arrangement are in the public domain.
 

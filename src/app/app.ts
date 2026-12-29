@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { LeaveWarning } from './session/leave-warning';
-import { LostLeadMessage } from './session/lost-lead-message';
-import { SessionNavigation } from './session/session-navigation';
-import { Settings } from './settings/settings';
+import { LeaveWarning } from './sessions/leave-warning';
+import { LostLeadMessage } from './sessions/lost-lead-message';
+import { SessionNavigation } from './sessions/session-navigation';
+import { Settings } from './song-viewer/viewer-settings';
 
 @Component({
   selector: 'app-root',

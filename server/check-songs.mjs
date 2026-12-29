@@ -2,8 +2,8 @@ import { readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import abcjs from 'abcjs';
-import { FINE, refrainOf, RETURN_TO_BEGINNING } from '../src/app/songs/refrain.ts';
-import { readSungTune } from '../src/app/songs/sung-words.ts';
+import { FINE, refrainOf, RETURN_TO_BEGINNING } from '../src/app/song-player/refrain.ts';
+import { readSungTune } from '../src/app/common/music/sung-words.ts';
 import { readSongs } from './songs.mjs';
 
 const PIANO = 0;
