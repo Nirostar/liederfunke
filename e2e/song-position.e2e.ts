@@ -10,7 +10,7 @@ test('shows and moves the position in the whole song', async ({ page }) => {
   await expect(page.getByText('Verse 2 of 3')).toBeVisible();
   expect(await percent(page, inVerse(page))).toBeCloseTo(50, 0);
   await page.getByRole('button', { name: 'Next verse' }).click();
-  expect(await percent(page)).toBeCloseTo(66.7, 0);
+  await expect.poll(() => percent(page)).toBeCloseTo(66.7, 0);
   await page.getByRole('button', { name: 'Play' }).click();
   await expect(page.locator('.sounding').first()).toBeVisible({ timeout: 15_000 });
   await inSong(page).fill('40');
