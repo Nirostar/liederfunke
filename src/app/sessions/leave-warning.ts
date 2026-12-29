@@ -76,7 +76,7 @@ export class LeaveWarning {
   }
 
   protected stay(): void {
-    this.navigation.asksBeforeLeaving.set(false);
+    this.navigation.stay();
   }
 
   /** The browser reports the closing later. By then, the next warning may already be due. */

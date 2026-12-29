@@ -1,21 +1,25 @@
-import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { VersionNote } from '../../app-version/version-note';
+import { Icon } from '../../common/ui/icon';
 import { RejoinButton } from '../../sessions/rejoin-button';
 import { SessionNavigation } from '../../sessions/session-navigation';
 import { LibraryMenu } from '../../song-library/library-menu';
+import { SettingsSheet } from './settings-sheet';
 
 @Component({
   selector: 'app-menu-content',
-  imports: [LibraryMenu, RejoinButton, VersionNote],
+  imports: [Icon, LibraryMenu, RejoinButton, SettingsSheet, TranslocoPipe, VersionNote],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-library-menu
-      [withSearch]="withSearch()"
-      [openSong]="navigation.openSong() ?? null"
-      (left)="left.emit()"
-    />
+    <app-library-menu [openSong]="navigation.openSong() ?? null" (left)="left.emit()" />
     <app-rejoin-button (rejoined)="left.emit()" />
+    <button type="button" class="settings" (click)="settingsSheet.open()">
+      <app-icon name="settings" />
+      {{ 'settings.open' | transloco }}
+    </button>
     <app-version-note />
+    <app-settings-sheet #settingsSheet />
   `,
   styles: `
     :host {
@@ -27,13 +31,33 @@ import { LibraryMenu } from '../../song-library/library-menu';
     app-library-menu {
       flex: 1;
     }
-    app-version-note {
-      padding-block-start: 0.75rem;
+    .settings {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-block-size: 2.75rem;
+      padding-inline: 0.5rem;
+      border: 0;
+      border-radius: 0.75rem;
+      background: none;
+      color: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .settings:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -4px;
+    }
+    @media (hover: hover) {
+      .settings:hover {
+        background: var(--page);
+      }
     }
   `,
 })
 export class MenuContent {
-  readonly withSearch = input(false);
+  /** Something was chosen that takes the place of the menu. */
   readonly left = output();
   protected readonly navigation = inject(SessionNavigation);
 }

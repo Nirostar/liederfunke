@@ -1,6 +1,7 @@
 import { expect, Page, test } from '@playwright/test';
 import { openFromHome } from './example-songs';
 import { useSongPrelude } from './song-prelude';
+import { closeSettings, goHome, openSettings } from './menu';
 
 // These tests are about the song itself, which would otherwise start only after the prelude.
 test.beforeEach(({ page }) => useSongPrelude(page, 'NONE'));
@@ -214,9 +215,9 @@ for (const [chosen, device] of [
   test(`stays ${chosen} on a ${device} device when chosen`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: device });
     await page.goto('/');
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await openSettings(page);
     await page.getByText(chosen === 'dark' ? 'Dark' : 'Light', { exact: true }).click();
-    await page.getByRole('button', { name: 'Done' }).click();
+    await closeSettings(page);
     await openFromHome(page, 'Stille Nacht');
     await expectAppearance(page, chosen);
     await page.reload();
@@ -249,14 +250,14 @@ test.describe('screen lock', () => {
     expect(await heldLocks(page)).toBe(0);
     await openFromHome(page, 'Stille Nacht');
     await expect.poll(() => heldLocks(page)).toBe(1);
-    await page.getByRole('link', { name: 'Back to the start page' }).click();
+    await goHome(page);
     await expect.poll(() => heldLocks(page)).toBe(0);
   });
 
   test('lets the screen turn off when the setting is off', async ({ page }) => {
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await openSettings(page);
     await page.getByRole('checkbox', { name: /Keep the screen on/ }).uncheck();
-    await page.getByRole('button', { name: 'Done' }).click();
+    await closeSettings(page);
     await openFromHome(page, 'Stille Nacht');
     await expect(page.locator('app-notation svg')).toBeVisible();
     expect(await heldLocks(page)).toBe(0);

@@ -21,3 +21,21 @@ The app SHALL remember the last session on the device and SHALL offer one button
 - **WHEN** a person has not been in a session within the last 12 hours
 - **THEN** the button is not shown
 
+### Requirement: Leaving a session
+Everybody SHALL be able to leave a session and use the app alone again. The app SHALL warn followers before they leave the session by going to another page.
+
+#### Scenario: Follower wants to see other songs
+- **WHEN** a follower chooses another song or the home page in the menu, or uses the back button of the phone
+- **THEN** the app warns that this leaves the session and offers to stay
+
+#### Scenario: Follower stays
+- **WHEN** a follower chooses to stay after the warning
+- **THEN** the song of the leader remains open and keeps following
+
+#### Scenario: Follower confirms the warning
+- **WHEN** a follower confirms the warning
+- **THEN** the chosen page opens outside the session
+
+#### Scenario: Follower leaves
+- **WHEN** a follower leaves the session
+- **THEN** the song stays open, playback controls return, and the address no longer contains the session

@@ -24,7 +24,7 @@ test('opens a song from a folder', async ({ page }) => {
     'Pfadfinderlieder',
     'Weihnachtslieder',
   ]);
-  await expect(menu(page).getByRole('searchbox')).toHaveCount(0);
+  await expect(menu(page).getByRole('searchbox')).toHaveCount(1);
   await expect(menu(page).getByRole('listitem')).toHaveText(['Dance']);
   await menu(page).getByText('Weihnachtslieder').click();
   await expect(menu(page).getByRole('listitem')).toHaveText(['Angels', 'Bells', 'Dance']);
@@ -95,10 +95,18 @@ test('has no folders without categories', async ({ page }) => {
   await expect(menu(page).locator('summary')).toHaveCount(0);
 });
 
-test('is not there while a person waits for the leader', async ({ page }) => {
-  await page.goto('/?session=11111111-1111-4111-8111-111111111111');
-  await expect(page.getByText('Waiting for the leader')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toHaveCount(0);
+test('leads from song to song and shows the open one', async ({ page }) => {
+  const songs = Array.from({ length: 40 }, (_, index) => ({
+    id: `song-${index + 10}`,
+    abc: `X:1\nT:Song ${index + 10}\n% category: Many\nK:C\nC4|]\nw:la\n`,
+  }));
+  await page.route('**/songs.json', (route) => route.fulfill({ json: songs }));
+  await page.goto('/songs/song-40');
+  await openMenu(page);
+  await expect(menu(page).getByRole('link', { name: 'Song 40' })).toBeInViewport({ ratio: 1 });
+  await menu(page).getByRole('link', { name: 'Song 41' }).click();
+  await expect(menu(page)).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Song 41');
 });
 
 test('shows its version, also when nobody knows the newest one', async ({ page }) => {

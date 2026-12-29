@@ -10,7 +10,7 @@ import { MenuContent } from './menu-content';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <aside [attr.aria-label]="'menu.open' | transloco">
-      <app-menu-content [withSearch]="true" />
+      <app-menu-content />
     </aside>
   `,
   styles: `

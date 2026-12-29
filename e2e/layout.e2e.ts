@@ -32,7 +32,7 @@ for (const colorScheme of ['light', 'dark'] as const)
     await expect(panel.getByRole('link', { name: 'Bells' })).toBeVisible();
     await expect(panel.getByRole('link', { name: /Version/ })).toBeInViewport({ ratio: 1 });
     const targets = await panel
-      .locator('button, summary, a:visible')
+      .locator('button:visible, summary, a:visible')
       .evaluateAll((all) => all.map((target) => target.getBoundingClientRect().height));
     expect(Math.min(...targets)).toBeGreaterThanOrEqual(44);
     expect(

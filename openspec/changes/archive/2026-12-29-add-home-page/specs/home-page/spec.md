@@ -14,7 +14,7 @@ The app SHALL open with a home page that offers a search, singing together and t
 - **THEN** the matching songs take the place of the other offers, and these return when the search is empty
 
 #### Scenario: Returning from a song that was found
-- **WHEN** a person opens a song from the search and goes back
+- **WHEN** a person opens a song from the search and uses the back button of the phone
 - **THEN** the same results are shown
 
 #### Scenario: Wide screen
@@ -23,7 +23,7 @@ The app SHALL open with a home page that offers a search, singing together and t
 
 #### Scenario: Following a leader
 - **WHEN** a person opens an invitation and the leader has not opened a song yet
-- **THEN** the page says that it waits for the leader, and offers nothing else but leaving the session
+- **THEN** the page says that it waits for the leader, and offers to leave the session
 
 ### Requirement: Songs opened last
 The home page SHALL show the last five songs that were opened on this device, the newest first. They SHALL not be sent to the server.

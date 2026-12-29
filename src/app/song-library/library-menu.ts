@@ -11,9 +11,7 @@ import { SongTree } from './ui/song-tree';
   imports: [RouterLink, RouterLinkActive, SearchField, SongTree, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (withSearch()) {
-      <app-search-field [label]="'library.search' | transloco" [(query)]="search.query" />
-    }
+    <app-search-field [label]="'library.search' | transloco" [(query)]="search.query" />
     <a
       routerLink="/"
       queryParamsHandling="preserve"
@@ -23,11 +21,12 @@ import { SongTree } from './ui/song-tree';
       (click)="goHome()"
       >{{ 'home.title' | transloco }}</a
     >
-    @if (withSearch() && search.query()) {
+    @if (search.query()) {
       <app-song-tree
         [label]="'library.title' | transloco"
         [songs]="search.matches()"
         [openSong]="openSong()"
+        (chosen)="left.emit()"
       />
       @if (!search.matches().length) {
         <p role="status">{{ 'library.noMatch' | transloco: { query: search.query() } }}</p>
@@ -38,6 +37,7 @@ import { SongTree } from './ui/song-tree';
         [folders]="search.folders()"
         [songs]="search.songsWithoutCategory()"
         [openSong]="openSong()"
+        (chosen)="left.emit()"
       />
     }
   `,
@@ -83,10 +83,9 @@ export class LibraryMenu {
     matrixParams: 'ignored',
     fragment: 'ignored',
   };
-  readonly withSearch = input(false);
   /** The id of the open song, if there is one. */
   readonly openSong = input.required<string | null>();
-  /** Another page was chosen that is not a song. */
+  /** Another page was chosen. */
   readonly left = output();
 
   protected goHome(): void {

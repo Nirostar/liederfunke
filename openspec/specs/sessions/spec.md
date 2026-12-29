@@ -89,7 +89,7 @@ The app SHALL reconnect by itself and SHALL then show the current state of the s
 Everybody SHALL be able to leave a session and use the app alone again. The app SHALL warn followers before they leave the session by going to another page.
 
 #### Scenario: Follower wants to see other songs
-- **WHEN** a follower goes back to the home page, in the app or with the back button of the phone
+- **WHEN** a follower chooses another song or the home page in the menu, or uses the back button of the phone
 - **THEN** the app warns that this leaves the session and offers to stay
 
 #### Scenario: Follower stays
@@ -98,7 +98,7 @@ Everybody SHALL be able to leave a session and use the app alone again. The app 
 
 #### Scenario: Follower confirms the warning
 - **WHEN** a follower confirms the warning
-- **THEN** the home page opens outside the session
+- **THEN** the chosen page opens outside the session
 
 #### Scenario: Follower leaves
 - **WHEN** a follower leaves the session

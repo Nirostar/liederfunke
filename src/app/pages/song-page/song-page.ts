@@ -8,7 +8,6 @@ import {
   untracked,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { SongCollection } from '../../common/songs/song-collection';
 import { Icon } from '../../common/ui/icon';
@@ -23,8 +22,7 @@ import { RecentSongs } from '../../song-library/recent-songs';
 import { SizeButtons } from '../../song-viewer/size-buttons';
 import { SongViewer } from '../../song-viewer/song-viewer';
 import { ViewChoice } from '../../song-viewer/view-choice';
-import { Menu } from '../menu/menu';
-import { MenuButton } from '../menu/menu-button';
+import { TopBarTools } from '../top-bar/top-bar-tools';
 import { AdjustSheet } from './adjust-sheet';
 import { OpenSong } from './open-song';
 import { SharedPlayback } from './shared-playback';
@@ -35,13 +33,12 @@ import { SharedPlayback } from './shared-playback';
     AdjustSheet,
     FollowerBar,
     Icon,
-    MenuButton,
     PartName,
     PlayerBar,
-    RouterLink,
     SessionButton,
     SizeButtons,
     SongViewer,
+    TopBarTools,
     TranslocoPipe,
     ViewChoice,
   ],
@@ -59,7 +56,6 @@ export default class SongPage {
   protected readonly opened = new OpenSong(this.id);
   protected readonly song = this.opened.song;
   protected readonly follows = computed(() => this.session.role() === 'follower');
-  protected readonly menu = inject(Menu);
   protected readonly leadsWithoutConnection = computed(
     () => this.session.role() === 'leader' && !this.session.connected(),
   );

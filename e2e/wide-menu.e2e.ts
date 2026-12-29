@@ -118,7 +118,7 @@ test('stays hidden on every page until it is shown again', async ({ page }) => {
   await expect(page.getByRole('searchbox')).toHaveCount(1);
   await expect(menu(page)).toHaveCount(0);
   await openFromHome(page, 'Angels');
-  await expect(page.getByRole('link', { name: 'Back to the start page' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Angels');
   await expect(menu(page)).toHaveCount(0);
   await burger(page).click();
   await expect(menu(page)).toBeVisible();
@@ -133,11 +133,12 @@ test('covers the page again when the window gets narrow', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Menu' })).toBeVisible();
 });
 
-test('is not there for followers', async ({ page }) => {
+test('is there for followers too', async ({ page }) => {
   await page.goto('/?session=11111111-1111-4111-8111-111111111111');
   await expect(page.getByText('Waiting for the leader')).toBeVisible();
-  await expect(menu(page)).toHaveCount(0);
-  await expect(burger(page)).toHaveCount(0);
+  await menu(page).getByRole('link', { name: 'Dance' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Leave session' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dance');
 });
 
 test.describe('with the example songs', () => {
