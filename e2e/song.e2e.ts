@@ -9,7 +9,7 @@ test('transposes notes, chords and the key', async ({ page }) => {
   await page.goto('/songs/stille-nacht');
   await page.getByText('Lyrics', { exact: true }).click();
   await expect(page.locator('.chord').first()).toHaveText('A');
-  await page.getByRole('button', { name: 'Key, tempo and size' }).click();
+  await page.getByRole('button', { name: 'Key and tempo' }).click();
   await expect(page.getByTestId('key')).toHaveText('A major');
   await page.getByRole('button', { name: 'Raise the key' }).click();
   await expect(page.getByTestId('key')).toHaveText('B♭ major');
@@ -52,7 +52,7 @@ test('keeps the position when the tempo changes during playback', async ({ page 
   await page.getByRole('button', { name: 'Play' }).click();
   await expect(page.locator('.sounding').first()).toBeVisible({ timeout: 15_000 });
   await position.fill('50');
-  await page.getByRole('button', { name: 'Key, tempo and size' }).click();
+  await page.getByRole('button', { name: 'Key and tempo' }).click();
   await page.getByRole('slider', { name: 'Tempo' }).fill('80');
   await expect(page.getByText('80 %')).toBeVisible();
   await page.getByRole('button', { name: 'Done' }).click();
@@ -148,3 +148,14 @@ for (const view of ['Notes', 'Lyrics']) {
     await expect(page.locator('app-part-name')).toHaveText('Verse 1 of 2');
   });
 }
+
+test('names the tempo from the start and while it changes', async ({ page }) => {
+  await page.goto('/songs/stille-nacht');
+  await page.getByRole('button', { name: 'Key and tempo' }).click();
+  const shown = page.locator('app-adjust-sheet .tempo output');
+  await expect(shown).toHaveText('100 %');
+  await page.getByRole('slider', { name: 'Tempo' }).fill('80');
+  await expect(shown).toHaveText('80 %');
+  await page.getByRole('button', { name: 'Original key and tempo' }).click();
+  await expect(shown).toHaveText('100 %');
+});

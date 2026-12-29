@@ -32,7 +32,7 @@ The app SHALL transpose notes and chord symbols together by up to six semitones 
 - **THEN** the notation and chords are shown in B flat major and playback matches
 
 ### Requirement: Adjustable size
-The app SHALL let the reader enlarge and reduce the song, and SHALL remember the size.
+The app SHALL let the reader enlarge and reduce the song with two buttons at the top of the page, also while following a leader, and SHALL remember the size.
 
 #### Scenario: Enlarged lyrics
 - **WHEN** a person enlarges the lyrics

@@ -2,22 +2,14 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../../common/ui/icon';
 
-/** Starts, stops and changes between the parts of a song. The content names the current part. */
+/** Starts, stops and changes between the parts of a song. The content names the current part, and may add a button. */
 @Component({
   selector: 'app-player-controls',
   imports: [Icon, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span class="part"><ng-content /></span>
-    <button
-      type="button"
-      class="play"
-      [attr.aria-label]="(isActive() ? 'player.pause' : 'player.play') | transloco"
-      (click)="isActive() ? paused.emit() : played.emit()"
-    >
-      <app-icon [name]="isActive() ? 'pause' : 'play'" />
-    </button>
-    <span class="other-parts">
+    <span class="buttons">
       @if (lastPart() > 0) {
         <button
           type="button"
@@ -28,6 +20,16 @@ import { Icon } from '../../common/ui/icon';
         >
           <app-icon name="previous" />
         </button>
+      }
+      <button
+        type="button"
+        class="play"
+        [attr.aria-label]="(isActive() ? 'player.pause' : 'player.play') | transloco"
+        (click)="isActive() ? paused.emit() : played.emit()"
+      >
+        <app-icon [name]="isActive() ? 'pause' : 'play'" />
+      </button>
+      @if (lastPart() > 0) {
         <button
           type="button"
           class="icon-button"
@@ -39,6 +41,7 @@ import { Icon } from '../../common/ui/icon';
         </button>
       }
     </span>
+    <span class="action"><ng-content select="[barAction]" /></span>
   `,
   styles: `
     :host {
@@ -53,9 +56,13 @@ import { Icon } from '../../common/ui/icon';
       font-size: 0.875rem;
       font-variant-numeric: tabular-nums;
     }
-    .other-parts {
+    .buttons {
       display: flex;
-      justify-content: end;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .action {
+      justify-self: end;
     }
     .play {
       display: grid;

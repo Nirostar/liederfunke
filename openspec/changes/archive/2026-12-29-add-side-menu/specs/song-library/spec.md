@@ -9,13 +9,17 @@ The app SHALL have a side menu with all songs in folders, one for each category,
 - **WHEN** a person unfolds a category in the menu and chooses a song
 - **THEN** the song opens
 
+#### Scenario: Opening another folder
+- **WHEN** a person unfolds a category while another one is unfolded
+- **THEN** the other one folds, and the chosen one stays in sight
+
 #### Scenario: Going back to all songs
 - **WHEN** a person chooses all songs in the menu
 - **THEN** the search is empty, no category is chosen, and the list shows all songs from the top
 
 #### Scenario: Wide screen
 - **WHEN** a person opens the list or a song on a screen that is at least 60 rem wide
-- **THEN** the menu stays visible beside it, and its unfolded folders and its place stay the same while the person goes from song to song
+- **THEN** the menu stays visible beside it, and its unfolded folder and its place stay the same while the person goes from song to song
 
 #### Scenario: Searching on a wide screen
 - **WHEN** a person types into the search of the menu on a wide screen

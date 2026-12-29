@@ -18,7 +18,7 @@ export interface Folder {
   readonly songs: readonly Song[];
 }
 
-/** Folders of songs, followed by the songs outside of them. */
+/** Folders of songs, of which one can be open at a time, followed by the songs outside of them. */
 @Component({
   selector: 'app-song-tree',
   imports: [Icon, NgTemplateOutlet, RouterLink],
@@ -28,8 +28,8 @@ export interface Folder {
       @for (folder of folders(); track folder.name) {
         <details
           #details
-          [open]="unfolded().has(folder.name)"
-          (toggle)="remember(folder.name, details.open)"
+          [open]="unfolded() === folder.name"
+          (toggle)="remember(folder.name, details)"
         >
           <summary><app-icon name="unfold" />{{ folder.name }}</summary>
           <ng-container
@@ -126,29 +126,29 @@ export class SongTree {
   readonly folders = input<readonly Folder[]>([]);
   readonly songs = input.required<readonly Song[]>();
   readonly openSong = input.required<string | null>();
-  protected readonly unfolded = signal<ReadonlySet<string>>(new Set());
+  protected readonly unfolded = signal<string | null>(null);
 
   constructor() {
     const host: HTMLElement = inject(ElementRef).nativeElement;
     afterRenderEffect(() => {
       const id = this.openSong();
       const containing = this.folders().filter(({ songs }) => songs.some((song) => song.id === id));
-      const isVisible = untracked(() => containing.some(({ name }) => this.unfolded().has(name)));
+      const isVisible = untracked(() => containing.some(({ name }) => name === this.unfolded()));
       if (!containing.length || isVisible) return;
-      this.remember(containing[0].name, true);
+      this.unfolded.set(containing[0].name);
       requestAnimationFrame(() =>
         host.querySelector('[open] [aria-current]')?.scrollIntoView({ block: 'nearest' }),
       );
     });
   }
 
-  protected remember(folder: string, isOpen: boolean): void {
-    this.unfolded.update((names) => {
-      if (names.has(folder) === isOpen) return names;
-      const changed = new Set(names);
-      if (isOpen) changed.add(folder);
-      else changed.delete(folder);
-      return changed;
-    });
+  protected remember(folder: string, details: HTMLDetailsElement): void {
+    if (!details.open) {
+      this.unfolded.update((unfolded) => (unfolded === folder ? null : unfolded));
+    } else if (this.unfolded() !== folder) {
+      this.unfolded.set(folder);
+      // The folder that closes above this one may pull it out of sight.
+      requestAnimationFrame(() => details.firstElementChild!.scrollIntoView({ block: 'nearest' }));
+    }
   }
 }

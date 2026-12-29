@@ -75,3 +75,41 @@ test('nothing of the song covers the returned player', async ({ page }) => {
   });
   expect(covered).toEqual([]);
 });
+
+test('the header fits a narrow screen in every language', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const language of ['en', 'de']) {
+    await page.addInitScript(
+      (chosen) => localStorage.setItem('liederfunke.language', JSON.stringify(chosen)),
+      language,
+    );
+    await page.goto('/songs/stille-nacht');
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    const targets = page.locator('app-song-page > header').locator('a, button:visible, label');
+    await expect(targets).toHaveCount(6);
+    const boxes = await targets.evaluateAll((all) =>
+      all.map((target) => target.getBoundingClientRect()).map(({ x, right }) => ({ x, right })),
+    );
+    expect(boxes[0].x).toBeGreaterThanOrEqual(0);
+    expect(boxes.at(-1)!.right).toBeLessThanOrEqual(320);
+    for (const [index, { x }] of boxes.entries())
+      if (index) expect(x).toBeGreaterThanOrEqual(boxes[index - 1].right - 1);
+  }
+});
+
+test('the controls of the player fit a narrow screen beside each other', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/songs/stille-nacht');
+  const names = ['Previous verse', 'Play', 'Next verse', 'Key and tempo'];
+  const boxes = [];
+  for (const name of names)
+    boxes.push((await player(page).getByRole('button', { name, exact: true }).boundingBox())!);
+  for (const [index, box] of boxes.entries()) {
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    const previous = boxes[index - 1];
+    if (previous) expect(box.x).toBeGreaterThanOrEqual(previous.x + previous.width);
+  }
+  expect(boxes.at(-1)!.x + boxes.at(-1)!.width).toBeLessThanOrEqual(320);
+  const [, play] = boxes;
+  expect(Math.abs(play.x + play.width / 2 - 160)).toBeLessThan(1);
+});

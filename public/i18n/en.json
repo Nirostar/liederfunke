@@ -46,17 +46,18 @@
     "previousVerse": "Previous verse",
     "nextVerse": "Next verse"
   },
+  "size": {
+    "smaller": "Smaller",
+    "larger": "Larger"
+  },
   "adjust": {
-    "open": "Key, tempo and size",
+    "open": "Key and tempo",
     "title": "Adjust song",
     "key": "Key",
     "major": "{{note}} major",
     "minor": "{{note}} minor",
     "lower": "Lower the key",
     "raise": "Raise the key",
-    "size": "Size",
-    "smaller": "Smaller",
-    "larger": "Larger",
     "tempo": "Tempo",
     "melody": "Play the melody",
     "prelude": "Play a prelude",

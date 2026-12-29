@@ -48,7 +48,7 @@ export interface Segment<T> {
       display: grid;
       place-items: center;
       min-block-size: 2.75rem;
-      padding-inline: 1rem;
+      padding-inline: var(--segment-padding, 1rem);
       border-radius: 0.625rem;
       cursor: pointer;
     }

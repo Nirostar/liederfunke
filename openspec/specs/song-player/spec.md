@@ -162,3 +162,10 @@ The app SHALL show the player at the top of the song. It SHALL hide the player w
 #### Scenario: Scrolling along with the music
 - **WHEN** the app scrolls to the line that is being played
 - **THEN** the player stays as it was
+
+### Requirement: Settings of the open song
+The player SHALL have a button for the settings of the open song, such as key and tempo. People who follow a leader SHALL not have it, because the leader decides about them.
+
+#### Scenario: Changing the key
+- **WHEN** a person opens the settings in the player and raises the key
+- **THEN** the notes, the chords and the sound follow

@@ -14,21 +14,23 @@
   @if (song()) {
     <app-view-choice />
     <div class="buttons">
+      <app-size-buttons />
       <app-session-button (leaving)="sharedPlayback.showPauseToFollowers()" />
-      <button
-        type="button"
-        class="icon-button"
-        [attr.aria-label]="'adjust.open' | transloco"
-        (click)="adjustSheet.open()"
-      >
-        <app-icon name="settings" />
-      </button>
     </div>
   }
 </header>
 
 @if (song() && !follows()) {
-  <app-player-bar [offline]="leadsWithoutConnection()" />
+  <app-player-bar [offline]="leadsWithoutConnection()">
+    <button
+      type="button"
+      class="icon-button"
+      [attr.aria-label]="'adjust.open' | transloco"
+      (click)="adjustSheet.open()"
+    >
+      <app-icon name="settings" />
+    </button>
+  </app-player-bar>
 }
 <main>
   @if (song(); as song) {
@@ -51,4 +53,4 @@
 @if (song() && follows()) {
   <app-follower-bar><app-part-name /></app-follower-bar>
 }
-<app-adjust-sheet #adjustSheet [opened]="opened" [follows]="follows()" />
+<app-adjust-sheet #adjustSheet [opened]="opened" />
