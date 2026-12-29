@@ -1,5 +1,17 @@
 <header>
   <div class="title-row">
+    @if (!follows()) {
+      <button
+        type="button"
+        class="icon-button"
+        aria-haspopup="dialog"
+        [attr.aria-expanded]="isMenuOpen()"
+        [attr.aria-label]="'menu.open' | transloco"
+        (click)="menu()?.open()"
+      >
+        <app-icon name="menu" />
+      </button>
+    }
     <h1>{{ 'library.title' | transloco }}</h1>
     <app-session-button />
     <button
@@ -25,4 +37,10 @@
   }
 </main>
 
+@if (!follows()) {
+  <app-side-panel #menu [label]="'menu.open' | transloco" (opened)="newerRelease.check()">
+    <app-library-menu (listed)="showList()" />
+    <app-version-note />
+  </app-side-panel>
+}
 <app-settings-sheet #settingsSheet />

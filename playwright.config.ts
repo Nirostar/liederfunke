@@ -29,7 +29,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'node server/server.mjs',
-    env: { PORT: `${PORT}`, PUBLIC_URL: 'https://songs.example.org/' },
+    env: { PORT: `${PORT}`, PUBLIC_URL: 'https://songs.example.org/', UPDATE_CHECK: 'off' },
     port: PORT,
     reuseExistingServer: !process.env['CI'],
   },

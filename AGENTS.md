@@ -18,6 +18,7 @@ If `AGENTS.local.md` exists, read it too. It holds private notes about this comp
 | `src/app/song-player/`  | Playback and sound (`player.ts`), positions (`moment.ts`), prelude, last refrain, player bar                                                                                   |
 | `src/app/sessions/`     | Sessions with a leader: connection, clock, role, address, invitation. Server side in `server/sessions.mjs`                                                                     |
 | `src/app/localization/` | Languages of the interface                                                                                                                                                     |
+| `src/app/app-version/`  | Version of the app and hint at a newer one. Server side in `server/newer-release.mjs`                                                                                          |
 | `src/app/common/`       | Shared by several slices: songs and their parsing (`songs/`), which words belong to which verse and pass (`music/sung-words.ts`), stored settings, reusable components (`ui/`) |
 | `public/i18n/`          | Translations                                                                                                                                                                   |
 | `public/soundfont/`     | Instrument samples, created by `tools/soundfont_samples.py`                                                                                                                    |
@@ -69,7 +70,7 @@ On Windows, use `.\docker.cmd` instead of `docker`. It passes the arguments to `
 - Prefer clear names to comments. Comment only what the code cannot say, such as an external constraint.
 - Every interface text goes into all files in `public/i18n/`. A test compares the keys.
 - Mobile first: check 320 pixels width, touch targets of at least 44 pixels, light and dark.
-- The app never contacts third parties. Everything must work offline after the first visit.
+- The app never contacts third parties. Only the server asks GitHub for new versions, and operators can turn that off. Everything must work offline after the first visit.
 - Only songs in the public domain may be committed. That covers melody, words and arrangement. Never invent notes, chords or lyrics.
 
 ## Things that are easy to get wrong

@@ -23,6 +23,7 @@ before(async () => {
   server = await createSongbookServer({
     appFolder: join(root, 'app'),
     songFolder: join(root, 'songs'),
+    findNewerRelease: async () => '9.0.0',
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   base = `http://127.0.0.1:${server.address().port}`;
@@ -79,6 +80,16 @@ test('shows added songs without a restart and answers unchanged songs with 304',
 test('serves the app for page addresses and caches hashed files', async () => {
   assert.match(await (await fetch(`${base}/songs/first-song`)).text(), /<title>app/);
   assert.match((await fetch(`${base}/main-ABCDEF12.js`)).headers.get('cache-control'), /immutable/);
+});
+
+test('names a newer release, or none when the search is off', async () => {
+  const releaseOf = async (address) => (await fetch(`${address}/newer-release.json`)).json();
+  assert.deepEqual(await releaseOf(base), { version: '9.0.0' });
+  const quiet = await createSongbookServer({ appFolder: join(root, 'app'), songFolder: root });
+  await new Promise((done) => quiet.listen(0, '127.0.0.1', done));
+  assert.deepEqual(await releaseOf(`http://127.0.0.1:${quiet.address().port}`), { version: null });
+  quiet.closeAllConnections();
+  quiet.close();
 });
 
 test('does not reveal other files', async () => {
