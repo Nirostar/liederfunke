@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.2.0](https://github.com/Nirostar/liederfunke/compare/v0.1.0...v0.2.0) (2026-12-29)
+
+
+### Features
+
+* Add a side menu with categories, the version and a hint at newer ones ([0fca4a1](https://github.com/Nirostar/liederfunke/commit/0fca4a17fe728893e162a66dd54635b9eb241b02))
+* Ask for the folder when installing the songbook on a server ([ee13e79](https://github.com/Nirostar/liederfunke/commit/ee13e7987a8744bcec62fab17abb661d88783f95))
+* Browse songs in the side menu only and return to the last session from there ([3427849](https://github.com/Nirostar/liederfunke/commit/34278498944957ec64a5999d231331dafe496495))
+* Change the size with two buttons at the top and the song in the player ([d799723](https://github.com/Nirostar/liederfunke/commit/d7997238ca3a434598c2378dd1667728259d07f7))
+* Install the songbook on a server with one command and update it automatically ([70c7e62](https://github.com/Nirostar/liederfunke/commit/70c7e629bf5ab5e47d831a864b0892150129662e))
+* Keep the side menu open on wide screens ([396d73e](https://github.com/Nirostar/liederfunke/commit/396d73e9a58a9a68224f6542b4ca27cbc354ba60))
+* Open songs from folders in the side menu and search there on wide screens ([13894ee](https://github.com/Nirostar/liederfunke/commit/13894eeafd84a710ae8738497c0ff12dc98b77d5))
+* Open the menu with its search and the settings on every page, also for followers ([69ebe08](https://github.com/Nirostar/liederfunke/commit/69ebe08b954614e34a451ebcb64ebcf52c23b30f))
+* Start with a home page for searching, singing together and the songs opened last ([6cbd0c5](https://github.com/Nirostar/liederfunke/commit/6cbd0c5530254ab976d895ee45a0e72f9d813dda))
+* Use port 7464 on servers, which spells "SING" on the keypad of a phone ([2538e07](https://github.com/Nirostar/liederfunke/commit/2538e07adde6aca87014fbedace5d46c3cf73d58))
+
+
+### Bug Fixes
+
+* Keep the sung line of followers above the bar at the bottom ([9925652](https://github.com/Nirostar/liederfunke/commit/99256521a4149552de8273d12317c99775d6e24f))
+
 ## 0.1.0 (2026-12-29)
 
 
