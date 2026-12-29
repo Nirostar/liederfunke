@@ -43,11 +43,15 @@ Every version SHALL list its features and fixes, taken from the commit messages,
 - **THEN** the changelog does not list it
 
 ### Requirement: Published image
-The image SHALL be available for amd64 and arm64 under its full version, its minor version and `latest`, and SHALL contain no other songs than those in the public repository.
+The image SHALL be available for amd64 and arm64 under its full version, its minor version, `latest` and, from `1.0.0` on, its major version, and SHALL contain no other songs than those in the public repository.
 
 #### Scenario: Raspberry Pi
 - **WHEN** an operator starts the image on a computer with arm64
 - **THEN** the app runs
+
+#### Scenario: Tag of the major version
+- **WHEN** version `1.3.0` is published
+- **THEN** the tag `1` refers to it, and version `2.0.0` does not change that tag
 
 #### Scenario: Songs in the image
 - **WHEN** the image is started without a song folder

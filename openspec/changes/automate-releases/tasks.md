@@ -18,11 +18,11 @@
 
 - [ ] 3.1 Set up release-please; verify with a dry run that it proposes version `0.1.0` and a changelog with the features so far
 - [ ] 3.2 Create the release pull request, the tag and the GitHub release; verify that CI runs on the pull request, and with version `0.1.0`
-- [ ] 3.3 Publish the tested image for amd64 and arm64 with its three tags; verify by starting both, and that only the example songs are offered
+- [ ] 3.3 Publish the tested image for amd64 and arm64 with its tags; verify the tags for `0.1.0` and, in a dry run, for `1.0.0`, by starting both images, and that only the example songs are offered
 
 ## 4. Servers
 
 - [ ] 4.1 Add a compose file for the published image with registry and version in `.env`; verify with a fixed version
 - [ ] 4.2 Write the update script; verify a new version, nothing new, an unreachable registry, a version that does not start, and the night after it
 - [ ] 4.3 Add the systemd timer; verify on a server that it runs at night and that a failed update is visible
-- [ ] 4.4 Explain installation, updates, Harbor and the missing login in the README; verify by following it on an empty server
+- [ ] 4.4 Explain installation, updates, the recommended version setting, Harbor and the missing login in the README; verify by following it on an empty server

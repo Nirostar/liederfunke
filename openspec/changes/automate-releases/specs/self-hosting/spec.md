@@ -9,6 +9,10 @@ An operator SHALL be able to run the songbook with a compose file and the publis
 - **WHEN** the operator has set `LIEDERFUNKE_VERSION` to `0.2.0` and `0.3.0` is published
 - **THEN** the server keeps running `0.2.0`
 
+#### Scenario: Major version
+- **WHEN** the operator has set `LIEDERFUNKE_VERSION` to `1` and `2.0.0` is published
+- **THEN** the server stays on the newest version that begins with `1`
+
 #### Scenario: Internal registry
 - **WHEN** the operator has set the address of an internal registry
 - **THEN** the server fetches the image only from there
