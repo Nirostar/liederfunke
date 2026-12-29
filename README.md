@@ -17,7 +17,7 @@ Status: early development. The [roadmap](docs/roadmap.md) shows what comes next.
 docker compose up --build
 ```
 
-Then open <http://localhost:8080>. On Windows with Rancher Desktop, use `.\docker.cmd compose up --build`.
+Then open <http://localhost:8080>. On Windows, `.\docker.cmd compose up --build` uses Docker or Rancher Desktop, whichever is running.
 
 ### Your own songs
 

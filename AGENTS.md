@@ -42,7 +42,7 @@ If `AGENTS.local.md` exists, read it too. It holds private notes about this comp
 | `npm run specs`                   | Validate the specs                                                                                    |
 | `npm run format`                  | Format the code                                                                                       |
 
-On a Windows PC without a Docker daemon, use `.\docker.cmd` instead of `docker`. It passes the arguments to `nerdctl` of Rancher Desktop.
+On Windows, use `.\docker.cmd` instead of `docker`. It passes the arguments to `docker` if its daemon is running, and otherwise to `nerdctl` of Rancher Desktop.
 
 ## Rules
 
