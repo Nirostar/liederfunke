@@ -165,12 +165,8 @@ test('followers see song, place and key of the leader without sound', async ({ n
   for (const name of ['Play', 'Next verse', 'Previous verse'])
     await expect(button(follower, name)).toHaveCount(0);
   await expect(position(follower)).toHaveCount(0);
-  await button(follower, 'Key, tempo and size').click();
   await expect(button(follower, 'Larger')).toBeVisible();
-  for (const name of ['Raise the key', 'Lower the key'])
-    await expect(button(follower, name)).toHaveCount(0);
-  await expect(follower.getByRole('checkbox')).toHaveCount(0);
-  await button(follower, 'Done').click();
+  await expect(button(follower, 'Key and tempo')).toHaveCount(0);
 
   await play(leader);
   await expect(sounding(follower)).toHaveCount(1);
@@ -185,7 +181,7 @@ test('followers see song, place and key of the leader without sound', async ({ n
 
   await follower.getByText('Lyrics', { exact: true }).click();
   await expect(follower.locator('.chord').first()).toHaveText('D');
-  await button(leader, 'Key, tempo and size').click();
+  await button(leader, 'Key and tempo').click();
   await button(leader, 'Raise the key').click();
   await expect(follower.locator('.chord').first()).toHaveText('E♭');
   await button(leader, 'Done').click();

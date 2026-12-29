@@ -6,13 +6,12 @@ import { useSongPrelude } from './song-prelude';
 test.beforeEach(({ page }) => useSongPrelude(page, 'NONE'));
 
 async function enlargeToMaximum(page: Page) {
-  await page.getByRole('button', { name: 'Key, tempo and size' }).click();
+  const larger = page.getByRole('button', { name: 'Larger' });
   for (let size = 110; size <= 200; size += 10) {
-    await page.getByRole('button', { name: 'Larger' }).click();
-    await expect(page.getByText(`${size} %`)).toBeVisible();
+    await larger.click();
+    await expect(page.getByText(`${size} %`, { exact: true })).toBeAttached();
   }
-  await expect(page.getByRole('button', { name: 'Larger' })).toBeDisabled();
-  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(larger).toBeDisabled();
 }
 
 const sidewaysOverflow = (page: Page) =>

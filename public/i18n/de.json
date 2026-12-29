@@ -46,17 +46,18 @@
     "previousVerse": "Vorherige Strophe",
     "nextVerse": "Nächste Strophe"
   },
+  "size": {
+    "smaller": "Kleiner",
+    "larger": "Größer"
+  },
   "adjust": {
-    "open": "Tonart, Tempo und Größe",
+    "open": "Tonart und Tempo",
     "title": "Lied anpassen",
     "key": "Tonart",
     "major": "{{note}}-Dur",
     "minor": "{{note}}-Moll",
     "lower": "Tiefer",
     "raise": "Höher",
-    "size": "Größe",
-    "smaller": "Kleiner",
-    "larger": "Größer",
     "tempo": "Tempo",
     "melody": "Melodie mitspielen",
     "prelude": "Vorspiel spielen",

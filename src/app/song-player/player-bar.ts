@@ -17,6 +17,7 @@ import { isScrollingAlong } from '../common/ui/scroll-into-reading-area';
 /** Pixels that a finger may tremble. */
 const TOLERATED_MOVEMENT = 6;
 
+/** The player at the top of a song. The content is a button for its settings. */
 @Component({
   selector: 'app-player-bar',
   imports: [PartName, PlayerControls, PositionSliders, TranslocoPipe],
@@ -54,6 +55,7 @@ const TOLERATED_MOVEMENT = 6;
         (partChosen)="player.goToVerse($event)"
       >
         <app-part-name />
+        <ng-container ngProjectAs="[barAction]"><ng-content /></ng-container>
       </app-player-controls>
     </section>
   `,

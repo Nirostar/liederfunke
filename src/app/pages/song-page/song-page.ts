@@ -19,6 +19,7 @@ import { PartName } from '../../song-player/part-name';
 import { Player } from '../../song-player/player';
 import { PlayerBar } from '../../song-player/player-bar';
 import { keepScreenOnWhileOpen } from '../../song-viewer/screen-wake-lock';
+import { SizeButtons } from '../../song-viewer/size-buttons';
 import { SongViewer } from '../../song-viewer/song-viewer';
 import { ViewChoice } from '../../song-viewer/view-choice';
 import { Menu } from '../menu/menu';
@@ -38,6 +39,7 @@ import { SharedPlayback } from './shared-playback';
     PlayerBar,
     RouterLink,
     SessionButton,
+    SizeButtons,
     SongViewer,
     TranslocoPipe,
     ViewChoice,

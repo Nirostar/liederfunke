@@ -68,7 +68,7 @@ test('plays no prelude when starting within the song', async ({ page }) => {
 
 test('continues with the prelude when the tempo changes', async ({ page }) => {
   await startPrelude(page);
-  await button(page, 'Key, tempo and size').click();
+  await button(page, 'Key and tempo').click();
   await page.getByRole('slider', { name: 'Tempo' }).fill('150');
   await button(page, 'Done').click();
   await expect(prelude(page)).toBeVisible();
@@ -78,7 +78,7 @@ test('continues with the prelude when the tempo changes', async ({ page }) => {
 test('turns the prelude off until the song is closed', async ({ page }) => {
   const choice = page.getByRole('checkbox', { name: 'Play a prelude' });
   await page.goto('/songs/jingle-bells');
-  await button(page, 'Key, tempo and size').click();
+  await button(page, 'Key and tempo').click();
   await choice.uncheck();
   await button(page, 'Done').click();
   await button(page, 'Play').click();
@@ -87,7 +87,7 @@ test('turns the prelude off until the song is closed', async ({ page }) => {
 
   await page.getByRole('link', { name: 'Back to all songs' }).click();
   await page.getByRole('link', { name: /Jingle Bells/ }).click();
-  await button(page, 'Key, tempo and size').click();
+  await button(page, 'Key and tempo').click();
   await expect(choice).toBeChecked();
 });
 
@@ -106,7 +106,7 @@ test('plays no prelude when the song file asks for none', async ({ page }) => {
   await button(page, 'Play').click();
   await expect(sounding(page)).toHaveCount(1, { timeout: 15_000 });
   await expect(prelude(page)).toBeHidden();
-  await button(page, 'Key, tempo and size').click();
+  await button(page, 'Key and tempo').click();
   await expect(page.getByRole('checkbox', { name: 'Play the melody' })).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Play a prelude' })).toHaveCount(0);
 });

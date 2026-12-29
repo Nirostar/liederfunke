@@ -62,6 +62,28 @@ for (const colorScheme of ['light', 'dark'] as const)
     await page.screenshot({ path: testInfo.outputPath('song.png') });
   });
 
+test('folds the other folder when one is opened, and keeps the opened one in sight', async ({
+  page,
+}) => {
+  const songs = ['First', 'Second'].flatMap((category) =>
+    Array.from({ length: 30 }, (_, index) => ({
+      id: `${category}-${index}`,
+      abc: `X:1\nT:${category} ${index}\n% category: ${category} folder\nK:C\nC4|]\nw:la\n`,
+    })),
+  );
+  await page.route('**/songs.json', (route) => route.fulfill({ json: songs }));
+  await page.goto('/');
+  const folder = (name: string) => menu(page).locator('summary', { hasText: name });
+  await folder('First').click();
+  await expect(menu(page).getByRole('listitem')).toHaveCount(30);
+  await folder('Second').click();
+  await expect(menu(page).locator('details[open] > summary')).toHaveText(['Second folder']);
+  await expect(folder('Second')).toBeInViewport({ ratio: 1 });
+  await expect(menu(page).getByRole('link', { name: 'Second 0' })).toBeInViewport({ ratio: 1 });
+  await folder('Second').click();
+  await expect(menu(page).locator('details[open]')).toHaveCount(0);
+});
+
 test('unfolds the folder of a song that is opened by its address', async ({ page }) => {
   await page.goto('/songs/campfire');
   await expect(menu(page).locator('details[open] > summary')).toHaveText('Kinderlieder');
@@ -124,7 +146,7 @@ test.describe('with the example songs', () => {
 
   test('stops the music and resets the key when another song is opened', async ({ page }) => {
     await page.goto('/songs/jingle-bells');
-    await page.getByRole('button', { name: 'Key, tempo and size' }).click();
+    await page.getByRole('button', { name: 'Key and tempo' }).click();
     await page.getByRole('button', { name: 'Raise the key' }).click();
     await page.getByRole('button', { name: 'Done' }).click();
     await page.getByRole('button', { name: 'Play', exact: true }).click();
@@ -135,7 +157,7 @@ test.describe('with the example songs', () => {
       .click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stille Nacht, Heilige Nacht');
     await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Key, tempo and size' }).click();
+    await page.getByRole('button', { name: 'Key and tempo' }).click();
     await expect(page.getByRole('button', { name: 'Original key and tempo' })).toBeDisabled();
   });
 });
