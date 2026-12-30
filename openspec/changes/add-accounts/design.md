@@ -1,0 +1,90 @@
+# Design
+
+## Context
+
+- The server has no login, stores nothing, and sends all songs to every phone in one file, `songs.json`. The service worker keeps it for use without reception.
+- A session carries only the address of the song. Every phone takes the song itself from its own collection.
+- Whoever has the leader link can lead, also without being known to the server.
+- Servers update themselves within minutes and return to the previous version if the new one does not start.
+- The owner wants no dependency on another service. OpenID Connect may be an addition.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Songs that are not public never reach a phone that may not have them, not even hidden.
+- Joining a session stays as easy as scanning a QR code.
+- An operator needs one setting and one link to get started.
+- Signing in once lasts from one Christmas to the next.
+
+**Non-Goals:**
+- Protection against people who may see a song and pass it on.
+- Groups, or rights for single songs. There are only "public" and "signed in".
+
+## Decisions
+
+**Better Auth inside the server.** It is a library under the MIT licence that handles passwords, sign-in sessions, protection against foreign pages and limits on attempts, and later OpenID Connect and passkeys. Alternatives:
+- *A provider in its own container*, such as Pocket ID or Authelia: a second service to run, back up and update, and the songbook would not work without it.
+- *Our own code on top of Node*: fewer dependencies, but mistakes in this area are easy to make and hard to notice.
+
+A trial outside the repository with version 1.7.32 and the SQLite of Node confirmed: creating an account on the server, refusing open registration, signing in with a user name, reset links without e-mail, the end of old sign-ins after a reset, and refusing requests from foreign pages. It added 21 packages with 20 MB, none of which have to be compiled, and contacted nobody except the configured provider. Its usage statistics are off by default and are also turned off explicitly.
+
+**The SQLite of Node.** `node:sqlite` needs no further package and nothing that depends on the platform. Node calls it a release candidate, so its interface can still change slightly. The alternative `better-sqlite3` is stable, but contains compiled code for each platform.
+
+**Accounts are off by default.** `ACCOUNTS=on` turns them on. Otherwise an automatic update would suddenly hide songs that nobody has marked. With accounts off, the visibility has no effect and all songs are open, as today. Turning accounts off again therefore opens all songs, and the README warns about that.
+
+**Accounts need `PUBLIC_URL`.** Sign-in cookies, invitations and OpenID Connect all depend on one fixed address. With `ACCOUNTS=on` and without this address, or without a data folder that can be written to, the server does not start and says why. Under other addresses the app works as for guests. Without HTTPS, passwords can be read in the network, so the server warns about an `http://` address, but still permits it for trials.
+
+**Links instead of e-mails.** One mechanism serves three cases:
+
+| Link             | Made by                                    | Valid for       | Effect                                 |
+| ---------------- | ------------------------------------------ | --------------- | -------------------------------------- |
+| First account    | The server, in its log, while none exists  | Until it is used | Creates an administrator              |
+| Invitation       | An administrator                           | 7 days, once    | The person chooses name and password   |
+| New password     | An administrator                           | 1 day, once     | Replaces the password, ends all sign-ins |
+
+A link is shown as text and as a QR code, with the component that sessions already use. Its secret stands behind `#`, so it does not appear in the logs of a reverse proxy. The database only contains a hash of it. A command in the container makes a link for a new password if the last administrator is locked out.
+
+Better Auth insists on an e-mail address for each account. The server fills it with a made-up one below `.invalid`, which is never shown and can never receive anything.
+
+**Two roles.** Administrators invite and block people, make links for new passwords, and appoint other administrators. All other people only sign in. The last administrator cannot be removed or blocked.
+
+**Signed in for 400 days after the last use.** Browsers do not keep cookies longer. A shorter time would sign people out between two Christmases, possibly just when they have no reception. An administrator can block an account at any time, and a new password ends all sign-ins.
+
+**`songs.json` depends on the person.** The address stays, and the server leaves out what the person may not see. The response is marked as `private`, so that no proxy keeps it for others. A song without the comment is not public, because a forgotten comment must not publish a protected song.
+
+**`% visibility: PUBLIC` or `PRIVATE`.** The words are written like `LAST_LINE` and `NONE`. The song check demands one of them, so that nobody wonders why a song is missing. The example songs are all `PUBLIC`.
+
+**The server sends the song to the guests of a session.** When the leader opens a song that is not public, the server sends its text through the connection of the session, before the state. It goes only to phones that are not signed in, is kept only in memory there, and disappears when the person leaves the session. A separate address for songs of a session was the alternative, but the service worker or a proxy could keep its answers.
+
+**Only signed-in leaders can share songs that are not public.** Otherwise a guest could start a session and name songs until the server hands them out. The server knows from the cookie of the connection who leads. A guest who takes over the lead can go on playing the song that is already open and choose public songs. For any other song, the server ignores the change and tells the leader. After a restart of the server, only a signed-in leader can bring back a song that is not public.
+
+**OpenID Connect is a second door to the same account.** `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and `OIDC_NAME` add a button to the sign-in page and to invitations. An invitation is still needed, because many providers let anybody register. People who already have an account can connect it after signing in. If the provider cannot be reached, signing in with a password still works.
+
+**No library for accounts in the app.** The few requests go through `fetch`. The service worker must leave addresses below `/api/` alone, because it would otherwise answer the return from the provider with the app.
+
+**One folder for data.** The image has `/data`, and `deploy/compose.yaml` puts a named volume there, because the container does not run as root and could not write to a new folder of the host. It holds the database and the secret for the cookies, which the server creates at the first start. Before a new version changes the database, the server copies the file. Changes only add to the database, so that the previous version still starts after a failed update.
+
+**Where things go in the app.** A slice `accounts` holds signing in, invitations and the state "who am I". The pages combine it with the songs: after signing in or out, they have the song collection loaded again. The song of a session comes from `sessions` and is passed on by the page as well.
+
+## Risks / Trade-offs
+
+- [The phone still has songs after an account was blocked] → It loses them at the next contact with the server. Without reception that cannot be prevented.
+- [Slow reception right after signing out] → The service worker could answer with the old songs, so signing out deletes the saved copy first.
+- [A sign-in ends while the app is used] → The app says so and offers to sign in, instead of silently showing fewer songs.
+- [Somebody tries many passwords] → Better Auth limits attempts for each address. Behind a reverse proxy it needs the real address of the person, which is only trusted if the operator names the proxy. A test covers both cases.
+- [Mistakes in Better Auth] → Dependabot reports new versions. The version is pinned by the lock file.
+- [The data volume is lost] → All accounts are gone, but no songs. The README describes a backup and the way back to a first account.
+- [Guests can copy the song of a session] → Accepted. They also see it on the screen.
+
+## Migration Plan
+
+1. The update itself changes nothing, because accounts are off.
+2. The operator runs `install.sh` again, which brings the volume and the new settings.
+3. The operator marks public songs, sets `PUBLIC_URL` and `ACCOUNTS=on`, and restarts the server.
+4. The operator opens the link from the log, creates the first account and invites the others.
+
+To go back, the operator sets `ACCOUNTS=off`. All songs are then open again.
+
+## Open Questions
+
+- Should people be able to change their own name and password in the app, or is a link from an administrator enough for the beginning? The tasks assume that a link is enough.

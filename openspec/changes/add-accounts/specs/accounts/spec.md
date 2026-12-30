@@ -1,0 +1,116 @@
+# accounts Specification
+
+## ADDED Requirements
+
+### Requirement: Accounts without another service
+The songbook SHALL manage accounts with a user name and a password by itself. It SHALL need neither e-mail nor another service for this. The operator SHALL turn accounts on, and they SHALL be off otherwise.
+
+#### Scenario: Accounts are off
+- **WHEN** the operator has not turned accounts on
+- **THEN** everybody sees all songs, and the app does not mention accounts
+
+#### Scenario: Server without internet
+- **WHEN** only the songbook server can be reached
+- **THEN** people can be invited and can sign in
+
+### Requirement: First account
+The server SHALL write a link for creating the first administrator to its log as long as there is no account.
+
+#### Scenario: First start with accounts
+- **WHEN** the operator opens the link from the log and chooses a user name and a password
+- **THEN** the operator is signed in as administrator, and the link no longer works
+
+#### Scenario: Administrator is locked out
+- **WHEN** the last administrator has forgotten the password and the operator runs the command for this on the server
+- **THEN** the command shows a link for a new password
+
+### Requirement: Invitations
+Only administrators SHALL be able to invite people. The app SHALL show an invitation as a QR code and as a link to copy. An invitation SHALL work once and for 7 days.
+
+#### Scenario: Accepting an invitation
+- **WHEN** a person opens the invitation and chooses a user name and a password
+- **THEN** the person is signed in and sees all songs
+
+#### Scenario: User name is taken
+- **WHEN** the chosen user name already exists, regardless of upper and lower case
+- **THEN** the app says so, and the invitation can still be used
+
+#### Scenario: Invitation is no longer valid
+- **WHEN** a person opens an invitation that was used or has expired
+- **THEN** the app says so and does not create an account
+
+#### Scenario: Registration without an invitation
+- **WHEN** somebody asks the server for an account without an invitation
+- **THEN** the server refuses
+
+### Requirement: Signing in and out
+The app SHALL offer to sign in and out in the side menu. A person SHALL stay signed in on a device until 400 days after the last use.
+
+#### Scenario: Signing in
+- **WHEN** a person signs in with user name and password
+- **THEN** all songs appear without loading the page again, and the page that was open stays open
+
+#### Scenario: Wrong password
+- **WHEN** the user name or the password is wrong
+- **THEN** the app says that they do not match, without telling which of them is wrong
+
+#### Scenario: Many attempts
+- **WHEN** somebody tries many passwords in a short time
+- **THEN** the server refuses further attempts for a while, and other people can still sign in
+
+#### Scenario: Sign-in has ended
+- **WHEN** the server no longer accepts the sign-in of a device
+- **THEN** the app says so and offers to sign in again
+
+### Requirement: Managing people
+Administrators SHALL see all accounts, and SHALL be able to block and unblock them, appoint administrators and create a link for a new password. There SHALL always be an administrator who is not blocked.
+
+#### Scenario: Forgotten password
+- **WHEN** an administrator creates a link for a new password and the person uses it within a day
+- **THEN** the new password works, and the person is signed out on all other devices
+
+#### Scenario: Blocking a person
+- **WHEN** an administrator blocks an account
+- **THEN** its devices get only the public songs from the next contact with the server on
+
+#### Scenario: Last administrator
+- **WHEN** the only administrator who is not blocked tries to give up the role
+- **THEN** the app refuses and says why
+
+#### Scenario: Person without the role
+- **WHEN** a person who is not an administrator asks the server for the accounts
+- **THEN** the server refuses
+
+### Requirement: Visibility of songs
+With accounts, the server SHALL give all songs only to people who are signed in, and everybody else only the songs with `% visibility: PUBLIC`.
+
+#### Scenario: Visitor without an account
+- **WHEN** a person who is not signed in opens the app
+- **THEN** menu and search offer only the public songs, and the server has sent no others
+
+#### Scenario: Song without the comment
+- **WHEN** a song file does not state its visibility
+- **THEN** only people who are signed in see the song
+
+#### Scenario: Address of a song that is not public
+- **WHEN** a person who is not signed in opens the address of a song that is missing for them
+- **THEN** the app says that the song does not exist or needs an account, and offers to sign in
+
+### Requirement: Signing in through a provider
+The operator SHALL be able to add one provider for OpenID Connect. Signing in with a password SHALL keep working. An invitation SHALL be needed as well.
+
+#### Scenario: Accepting an invitation with the provider
+- **WHEN** a person opens an invitation and signs in at the provider
+- **THEN** the person has an account without a password for the songbook
+
+#### Scenario: Unknown person
+- **WHEN** somebody without an account and without an invitation signs in at the provider
+- **THEN** the app says that an invitation is needed, and no account is created
+
+#### Scenario: Connecting an existing account
+- **WHEN** a person who is signed in connects the account with the provider
+- **THEN** both ways lead to the same account
+
+#### Scenario: Provider cannot be reached
+- **WHEN** the provider is not available
+- **THEN** the server starts, and people can sign in with their password
