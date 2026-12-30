@@ -13,9 +13,13 @@ The server SHALL keep accounts in a data folder outside the song folder. Updates
 - **WHEN** a new version does not start and the previous one is started again
 - **THEN** the previous version works with the same accounts
 
-#### Scenario: Incomplete settings
-- **WHEN** accounts are turned on, but `PUBLIC_URL` is missing or the data folder cannot be written to
-- **THEN** the server does not start and says what is missing
+#### Scenario: No data folder
+- **WHEN** the data folder cannot be written to
+- **THEN** the server does not start and says what the operator has to do
+
+#### Scenario: Automatic update of a server without a data folder
+- **WHEN** a server that was installed before there were accounts updates itself
+- **THEN** the previous version keeps running, and the update is reported as failed
 
 ### Requirement: Check of the visibility
 The song check SHALL demand `PUBLIC` or `PRIVATE` as the visibility of every song.
