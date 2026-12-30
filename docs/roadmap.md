@@ -40,6 +40,15 @@ Choose songs and an order for an evening, swipe to the next song, also within a 
 - Render with FluidSynth and a General MIDI sound font. An earlier trial worked well with piano for the melody, guitar and bass, soft strings for quiet songs, and bells where the song is about bells. A synthetic clarinet was disliked.
 - A short prelude of a few bars helps singers to find the start.
 
+## Signing in with OpenID Connect
+
+Let people sign in through a service that the operator already has, such as Gitea. The change `add-accounts` must be finished first.
+
+- It is a second door to the same account. Passwords keep working, also when the provider cannot be reached.
+- An invitation is still needed, because many providers let anybody register.
+- People who already have an account can connect it after signing in.
+- Better Auth supports it. The service worker must not answer the return from the provider with the app.
+
 ## Import with local models
 
 Turn a photo or scan into ABC, with a person correcting the result next to the original. Candidates from research in 2026:

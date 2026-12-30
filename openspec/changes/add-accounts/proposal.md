@@ -10,12 +10,11 @@ Everybody who can reach the server can read all songs. A server with protected s
 - Let administrators invite people with a link or QR code. There is no open registration.
 - **BREAKING:** Show all songs only to people who are signed in. Everybody else sees the songs marked with `% visibility: PUBLIC`.
 - Let guests take part in a session without an account. They see the song that is being sung, also if it is not public, but not the rest of the collection.
-- Optionally offer signing in through a provider for OpenID Connect, such as a Gitea that is already there. Accounts with a password keep working next to it.
 - **BREAKING:** Keep accounts in a data folder that survives updates. Servers need a new volume for it.
 
 Accounts are always on, and there is no setting to turn them off. An operator who wants a songbook without signing in marks all songs as public.
 
-Out of scope: setlists, editing songs, different rights for single songs, passkeys, and sending e-mails.
+Out of scope: signing in through OpenID Connect, which is in the roadmap, setlists, editing songs, different rights for single songs, passkeys, and sending e-mails.
 
 ## Capabilities
 
