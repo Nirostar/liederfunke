@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { afterEach, test } from 'node:test';
 import WebSocket from 'ws';
-import { addSessions, readPublicUrl } from './sessions.mjs';
+import { addSessions, readPublicUrl } from '../src/sessions.mjs';
 
 const STATE = {
   song: 'stille-nacht',

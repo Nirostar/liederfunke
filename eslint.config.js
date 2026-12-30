@@ -7,7 +7,14 @@ import globals from 'globals';
 import typescript from 'typescript-eslint';
 
 export default defineConfig(
-  globalIgnores(['.angular/', 'dist/', 'local/', 'playwright-report/', 'public/', 'test-results/']),
+  globalIgnores([
+    'local/',
+    'web/.angular/',
+    'web/dist/',
+    'web/playwright-report/',
+    'web/public/',
+    'web/test-results/',
+  ]),
   { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   {
     files: ['**/*.{js,mjs}'],
@@ -22,7 +29,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/**/*.ts'],
+    files: ['web/src/**/*.ts'],
     extends: [angular.configs.tsRecommended],
     processor: angular.processInlineTemplates,
     rules: {
@@ -34,19 +41,19 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/**/*.html'],
+    files: ['web/src/**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
   },
   {
-    files: ['src/app/**/*.ts'],
+    files: ['web/src/app/**/*.ts'],
     plugins: { boundaries },
     settings: {
       'import/resolver': { node: { extensions: ['.ts'] } },
-      'boundaries/files': [{ category: 'app', pattern: 'src/app/*.ts' }],
+      'boundaries/files': [{ category: 'app', pattern: 'web/src/app/*.ts' }],
       'boundaries/elements': [
-        { type: 'common', pattern: 'src/app/common' },
-        { type: 'pages', pattern: 'src/app/pages' },
-        { type: 'slice', pattern: 'src/app/*', capture: ['name'] },
+        { type: 'common', pattern: 'web/src/app/common' },
+        { type: 'pages', pattern: 'web/src/app/pages' },
+        { type: 'slice', pattern: 'web/src/app/*', capture: ['name'] },
       ],
     },
     rules: {
@@ -78,7 +85,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['src/app/**/ui/*.ts'],
+    files: ['web/src/app/**/ui/*.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',

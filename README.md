@@ -17,7 +17,7 @@ Status: early development. The [roadmap](docs/roadmap.md) shows what comes next.
 docker compose up --build
 ```
 
-Then open <http://localhost:8080>. On Windows, `.\docker.cmd compose up --build` uses Docker or Rancher Desktop, whichever is running.
+Then open <http://localhost:8080>. On Windows, `.\tools\docker.cmd compose up --build` uses Docker or Rancher Desktop, whichever is running.
 
 ### On a server
 
@@ -149,10 +149,10 @@ Sessions need the server as well: run `npm run build` once and keep `npm run ser
 
 The project is specified with [OpenSpec](https://github.com/Fission-AI/OpenSpec) in `openspec/`. [AGENTS.md](AGENTS.md) describes the structure and the rules.
 
-**Add a language:** copy `public/i18n/en.json`, translate it, and add the language in `src/app/localization/languages.ts`.
+**Add a language:** copy `web/public/i18n/en.json`, translate it, and add the language in `web/src/app/localization/languages.ts`.
 
 **Add an example song:** only if melody, words and arrangement are in the public domain.
 
 ## Licence
 
-[MIT](LICENSE). The instrument samples come from FluidR3 GM by Frank Wen, also under the [MIT licence](public/soundfont/LICENSE.txt). The songs in `songs/` are in the public domain.
+[MIT](LICENSE). The instrument samples come from FluidR3 GM by Frank Wen, also under the [MIT licence](web/public/soundfont/LICENSE.txt). The songs in `songs/` are in the public domain.

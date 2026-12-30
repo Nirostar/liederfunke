@@ -45,7 +45,7 @@ export async function readSongs(folder) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const [folder = 'songs', target = 'public/songs.json'] = process.argv.slice(2);
+  const [folder = 'songs', target = 'web/public/songs.json'] = process.argv.slice(2);
   const songs = await readSongs(resolve(folder));
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, JSON.stringify(songs));

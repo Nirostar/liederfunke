@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { useCategories } from './categories';
 
-const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+const { version } = JSON.parse(readFileSync('../package.json', 'utf8'));
 const menu = (page: Page) => page.getByRole('dialog', { name: 'Menu' });
 const titles = (page: Page) => page.locator('.song-title');
 

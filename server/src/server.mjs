@@ -104,9 +104,9 @@ export async function createSongbookServer({
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 8080);
   const songFolder = resolve(process.env.SONGS_DIR ?? 'songs');
-  const appFolder = resolve(process.env.APP_DIR ?? 'dist/liederfunke/browser');
+  const appFolder = resolve(process.env.APP_DIR ?? 'web/dist/liederfunke/browser');
   const publicUrl = readPublicUrl(process.env.PUBLIC_URL);
-  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)));
+  const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url)));
   const findNewerRelease =
     process.env.UPDATE_CHECK === 'off' ? undefined : newerReleaseThan(version);
   const server = await createSongbookServer({ appFolder, songFolder, findNewerRelease });

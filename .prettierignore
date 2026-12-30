@@ -1,6 +1,6 @@
 dist
 .angular
-public/songs.json
+web/public/songs.json
 package-lock.json
 .claude
 .agents
@@ -10,4 +10,4 @@ test-results
 playwright-report
 AGENTS.local.md
 CHANGELOG.md
-.release-please-manifest.json
+.github/.release-please-manifest.json

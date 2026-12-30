@@ -3,7 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import abcjs from 'abcjs';
 import { problemsOf, readSounds } from './check-songs.mjs';
-import { readSongs } from './songs.mjs';
+import { readSongs } from '../server/src/songs.mjs';
 
 const keysOf = (value, prefix = '') =>
   typeof value === 'string'
@@ -13,9 +13,10 @@ const keysOf = (value, prefix = '') =>
         .sort();
 
 test('all languages contain the same texts', async () => {
-  const read = async (file) => keysOf(JSON.parse(await readFile(`public/i18n/${file}`, 'utf8')));
+  const read = async (file) =>
+    keysOf(JSON.parse(await readFile(`web/public/i18n/${file}`, 'utf8')));
   const english = await read('en.json');
-  for (const file of await readdir('public/i18n'))
+  for (const file of await readdir('web/public/i18n'))
     assert.deepEqual(await read(file), english, file);
 });
 

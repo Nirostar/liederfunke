@@ -2,9 +2,9 @@ import { readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import abcjs from 'abcjs';
-import { FINE, refrainOf, RETURN_TO_BEGINNING } from '../src/app/song-player/refrain.ts';
-import { readSungTune } from '../src/app/common/music/sung-words.ts';
-import { readSongs } from './songs.mjs';
+import { FINE, refrainOf, RETURN_TO_BEGINNING } from '../web/src/app/song-player/refrain.ts';
+import { readSungTune } from '../web/src/app/common/music/sung-words.ts';
+import { readSongs } from '../server/src/songs.mjs';
 
 const PIANO = 0;
 const NYLON_GUITAR = 24;
@@ -13,7 +13,7 @@ const SOUND_FOLDERS = {
   [PIANO]: 'acoustic_grand_piano-mp3',
   [NYLON_GUITAR]: 'acoustic_guitar_nylon-mp3',
 };
-const SOUNDFONT = fileURLToPath(new URL('../public/soundfont/', import.meta.url));
+const SOUNDFONT = fileURLToPath(new URL('../web/public/soundfont/', import.meta.url));
 const METADATA = {
   'T:': /^T: *\S/m,
   'C:': /^C: *\S/m,

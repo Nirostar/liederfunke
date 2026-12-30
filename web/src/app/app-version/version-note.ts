@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, isDevMode } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { version } from '../../../package.json';
+import { version } from '../../../../package.json';
 import { NewerRelease } from './newer-release';
 
 @Component({

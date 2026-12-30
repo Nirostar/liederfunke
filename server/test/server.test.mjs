@@ -4,8 +4,8 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { createSongbookServer } from './server.mjs';
-import { readSongs, songId } from './songs.mjs';
+import { createSongbookServer } from '../src/server.mjs';
+import { readSongs, songId } from '../src/songs.mjs';
 
 let root, server, base;
 

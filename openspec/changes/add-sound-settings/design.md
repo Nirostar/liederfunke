@@ -2,7 +2,7 @@
 
 ## Context
 
-abcjs builds the sound from the ABC text and the samples in `public/soundfont`. The options of `CreateSynth.init` were tried with "Stille Nacht":
+abcjs builds the sound from the ABC text and the samples in `web/public/soundfont`. The options of `CreateSynth.init` were tried with "Stille Nacht":
 
 - `program`, `chordprog` and `bassprog` choose the instruments.
 - `chordvol` and `bassvol` set the volume of chords and bass. There is no such option for the melody. `sequenceCallback` can change the volume of its notes before they are rendered; this was only read in the source, not tried.

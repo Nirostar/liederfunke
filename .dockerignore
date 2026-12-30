@@ -1,10 +1,10 @@
-.angular
+**/.angular
 .git
 .vscode
-dist
+web/dist
 local
-node_modules
-playwright-report
-public/songs.json
-test-results
+**/node_modules
+web/playwright-report
+web/public/songs.json
+web/test-results
 *.local.md

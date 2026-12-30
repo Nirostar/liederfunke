@@ -1,4 +1,4 @@
-// The song check in `server/` runs this file directly with Node, so it may import only types.
+// The song check in `tools/` runs this file directly with Node, so it may import only types.
 import type { TuneObject, VoiceItem } from 'abcjs';
 
 export const FINE = 'fine';
