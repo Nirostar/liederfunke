@@ -3,11 +3,11 @@
 ## ADDED Requirements
 
 ### Requirement: Accounts without another service
-The songbook SHALL manage accounts with a user name and a password by itself. It SHALL need neither e-mail nor another service for this. The operator SHALL turn accounts on, and they SHALL be off otherwise.
+The songbook SHALL manage accounts with a user name and a password by itself. It SHALL need neither e-mail nor another service for this. Accounts SHALL always be on.
 
-#### Scenario: Accounts are off
-- **WHEN** the operator has not turned accounts on
-- **THEN** everybody sees all songs, and the app does not mention accounts
+#### Scenario: Songbook for everybody
+- **WHEN** the operator has marked all songs as public
+- **THEN** everybody can use all songs without signing in
 
 #### Scenario: Server without internet
 - **WHEN** only the songbook server can be reached
@@ -16,7 +16,7 @@ The songbook SHALL manage accounts with a user name and a password by itself. It
 ### Requirement: First account
 The server SHALL write a link for creating the first administrator to its log as long as there is no account.
 
-#### Scenario: First start with accounts
+#### Scenario: First start
 - **WHEN** the operator opens the link from the log and chooses a user name and a password
 - **THEN** the operator is signed in as administrator, and the link no longer works
 
@@ -50,6 +50,10 @@ The app SHALL offer to sign in and out in the side menu. A person SHALL stay sig
 - **WHEN** a person signs in with user name and password
 - **THEN** all songs appear without loading the page again, and the page that was open stays open
 
+#### Scenario: Other address
+- **WHEN** a person wants to sign in under another address than the one the operator has set
+- **THEN** the app names the right address
+
 #### Scenario: Wrong password
 - **WHEN** the user name or the password is wrong
 - **THEN** the app says that they do not match, without telling which of them is wrong
@@ -82,7 +86,7 @@ Administrators SHALL see all accounts, and SHALL be able to block and unblock th
 - **THEN** the server refuses
 
 ### Requirement: Visibility of songs
-With accounts, the server SHALL give all songs only to people who are signed in, and everybody else only the songs with `% visibility: PUBLIC`.
+The server SHALL give all songs only to people who are signed in, and everybody else only the songs with `% visibility: PUBLIC`.
 
 #### Scenario: Visitor without an account
 - **WHEN** a person who is not signed in opens the app

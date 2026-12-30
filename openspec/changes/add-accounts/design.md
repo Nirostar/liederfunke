@@ -13,7 +13,7 @@
 **Goals:**
 - Songs that are not public never reach a phone that may not have them, not even hidden.
 - Joining a session stays as easy as scanning a QR code.
-- An operator needs one setting and one link to get started.
+- An operator needs one link to get started.
 - Signing in once lasts from one Christmas to the next.
 
 **Non-Goals:**
@@ -30,9 +30,11 @@ A trial outside the repository with version 1.7.32 and the SQLite of Node confir
 
 **The SQLite of Node.** `node:sqlite` needs no further package and nothing that depends on the platform. Node calls it a release candidate, so its interface can still change slightly. The alternative `better-sqlite3` is stable, but contains compiled code for each platform.
 
-**Accounts are off by default.** `ACCOUNTS=on` turns them on. Otherwise an automatic update would suddenly hide songs that nobody has marked. With accounts off, the visibility has no effect and all songs are open, as today. Turning accounts off again therefore opens all songs, and the README warns about that.
+**Accounts are always on.** This is the decision of the owner. A setting would mean two kinds of servers to build and test, and turning it off would open protected songs to everybody. Whoever wants an open songbook marks all songs as `PUBLIC`, and nobody ever has to sign in.
 
-**Accounts need `PUBLIC_URL`.** Sign-in cookies, invitations and OpenID Connect all depend on one fixed address. With `ACCOUNTS=on` and without this address, or without a data folder that can be written to, the server does not start and says why. Under other addresses the app works as for guests. Without HTTPS, passwords can be read in the network, so the server warns about an `http://` address, but still permits it for trials.
+**A server without a data folder does not start.** Automatic updates change only the image, not `compose.yaml`. An existing server would therefore start without the volume, hide most songs, and lose its accounts with the next update. Instead, `DATA_DIR` is set in the new `compose.yaml` and not in the image. Without it, the server uses the folder `data` below its working directory, which suits development but cannot be written to in the image, so the server stops and says that `install.sh` has to be run again. The update script then returns to the previous version, as it does today, and the songbook goes on unchanged until the operator acts.
+
+**One fixed address.** Sign-in cookies, invitations and OpenID Connect depend on `PUBLIC_URL`. `install.sh` asks for it if it is empty, with the name of the computer and the port as default. Without it, the server assumes `http://localhost` with its port and says so in the log. Under any other address the app shows the public songs and names the address for signing in. Without HTTPS, passwords can be read in the network, so the server warns about an `http://` address, but permits it for trials and home networks.
 
 **Links instead of e-mails.** One mechanism serves three cases:
 
@@ -47,6 +49,8 @@ A link is shown as text and as a QR code, with the component that sessions alrea
 Better Auth insists on an e-mail address for each account. The server fills it with a made-up one below `.invalid`, which is never shown and can never receive anything.
 
 **Two roles.** Administrators invite and block people, make links for new passwords, and appoint other administrators. All other people only sign in. The last administrator cannot be removed or blocked.
+
+**No page for the own account yet.** Whoever wants another password asks an administrator for a link. The owner considers this enough for the beginning.
 
 **Signed in for 400 days after the last use.** Browsers do not keep cookies longer. A shorter time would sign people out between two Christmases, possibly just when they have no reception. An administrator can block an account at any time, and a new password ends all sign-ins.
 
@@ -78,13 +82,12 @@ Better Auth insists on an e-mail address for each account. The server fills it w
 
 ## Migration Plan
 
-1. The update itself changes nothing, because accounts are off.
-2. The operator runs `install.sh` again, which brings the volume and the new settings.
-3. The operator marks public songs, sets `PUBLIC_URL` and `ACCOUNTS=on`, and restarts the server.
+1. An automatic update fails visibly and returns to the previous version. Nothing changes for the people who sing.
+2. The operator marks the public songs with `% visibility: PUBLIC`. The previous version ignores the comment.
+3. The operator runs `install.sh` again, which brings the volume and asks for the address.
 4. The operator opens the link from the log, creates the first account and invites the others.
 
-To go back, the operator sets `ACCOUNTS=off`. All songs are then open again.
+To go back, the operator sets `LIEDERFUNKE_VERSION` to the last version without accounts. All songs are then open again.
 
-## Open Questions
+The release is marked as breaking. It happens only when signing in, administration and sessions for guests are complete, because the steps before would leave a server without a way to see its songs.
 
-- Should people be able to change their own name and password in the app, or is a link from an administrator enough for the beginning? The tasks assume that a link is enough.
