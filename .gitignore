@@ -1,7 +1,7 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
 # Compiled output
-/dist
+/web/dist
 /tmp
 /out-tsc
 /bazel-out
@@ -30,10 +30,10 @@ yarn-error.log
 .history/*
 
 # Miscellaneous
-/.angular/cache
+/web/.angular
 .sass-cache/
 /connect.lock
-/coverage
+/web/coverage
 /libpeerconnection.log
 testem.log
 /typings
@@ -44,11 +44,11 @@ __screenshots__/
 Thumbs.db
 
 # Generated from songs/
-/public/songs.json
+/web/public/songs.json
 
 # Test results
-/test-results
-/playwright-report
+/web/test-results
+/web/playwright-report
 
 # Private notes and files that must not be published
 /local

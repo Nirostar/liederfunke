@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { after, before, beforeEach, test } from 'node:test';
-import { newerReleaseThan } from './newer-release.mjs';
+import { newerReleaseThan } from '../src/newer-release.mjs';
 
 let github, url, tag, status, questions;
 

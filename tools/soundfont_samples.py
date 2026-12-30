@@ -1,8 +1,8 @@
-"""Create the piano and guitar samples in public/soundfont from a General MIDI sound font.
+"""Create the piano and guitar samples in web/public/soundfont from a General MIDI sound font.
 
   python tools/soundfont_samples.py midi build/
   fluidsynth -ni -g 0.8 -r 44100 -F build/<instrument>.wav FluidR3_GM.sf2 build/<instrument>.mid
-  python tools/soundfont_samples.py split build/ public/soundfont/
+  python tools/soundfont_samples.py split build/ web/public/soundfont/
 """
 import struct
 import subprocess

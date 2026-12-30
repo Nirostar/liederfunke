@@ -11,7 +11,9 @@ const foldersIn = async (path) =>
 
 test('every slice of the app is named after a spec', async () => {
   const specs = await foldersIn('../openspec/specs/');
-  const slices = (await foldersIn('../src/app/')).filter((name) => !SHARED_FOLDERS.includes(name));
+  const slices = (await foldersIn('../web/src/app/')).filter(
+    (name) => !SHARED_FOLDERS.includes(name),
+  );
   assert.ok(slices.length > 0);
   assert.deepEqual(
     slices.filter((slice) => !specs.includes(slice)),

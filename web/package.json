@@ -1,0 +1,35 @@
+{
+  "name": "liederfunke-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "ng serve --proxy-config proxy.conf.json",
+    "build": "ng build",
+    "test": "ng test --watch=false",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@angular/service-worker": "^22.3.4",
+    "@jsverse/transloco": "^8.4.1",
+    "abcjs": "^6.7.3",
+    "qrcode-generator": "^2.0.4",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "@playwright/test": "^1.66.1",
+    "jsdom": "^31.0.0",
+    "jsqr": "^1.4.0",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}
