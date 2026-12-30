@@ -9,6 +9,10 @@ The server SHALL keep accounts in a data folder outside the song folder. Updates
 - **WHEN** a new version is installed
 - **THEN** all accounts still exist, and people stay signed in
 
+#### Scenario: Container is removed
+- **WHEN** the operator removes the container with `docker compose down` and starts the songbook again
+- **THEN** all accounts still exist
+
 #### Scenario: Return to the previous version
 - **WHEN** a new version does not start and the previous one is started again
 - **THEN** the previous version works with the same accounts

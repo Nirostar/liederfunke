@@ -6,7 +6,7 @@
 - A session carries only the address of the song. Every phone takes the song itself from its own collection.
 - Whoever has the leader link can lead, also without being known to the server.
 - Servers update themselves within minutes and return to the previous version if the new one does not start.
-- The owner wants no dependency on another service. OpenID Connect may be an addition.
+- The owner wants no dependency on another service. OpenID Connect may be added later.
 
 ## Goals / Non-Goals
 
@@ -26,7 +26,7 @@
 - *A provider in its own container*, such as Pocket ID or Authelia: a second service to run, back up and update, and the songbook would not work without it.
 - *Our own code on top of Node*: fewer dependencies, but mistakes in this area are easy to make and hard to notice.
 
-A trial outside the repository with version 1.7.32 and the SQLite of Node confirmed: creating an account on the server, refusing open registration, signing in with a user name, reset links without e-mail, the end of old sign-ins after a reset, and refusing requests from foreign pages. It added 21 packages with 20 MB, none of which have to be compiled, and contacted nobody except the configured provider. Its usage statistics are off by default and are also turned off explicitly.
+A trial outside the repository with version 1.7.32 and the SQLite of Node confirmed: creating an account on the server, refusing open registration, signing in with a user name, reset links without e-mail, the end of old sign-ins after a reset, and refusing requests from foreign pages. It added 21 packages with 20 MB, none of which have to be compiled, and contacted nobody on its own. Its usage statistics are off by default and are also turned off explicitly.
 
 **The SQLite of Node.** `node:sqlite` needs no further package and nothing that depends on the platform. Node calls it a release candidate, so its interface can still change slightly. The alternative `better-sqlite3` is stable, but contains compiled code for each platform.
 
@@ -34,7 +34,7 @@ A trial outside the repository with version 1.7.32 and the SQLite of Node confir
 
 **A server without a data folder does not start.** Automatic updates change only the image, not `compose.yaml`. An existing server would therefore start without the volume, hide most songs, and lose its accounts with the next update. Instead, `DATA_DIR` is set in the new `compose.yaml` and not in the image. Without it, the server uses the folder `data` below its working directory, which suits development but cannot be written to in the image, so the server stops and says that `install.sh` has to be run again. The update script then returns to the previous version, as it does today, and the songbook goes on unchanged until the operator acts.
 
-**One fixed address.** Sign-in cookies, invitations and OpenID Connect depend on `PUBLIC_URL`. `install.sh` asks for it if it is empty, with the name of the computer and the port as default. Without it, the server assumes `http://localhost` with its port and says so in the log. Under any other address the app shows the public songs and names the address for signing in. Without HTTPS, passwords can be read in the network, so the server warns about an `http://` address, but permits it for trials and home networks.
+**One fixed address.** Sign-in cookies and invitations depend on `PUBLIC_URL`. `install.sh` asks for it if it is empty, with the name of the computer and the port as default. Without it, the server assumes `http://localhost` with its port and says so in the log. Under any other address the app shows the public songs and names the address for signing in. Without HTTPS, passwords can be read in the network, so the server warns about an `http://` address, but permits it for trials and home networks.
 
 **Links instead of e-mails.** One mechanism serves three cases:
 
@@ -62,11 +62,9 @@ Better Auth insists on an e-mail address for each account. The server fills it w
 
 **Only signed-in leaders can share songs that are not public.** Otherwise a guest could start a session and name songs until the server hands them out. The server knows from the cookie of the connection who leads. A guest who takes over the lead can go on playing the song that is already open and choose public songs. For any other song, the server ignores the change and tells the leader. After a restart of the server, only a signed-in leader can bring back a song that is not public.
 
-**OpenID Connect is a second door to the same account.** `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and `OIDC_NAME` add a button to the sign-in page and to invitations. An invitation is still needed, because many providers let anybody register. People who already have an account can connect it after signing in. If the provider cannot be reached, signing in with a password still works.
+**No library for accounts in the app.** The few requests go through `fetch`. The service worker must leave addresses below `/api/` alone, because it must never answer them from its cache.
 
-**No library for accounts in the app.** The few requests go through `fetch`. The service worker must leave addresses below `/api/` alone, because it would otherwise answer the return from the provider with the app.
-
-**One folder for data.** The image has `/data`, and `deploy/compose.yaml` puts a named volume there, because the container does not run as root and could not write to a new folder of the host. It holds the database and the secret for the cookies, which the server creates at the first start. Before a new version changes the database, the server copies the file. Changes only add to the database, so that the previous version still starts after a failed update.
+**One folder for data.** The image has `/data`, which belongs to the user of the container, and both `deploy/compose.yaml` and the `compose.yaml` for development put a named volume there. It survives updates, restarts and `docker compose down`, and is only deleted by `docker compose down --volumes`. A folder of the host was the alternative, but the container does not run as root and could not write to it. The Dockerfile has no `VOLUME` line: that would give every container started without a volume a nameless one, and the accounts would seem to be lost with the next container. It holds the database and the secret for the cookies, which the server creates at the first start. Before a new version changes the database, the server copies the file. Changes only add to the database, so that the previous version still starts after a failed update.
 
 **Where things go in the app.** A slice `accounts` holds signing in, invitations and the state "who am I". The pages combine it with the songs: after signing in or out, they have the song collection loaded again. The song of a session comes from `sessions` and is passed on by the page as well.
 
@@ -90,4 +88,3 @@ Better Auth insists on an e-mail address for each account. The server fills it w
 To go back, the operator sets `LIEDERFUNKE_VERSION` to the last version without accounts. All songs are then open again.
 
 The release is marked as breaking. It happens only when signing in, administration and sessions for guests are complete, because the steps before would leave a server without a way to see its songs.
-
