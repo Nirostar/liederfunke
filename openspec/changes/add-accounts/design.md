@@ -32,7 +32,7 @@ A trial outside the repository with version 1.7.32 and the SQLite of Node confir
 
 **Accounts are always on.** This is the decision of the owner. A setting would mean two kinds of servers to build and test, and turning it off would open protected songs to everybody. Whoever wants an open songbook marks all songs as `PUBLIC`, and nobody ever has to sign in.
 
-**A server without a data folder does not start.** Automatic updates change only the image, not `compose.yaml`. An existing server would therefore start without the volume, hide most songs, and lose its accounts with the next update. Instead, `DATA_DIR` is set in the new `compose.yaml` and not in the image. Without it, the server uses the folder `data` below its working directory, which suits development but cannot be written to in the image, so the server stops and says that `install.sh` has to be run again. The update script then returns to the previous version, as it does today, and the songbook goes on unchanged until the operator acts.
+**A server without a data folder does not start.** Automatic updates change only the image, not `compose.yaml`. An existing server would therefore start without the data folder, hide most songs, and lose its accounts with the next update. Instead, `DATA_DIR` is set in the new `compose.yaml` and not in the image. Without it, the server uses the folder `data` below its working directory, which suits development but cannot be written to in the image, so the server stops and says that `install.sh` has to be run again. The update script then returns to the previous version, as it does today, and the songbook goes on unchanged until the operator acts.
 
 **One fixed address.** Sign-in cookies and invitations depend on `PUBLIC_URL`. `install.sh` asks for it if it is empty, with the name of the computer and the port as default. Without it, the server assumes `http://localhost` with its port and says so in the log. Under any other address the app shows the public songs and names the address for signing in. Without HTTPS, passwords can be read in the network, so the server warns about an `http://` address, but permits it for trials and home networks.
 
@@ -64,7 +64,7 @@ Better Auth insists on an e-mail address for each account. The server fills it w
 
 **No library for accounts in the app.** The few requests go through `fetch`. The service worker must leave addresses below `/api/` alone, because it must never answer them from its cache.
 
-**One folder for data.** The image has `/data`, which belongs to the user of the container, and both `deploy/compose.yaml` and the `compose.yaml` for development put a named volume there. It survives updates, restarts and `docker compose down`, and is only deleted by `docker compose down --volumes`. A folder of the host was the alternative, but the container does not run as root and could not write to it. The Dockerfile has no `VOLUME` line: that would give every container started without a volume a nameless one, and the accounts would seem to be lost with the next container. It holds the database and the secret for the cookies, which the server creates at the first start. Before a new version changes the database, the server copies the file. Changes only add to the database, so that the previous version still starts after a failed update.
+**One folder for data.** The image has `/data`, which belongs to the user of the container, On a server, `deploy/compose.yaml` puts the folder `./data` there, next to `.env` and `songs`. Everything that belongs to the songbook is then in one place, and a backup is a copy of that folder while the songbook is stopped. It survives updates, restarts and `docker compose down`, also with `--volumes`. The container does not run as root, so `install.sh` creates the folder for user 1000, the user of the container, and closes it to others, because it holds the hashes of the passwords and the secret for the cookies. If somebody starts `compose.yaml` without `install.sh`, Docker creates the folder for root. The server then stops and names the folder and the command that corrects its owner. The `compose.yaml` for development has no such step before it and keeps a named volume. The Dockerfile has no `VOLUME` line: that would give every container started without a volume a nameless one, and the accounts would seem to be lost with the next container. The folder holds the database and the secret for the cookies, which the server creates at the first start. Before a new version changes the database, the server copies the file. Changes only add to the database, so that the previous version still starts after a failed update.
 
 **Where things go in the app.** A slice `accounts` holds signing in, invitations and the state "who am I". The pages combine it with the songs: after signing in or out, they have the song collection loaded again. The song of a session comes from `sessions` and is passed on by the page as well.
 
@@ -75,14 +75,14 @@ Better Auth insists on an e-mail address for each account. The server fills it w
 - [A sign-in ends while the app is used] → The app says so and offers to sign in, instead of silently showing fewer songs.
 - [Somebody tries many passwords] → Better Auth limits attempts for each address. Behind a reverse proxy it needs the real address of the person, which is only trusted if the operator names the proxy. A test covers both cases.
 - [Mistakes in Better Auth] → Dependabot reports new versions. The version is pinned by the lock file.
-- [The data volume is lost] → All accounts are gone, but no songs. The README describes a backup and the way back to a first account.
+- [The data folder is lost] → All accounts are gone, but no songs. The README describes a backup and the way back to a first account.
 - [Guests can copy the song of a session] → Accepted. They also see it on the screen.
 
 ## Migration Plan
 
 1. An automatic update fails visibly and returns to the previous version. Nothing changes for the people who sing.
 2. The operator marks the public songs with `% visibility: PUBLIC`. The previous version ignores the comment.
-3. The operator runs `install.sh` again, which brings the volume and asks for the address.
+3. The operator runs `install.sh` again, which creates the data folder and asks for the address.
 4. The operator opens the link from the log, creates the first account and invites the others.
 
 To go back, the operator sets `LIEDERFUNKE_VERSION` to the last version without accounts. All songs are then open again.
