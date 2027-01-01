@@ -122,7 +122,11 @@ export async function createSongbookServer({
       response.end();
     });
   });
-  const sessions = addSessions(server, { publicUrl: address });
+  const sessions = addSessions(server, {
+    publicUrl: address,
+    isSignedIn,
+    findSong: async (id) => (await readSongs(songFolder)).find((song) => song.id === id),
+  });
 
   return {
     server,

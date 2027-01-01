@@ -1,4 +1,5 @@
 import { WebSocketServer } from 'ws';
+import { isPublic } from './songs.mjs';
 
 export const SESSION_PATH = '/session';
 
@@ -48,7 +49,10 @@ class Session {
   leader = null;
   term = 0;
   state = null;
+  /** The song of the state if it is not public. Guests get it from here, and only while it is open. */
+  hiddenSong = null;
   emptySince = null;
+  #lastChange = Promise.resolve();
 
   join(client, lead) {
     this.clients.add(client);
@@ -77,16 +81,42 @@ class Session {
     for (const client of this.clients) send(client, people);
   }
 
-  changeState(client, state) {
-    // A leader can still be sending while somebody else takes over.
+  /** Changes wait for each other, because looking for a song takes a moment. */
+  changeState(client, state, findSong) {
+    this.#lastChange = this.#lastChange
+      .then(() => this.#applyState(client, state, findSong))
+      .catch((error) => console.error('A session could not open a song:', error));
+  }
+
+  async #applyState(client, state, findSong) {
     if (client !== this.leader) return;
+    if (state.song !== this.state?.song) {
+      const song = await findSong(state.song);
+      const isHidden = !song || !isPublic(song);
+      if (isHidden && !(await client.isSignedIn())) {
+        send(client, { type: 'refused', song: state.song });
+        return;
+      }
+      // Somebody else may have taken over in the meantime.
+      if (client !== this.leader) return;
+      this.hiddenSong = song && isHidden ? song : null;
+      for (const other of this.clients) this.showSong(other);
+    }
     this.state = state;
     for (const other of this.clients) if (other !== client) send(other, { type: 'state', state });
+  }
+
+  /** Whoever is signed in has the song already. */
+  showSong(client) {
+    if (this.hiddenSong && client.isGuest) send(client, { type: 'song', song: this.hiddenSong });
   }
 }
 
 /** Lets phones follow a leader. Everything is kept in memory only. */
-export function addSessions(server, { publicUrl, limits: changedLimits } = {}) {
+export function addSessions(
+  server,
+  { publicUrl, limits: changedLimits, findSong = async () => undefined, isSignedIn } = {},
+) {
   const limits = { ...DEFAULT_LIMITS, ...changedLimits };
   const sessions = new Map();
   const sockets = new WebSocketServer({ noServer: true, maxPayload: limits.messageBytes });
@@ -118,12 +148,25 @@ export function addSessions(server, { publicUrl, limits: changedLimits } = {}) {
 
   server.on('upgrade', (request, socket, head) => {
     socket.on('error', () => socket.destroy());
+    connect(request, socket, head).catch((error) => {
+      console.error('A phone could not connect:', error);
+      refuse(socket, '500 Internal Server Error');
+    });
+  });
+
+  async function connect(request, socket, head) {
     if (request.url.split('?')[0] !== SESSION_PATH) return refuse(socket, '404 Not Found');
     if (!comesFromTheApp(request)) return refuse(socket, '403 Forbidden');
+    const checkSignIn = async () => (await isSignedIn?.(request.headers.cookie)) ?? false;
+    const isGuest = !(await checkSignIn());
     if (sockets.clients.size >= limits.connections)
       return refuse(socket, '503 Service Unavailable');
-    sockets.handleUpgrade(request, socket, head, serve);
-  });
+    sockets.handleUpgrade(request, socket, head, (client) => {
+      client.isGuest = isGuest;
+      client.isSignedIn = checkSignIn;
+      serve(client);
+    });
+  }
 
   function serve(client) {
     let session = null;
@@ -150,6 +193,7 @@ export function addSessions(server, { publicUrl, limits: changedLimits } = {}) {
         session.join(client, lead);
         const leads = session.leader === client;
         send(client, { type: 'role', leads, ...(leads && { term: session.term }), publicUrl });
+        session.showSong(client);
         if (session.state) send(client, { type: 'state', state: session.state });
         session.announcePeople();
         return true;
@@ -157,7 +201,7 @@ export function addSessions(server, { publicUrl, limits: changedLimits } = {}) {
       state({ state }) {
         const valid = validState(state);
         if (!session || !valid) return false;
-        session.changeState(client, valid);
+        session.changeState(client, valid, findSong);
         return true;
       },
     };

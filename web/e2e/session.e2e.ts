@@ -1,11 +1,12 @@
-import { Browser, BrowserContext, expect, Page, test as base } from '@playwright/test';
+import { Browser, BrowserContext, expect, Page } from '@playwright/test';
 import jsQR from 'jsqr';
 import { openFromHome } from './example-songs';
 import { useSongPrelude } from './song-prelude';
 import { goHome, openPhoneMenu, openSettings } from './menu';
+import { test as base } from './songbook';
 
 /** Opens a separate phone, which shares nothing with the others. */
-const test = base.extend<{ newPhone: () => Promise<Page> }>({
+const test = base.extend({
   newPhone: async ({ browser, contextOptions }, use) => {
     const contexts: BrowserContext[] = [];
     await use(() => openPhone(browser, contextOptions, contexts));
@@ -220,17 +221,15 @@ test('shows verse and prelude of the leader, also to people who join late', asyn
   await expect(sounding(late)).toHaveCount(0);
 });
 
-test('followers return to the refrain with the leader', async ({ newPhone }) => {
+test('followers return to the refrain with the leader', async ({ newPhone, songbook }) => {
   const [leader, follower] = [await newPhone(), await newPhone()];
   const abc =
-    'X:1\nT:Again\nC:traditional\n% prelude: NONE\nM:4/4\nL:1/4\nQ:1/4=60\nK:C\n' +
+    'X:1\nT:Again\nC:traditional\n% visibility: PUBLIC\n% prelude: NONE\nM:4/4\nL:1/4\nQ:1/4=60\nK:C\n' +
     'C4 | !fine!D4 |\nw:sing now\nE4 | !D.C.alfine!F4 |]\nw:one two\n';
-  for (const phone of [leader, follower]) {
-    await phone.unrouteAll();
-    await phone.route('**/songs.json', (route) => route.fulfill({ json: [{ id: 'again', abc }] }));
-  }
-  const { invitation } = await startSession(leader, '/songs/again');
-  await follower.goto(invitation);
+  await songbook.addSong('again', abc);
+  for (const phone of [leader, follower]) await phone.unrouteAll();
+  const { invitation } = await startSession(leader, `${songbook.address}songs/again`);
+  await follower.goto(new URL(invitation, songbook.address).href);
   await play(leader);
   await position(leader).fill('97');
   await expect(leader.getByText('Refrain', { exact: true })).toBeVisible();
