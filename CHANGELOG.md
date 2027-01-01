@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/Nirostar/liederfunke/compare/v0.3.0...v0.3.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* Accept tempo changes within a song in the song check ([37d8aec](https://github.com/Nirostar/liederfunke/commit/37d8aece7bf0b31adda6c68efeac43c613d6e3c3))
+
 ## [0.3.0](https://github.com/Nirostar/liederfunke/compare/v0.2.0...v0.3.0) (2027-01-01)
 
 
