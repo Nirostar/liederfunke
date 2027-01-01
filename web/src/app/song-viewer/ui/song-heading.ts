@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { Song } from '../../common/songs/song';
+import { VisibilityMark } from '../../common/ui/visibility-mark';
 
 @Component({
   selector: 'app-song-heading',
-  imports: [TranslocoPipe],
+  imports: [TranslocoPipe, VisibilityMark],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 [lang]="song().language">{{ song().title }}</h1>
@@ -16,6 +17,7 @@ import type { Song } from '../../common/songs/song';
         <span>{{ 'song.words' | transloco: { name } }}</span>
       }
     </p>
+    <app-visibility-mark [isPublic]="song().isPublic" [showsText]="true" />
   `,
   styles: `
     h1 {
@@ -24,12 +26,15 @@ import type { Song } from '../../common/songs/song';
       text-wrap: balance;
     }
     p {
-      margin: 0.25rem 0 1.25rem;
+      margin: 0.25rem 0 0.5rem;
       color: var(--muted);
       font-size: 0.875rem;
     }
     span {
       display: block;
+    }
+    app-visibility-mark {
+      margin-block-end: 1.25rem;
     }
   `,
 })

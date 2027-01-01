@@ -14,6 +14,7 @@ Each group is a pull request of its own. The songs are only hidden in group 4, s
 - [x] 2.1 Add signing in and out to the side menu; verify with phone tests, also that signing out deletes the saved songs
 - [x] 2.2 Add the pages for invitations and new passwords, and the administration; verify each scenario in phone tests
 - [x] 2.3 Look at all new pages at 320 pixels in light and dark; verify that nothing is cut off and touch targets have at least 44 pixels
+- [x] 2.4 Mark private and public songs in the lists and on the song page; verify in a phone test, and look at them in light and dark
 
 ## 3. Sessions
 

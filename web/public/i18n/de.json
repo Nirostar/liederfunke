@@ -33,7 +33,9 @@
     "music": "Musik: {{name}}",
     "words": "Text: {{name}}",
     "sheetMusic": "Noten zu {{title}}",
-    "notFoundOrHidden": "Dieses Lied gibt es nicht, oder du brauchst ein Konto dafür."
+    "notFoundOrHidden": "Dieses Lied gibt es nicht, oder du brauchst ein Konto dafür.",
+    "private": "Privat",
+    "public": "Öffentlich"
   },
   "player": {
     "label": "Player",

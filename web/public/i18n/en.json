@@ -33,7 +33,9 @@
     "music": "Music: {{name}}",
     "words": "Words: {{name}}",
     "sheetMusic": "Sheet music for {{title}}",
-    "notFoundOrHidden": "This song does not exist, or you need an account to see it."
+    "notFoundOrHidden": "This song does not exist, or you need an account to see it.",
+    "private": "Private",
+    "public": "Public"
   },
   "player": {
     "label": "Player",

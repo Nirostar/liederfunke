@@ -13,6 +13,7 @@ import {
 import { RouterLink } from '@angular/router';
 import type { Song } from '../../common/songs/song';
 import { Icon } from '../../common/ui/icon';
+import { VisibilityMark } from '../../common/ui/visibility-mark';
 
 export interface Folder {
   readonly name: string;
@@ -22,7 +23,7 @@ export interface Folder {
 /** Folders of songs, of which one can be open at a time, followed by the songs outside of them. */
 @Component({
   selector: 'app-song-tree',
-  imports: [Icon, NgTemplateOutlet, RouterLink],
+  imports: [Icon, NgTemplateOutlet, RouterLink, VisibilityMark],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav [attr.aria-label]="label()">
@@ -55,8 +56,8 @@ export interface Folder {
               queryParamsHandling="preserve"
               (click)="chosen.emit()"
               [attr.aria-current]="song.id === openSong() ? 'page' : null"
-              >{{ song.title }}</a
-            >
+              >{{ song.title }}<app-visibility-mark [isPublic]="song.isPublic"
+            /></a>
           </li>
         }
       </ul>
@@ -103,8 +104,13 @@ export interface Folder {
       rotate: 90deg;
     }
     a {
+      justify-content: space-between;
+      gap: 0.5rem;
       color: inherit;
       text-decoration: none;
+    }
+    a:not([aria-current]) app-visibility-mark {
+      color: var(--muted);
     }
     [aria-current] {
       background: var(--ember);

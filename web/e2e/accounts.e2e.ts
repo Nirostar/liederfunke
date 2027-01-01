@@ -64,6 +64,24 @@ test('signs in without leaving the page', async ({ page, newPhone, songbook }) =
   await expect.poll(() => songsInMenu(page)).toEqual(ALL_SONGS);
 });
 
+test('marks private and public songs', async ({ page, songbook }) => {
+  await createAccount(page, songbook.firstLink, 'Ada');
+  for (const [song, mark] of [
+    ['Stille Nacht', 'Private'],
+    ['Jingle Bells', 'Public'],
+  ]) {
+    await page.goto(songbook.address);
+    await page.getByRole('searchbox').fill(song);
+    const found = page.getByRole('link', { name: song });
+    await expect(found.getByRole('img', { name: mark })).toHaveAttribute('title', mark);
+    await found.click();
+    await expect(page.getByRole('main').getByText(mark, { exact: true })).toBeVisible();
+    const menu = await openPhoneMenu(page);
+    const entry = menu.getByRole('link', { name: song }).filter({ visible: true });
+    await expect(entry.getByRole('img', { name: mark })).toBeVisible();
+  }
+});
+
 test('offers to sign in for a song that is missing, and then opens it', async ({
   page,
   newPhone,
