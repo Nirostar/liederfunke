@@ -1,4 +1,4 @@
-import type { TuneObject, VoiceItem } from 'abcjs';
+import type { TuneObject, VoiceItem, VoiceItemKey } from 'abcjs';
 
 /** Breaks lines with more bars than allowed into lines of similar length. Every line break of the song stays. */
 export function splitPhrases(tune: TuneObject, maxBars: number): void {
@@ -16,9 +16,15 @@ export function splitPhrases(tune: TuneObject, maxBars: number): void {
       const voices = [withWholeEndings(bars, first, end)];
       const partOfStaff = { ...staff, voices };
       if (part > 0) delete partOfStaff.meter;
+      const newKey = bars.slice(0, first).flat().findLast(isKey);
+      if (newKey) partOfStaff.key = newKey;
       return { ...line, staff: [partOfStaff] };
     });
   });
+}
+
+function isKey(item: VoiceItem): item is VoiceItemKey {
+  return item.el_type === 'key';
 }
 
 /** The bar line that opens a first or second ending also closes the bar before, so a break there needs it twice. */

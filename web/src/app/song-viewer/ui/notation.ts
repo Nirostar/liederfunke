@@ -14,6 +14,7 @@ import { abcjs } from '../../common/music/abcjs';
 import type { SoundingNote } from '../../common/music/place';
 import { NotePlace, readSungTune, SungTune } from '../../common/music/sung-words';
 import { scrollIntoReadingArea } from '../../common/ui/scroll-into-reading-area';
+import { removeRepeatedNaturals } from './line-keys';
 import { spaceWords } from './space-words';
 import { longestLineInBars, splitPhrases } from './split-phrases';
 
@@ -83,6 +84,7 @@ export class Notation {
       afterParsing: (tune) => {
         spaceWords(tune);
         splitPhrases(tune, maxBars);
+        removeRepeatedNaturals(tune);
         return tune;
       },
       foregroundColor: 'currentColor',
