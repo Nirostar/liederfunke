@@ -11,7 +11,7 @@ Each step becomes its own OpenSpec change. The order is a suggestion.
 ABC names the sections of a tune with `P:A` and gives their order in the header, for example `P:ABAC`. abcjs does not play that order.
 
 - "Rudolph" could use it: its second verse has words for only one pass of the repeat, so the song is written out now.
-- It is more work than "D.C. al Fine", because the app now counts verses as repetitions of the whole tune. The verse count, the buttons, the position, the prelude and the session protocol depend on that.
+- It is more work than "D.C. al Fine" and "D.S. al Fine", because the app now counts verses as repetitions of the whole tune. The verse count, the buttons, the position, the prelude and the session protocol depend on that.
 
 ## Choosing verses
 

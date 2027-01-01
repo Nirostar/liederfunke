@@ -230,21 +230,29 @@ function placesOf(items: readonly VoiceItem[]): Map<number, NotePlace> {
     wasRepeated = false;
   };
 
-  for (const item of items) {
+  for (const [index, item] of items.entries()) {
     if (item.el_type === 'note') section.push({ start: item.startChar, ending });
     if (item.el_type !== 'bar') continue;
     const repeatsBefore = item.type === 'bar_right_repeat' || item.type === 'bar_dbl_repeat';
     const repeatsAfter = item.type === 'bar_left_repeat' || item.type === 'bar_dbl_repeat';
-    const startsEnding = Boolean(item.startEnding);
+    const startsEnding = Boolean(item.startEnding) || isBeforeEnding(items, index);
     const endsLastEnding = Boolean(item.endEnding) && !startsEnding && ending.length > 0;
     if (repeatsBefore) wasRepeated = true;
     if (repeatsAfter || (!startsEnding && (repeatsBefore || (endsLastEnding && wasRepeated))))
       finishSection();
-    if (startsEnding) ending = endingNumbers(item.startEnding!);
+    if (item.startEnding) ending = endingNumbers(item.startEnding);
     else if (item.endEnding) ending = [];
   }
   finishSection();
   return places;
+}
+
+/** Whether the next ending starts with a bar line of its own, as it does on a new line. */
+function isBeforeEnding(items: readonly VoiceItem[], index: number): boolean {
+  const next = items
+    .slice(index + 1)
+    .find(({ el_type }) => el_type === 'note' || el_type === 'bar');
+  return next?.el_type === 'bar' && Boolean(next.startEnding);
 }
 
 /** Numbers such as `1`, `1,3` or `1-3`. Other names stand for the first ending. */

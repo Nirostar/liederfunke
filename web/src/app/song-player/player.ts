@@ -3,7 +3,16 @@ import type { MidiBuffer, NoteTimingEvent, TimingCallbacks, TuneObject } from 'a
 import { abcjs } from '../common/music/abcjs';
 import type { Moment, Part, Place, SoundingNote } from '../common/music/place';
 import { NotePlace, notePlacesOf } from '../common/music/sung-words';
-import { BEGINNING, Lengths, placeAt, placeInSong, positionInSong, SongParts } from './moment';
+import {
+  BEGINNING,
+  lastPart,
+  Lengths,
+  placeAt,
+  placeInSong,
+  positionInSong,
+  SongParts,
+} from './moment';
+import { showEveryPass } from './passes';
 
 export type PlayerState = 'stopped' | 'loading' | 'playing' | 'failed';
 
@@ -14,6 +23,8 @@ export interface Performance {
   readonly verses: number;
   /** Tune that is played after the last verse. It shares its character positions with the music. */
   readonly refrain: string | null;
+  /** How many verses after the others consist only of the refrain. */
+  readonly refrainVerses: number;
   readonly transpose: number;
   readonly melody: boolean;
   /** Percentage of the tempo in the song. */
@@ -51,13 +62,16 @@ export class Player {
   readonly currentNote = signal<SoundingNote | null>(null);
   /** Whether the prelude is heard, during which the position stays at the beginning of the song. */
   readonly isPrelude = signal(false);
-  private readonly parts = signal<SongParts>({ verses: 1, verse: 1, refrain: 0 });
-  readonly verseCount = computed(() => this.parts().verses);
-  readonly isRefrain = computed(
+  private readonly parts = signal<SongParts>({ verses: 1, verse: 1, refrain: 0, refrains: 0 });
+  private readonly refrainVerses = signal(0);
+  readonly verseCount = computed(() => this.parts().verses + this.refrainVerses());
+  /** Whether the refrain is played again with the words of the last verse. */
+  readonly isRefrain = computed(() => this.playsRefrain() && this.refrainVerses() === 0);
+  private readonly playsRefrain = computed(
     () => this.parts().refrain > 0 && this.verse() >= this.parts().verses,
   );
   /** Index of the last verse, or of the refrain after it. */
-  readonly lastPart = computed(() => this.parts().verses - (this.parts().refrain ? 0 : 1));
+  readonly lastPart = computed(() => lastPart(this.parts()));
   /** Position within the whole song from 0 to 1. */
   readonly songPosition = computed(() =>
     positionInSong({ part: this.verse(), position: this.position() }, this.parts()),
@@ -99,7 +113,9 @@ export class Player {
       verses: Math.max(1, performance.verses),
       verse: 1,
       refrain: performance.refrain === null ? 0 : this.refrainPerVerse(),
+      refrains: Math.max(1, performance.refrainVerses),
     });
+    this.refrainVerses.set(performance.refrainVerses);
     if (isOtherSong) {
       this.leader = null;
       this.returnToBeginning();
@@ -215,7 +231,7 @@ export class Player {
     this.position.set(part === 'prelude' ? 0 : position);
     this.state.set('playing');
     this.lastChange.set({ part, position, playing: true, time: performance.now() });
-    const { audio, timer } = (isPrelude ? prelude : this.isRefrain() ? refrain : null) ?? song;
+    const { audio, timer } = (isPrelude ? prelude : this.playsRefrain() ? refrain : null) ?? song;
     if (audio && !this.leader) {
       audio.seek(position);
       audio.start();
@@ -275,6 +291,7 @@ export class Player {
             performance,
             (event) => this.followRefrain(event),
             (position) => this.position.set(position),
+            notePlacesOf(song.tune),
           );
     return (this.prepared = { song, prelude, refrain });
   }
@@ -291,6 +308,7 @@ export class Player {
       refrain: refrain?.length ?? 0,
       verse: song.length,
       verses: this.parts().verses,
+      refrains: this.parts().refrains,
     };
   }
 
@@ -301,15 +319,24 @@ export class Player {
     }
     if (this.verse() < this.lastPart()) {
       this.start(this.verse() + 1, 0);
-      return this.isRefrain() ? undefined : 'continue';
+      return this.playsRefrain() ? undefined : 'continue';
     }
     this.end();
     return undefined;
   }
 
-  private followRefrain(event: NoteTimingEvent | null): undefined {
-    if (event) this.show(this.prepared?.refrain?.notes.get(event));
-    else if (this.isRefrain()) this.end();
+  private followRefrain(event: NoteTimingEvent | null): 'continue' | undefined {
+    if (event) {
+      this.show(this.prepared?.refrain?.notes.get(event));
+      return undefined;
+    }
+    if (!this.playsRefrain()) return undefined;
+    if (this.verse() < this.lastPart()) {
+      this.start(this.verse() + 1, 0);
+      return 'continue';
+    }
+    this.end();
+    return undefined;
   }
 
   private show(note: SoundingNote | undefined): void {
@@ -327,6 +354,7 @@ function prepareTune(
   { tempo }: Performance,
   onNote: (event: NoteTimingEvent | null) => 'continue' | undefined,
   onPosition: (position: number) => void = () => undefined,
+  places?: ReadonlyMap<number, NotePlace>,
 ): PreparedTune {
   const tune = drawForTiming(music);
   const millisecondsPerMeasure = (tune.millisecondsPerMeasure() * 100) / tempo;
@@ -337,7 +365,7 @@ function prepareTune(
     eventCallback: onNote,
   });
   const length = timer.noteTimings.at(-1)?.milliseconds ?? 0;
-  const notes = soundingNotes(timer.noteTimings, notePlacesOf(tune));
+  const notes = soundingNotes(timer.noteTimings, places ?? notePlacesOf(tune));
   return { tune, millisecondsPerMeasure, timer, length, notes, audio: null };
 }
 
@@ -384,5 +412,7 @@ async function loadAudio(
 
 /** abcjs only calculates timing for a drawn tune. The views draw their own copy, which can change during playback. */
 function drawForTiming(music: string): TuneObject {
-  return abcjs.renderAbc(document.createElement('div'), music)[0];
+  const tune = abcjs.renderAbc(document.createElement('div'), music)[0];
+  showEveryPass(tune);
+  return tune;
 }

@@ -1,10 +1,11 @@
 import { computed, inject, linkedSignal, Signal, WritableSignal } from '@angular/core';
 import { abcjs } from '../../common/music/abcjs';
+import { readSungTune } from '../../common/music/sung-words';
 import { SongCollection } from '../../common/songs/song-collection';
 import { Performance } from '../../song-player/player';
 import { PlayerSettings } from '../../song-player/player-settings';
 import { preludeOf } from '../../song-player/prelude';
-import { refrainOf } from '../../song-player/refrain';
+import { refrainOf, refrainVersesOf } from '../../song-player/refrain';
 import { keyOf, refrainIn, versesOf } from '../../song-viewer/lead-sheet';
 
 const ORIGINAL_TEMPO = 100;
@@ -32,12 +33,21 @@ export class OpenSong {
     const tune = this.tune();
     return tune ? refrainOf(tune, this.song()!.music) : null;
   });
+  /** How many of the last verses start at the refrain. */
+  private readonly refrainVerses = computed(() => {
+    const [tune, refrain] = [this.tune(), this.refrain()];
+    return tune && refrain
+      ? refrainVersesOf(readSungTune(tune, this.song()!.music), refrain.start)
+      : 0;
+  });
   /** The verses in the order in which they are sung, with the refrain after the last one. */
   readonly sungParts = computed(() => {
     const [verses, refrain] = [this.verses(), this.refrain()];
-    return refrain && verses.length
-      ? [...verses, refrainIn(verses.at(-1)!, refrain.length)]
-      : verses;
+    if (!refrain || !verses.length) return verses;
+    const wholeVerses = verses.length - this.refrainVerses();
+    return this.refrainVerses()
+      ? verses.map((verse, index) => (index < wholeVerses ? verse : refrainIn(verse, refrain)))
+      : [...verses, { ...refrainIn(verses.at(-1)!, refrain), label: '', isRefrain: true }];
   });
   private readonly prelude = computed(() => {
     const song = this.song();
@@ -54,8 +64,9 @@ export class OpenSong {
     return {
       music: song.music,
       prelude: this.playPrelude() ? this.prelude() : null,
-      verses: this.verses().length,
-      refrain: this.refrain(),
+      verses: this.verses().length - this.refrainVerses(),
+      refrain: this.refrain()?.music ?? null,
+      refrainVerses: this.refrainVerses(),
       transpose: this.transpose(),
       melody: this.settings.playMelody(),
       tempo: this.tempo(),
