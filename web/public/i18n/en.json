@@ -19,7 +19,8 @@
     "close": "Close menu"
   },
   "version": {
-    "newer": "Version {{version}} is available"
+    "newer": "Version {{version}} is available",
+    "update": "Update the app"
   },
   "song": {
     "notFound": "This song does not exist.",

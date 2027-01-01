@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { UpdateOffer } from '../../app-version/update-offer';
 import { SongCollection } from '../../common/songs/song-collection';
 import { Session } from '../../sessions/session';
 import { SessionCard } from '../../sessions/session-card';
@@ -14,7 +15,15 @@ import { Menu } from '../menu/menu';
 /** The first page, with what people most likely want to do next. */
 @Component({
   selector: 'app-home-page',
-  imports: [FoundSongs, SearchField, SessionCard, SongList, TranslocoPipe, WaitingForLeader],
+  imports: [
+    FoundSongs,
+    SearchField,
+    SessionCard,
+    SongList,
+    TranslocoPipe,
+    UpdateOffer,
+    WaitingForLeader,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',

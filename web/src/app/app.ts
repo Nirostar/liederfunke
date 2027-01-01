@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { AppUpdate } from './app-version/app-update';
 import { DockedMenu } from './pages/menu/docked-menu';
 import { Menu } from './pages/menu/menu';
 import { TopBar } from './pages/top-bar/top-bar';
 import { LeaveWarning } from './sessions/leave-warning';
 import { LostLeadMessage } from './sessions/lost-lead-message';
+import { Session } from './sessions/session';
 import { SessionNavigation } from './sessions/session-navigation';
 import { ViewerSettings } from './song-viewer/viewer-settings';
 
@@ -29,5 +31,8 @@ export class App {
     // Both take effect on every page.
     inject(ViewerSettings);
     inject(SessionNavigation);
+
+    const session = inject(Session);
+    inject(AppUpdate).start(() => session.role() !== 'none' || session.starting());
   }
 }

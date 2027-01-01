@@ -19,7 +19,8 @@
     "close": "Menü schließen"
   },
   "version": {
-    "newer": "Version {{version}} ist verfügbar"
+    "newer": "Version {{version}} ist verfügbar",
+    "update": "App aktualisieren"
   },
   "song": {
     "notFound": "Dieses Lied gibt es nicht.",
