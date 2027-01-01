@@ -45,7 +45,7 @@ Then write down every staff, bar by bar: pitch, length, chord, syllables. Get a 
 
 ## 4. Write the ABC
 
-**Header:** `T:`, `C:`, `% words:`, `% language:`, `% category:`, `% prelude:`, `M:`, `L:`, `Q:` and `K:`, even where the app has a default. `Q:` and `% category:` are often not on the sheet: use the categories that the folder already has, ask for one if it is empty, and mark a tempo of your own as an estimate in your report. For "Trad." and for unknown authors, use the word that the other songs in the folder use, or `traditional` in an empty folder, for `C:` and `% words:` alike. If you look up an author, name the place where you found it in your report.
+**Header:** `T:`, `C:`, `% words:`, `% language:`, `% category:`, `% visibility:`, `% prelude:`, `M:`, `L:`, `Q:` and `K:`, even where the app has a default. `Q:` and `% category:` are often not on the sheet: use the categories that the folder already has, ask for one if it is empty, and mark a tempo of your own as an estimate in your report. `% visibility:` is `PRIVATE`, unless the user says that everybody may see the song or the sheet proves that melody, words and arrangement are in the public domain. For "Trad." and for unknown authors, use the word that the other songs in the folder use, or `traditional` in an empty folder, for `C:` and `% words:` alike. If you look up an author, name the place where you found it in your report.
 
 **Prelude:** a printed intro becomes `% prelude:` with its notes. If it has only chords or a strumming rhythm, write the chords over rests and invent no melody: `% prelude: "D"z3 "G"z3 | "A7"z3 "D"z3 |`. Without a printed intro, write `LAST_LINE`. `show-song` does not show the prelude.
 

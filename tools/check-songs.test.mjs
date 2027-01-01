@@ -8,6 +8,7 @@ C:traditional
 % words: traditional
 % language: en
 % category: NONE
+% visibility: PRIVATE
 % prelude: LAST_LINE
 M:4/4
 L:1/4
@@ -30,6 +31,8 @@ test('accepts a complete song', () => {
 test('demands every value, even where the app has a default', () => {
   assert.match(problemsAfter('% prelude: LAST_LINE\n', ''), /"% prelude:" is missing/);
   assert.match(problemsAfter('% category: NONE\n', ''), /"% category:" is missing/);
+  assert.match(problemsAfter('% visibility: PRIVATE\n', ''), /"% visibility:" is missing/);
+  assert.match(problemsAfter('PRIVATE', 'public'), /"% visibility:"/);
   assert.match(problemsAfter('% language: en', '% language: English'), /"% language:"/);
   assert.match(problemsAfter('C:traditional', 'C:'), /"C:"/);
 });
