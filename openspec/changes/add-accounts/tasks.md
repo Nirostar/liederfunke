@@ -18,7 +18,7 @@ Each group is a pull request of its own. The songs are only hidden in group 4, s
 ## 3. Sessions
 
 - [x] 3.1 Read and check `% visibility:`, and mark the example songs; verify with `npm run check-songs`
-- [ ] 3.2 Send songs that are not public to guests; verify in server tests that only signed-in leaders can share them, also after a takeover and a restart
+- [x] 3.2 Send songs that are not public to guests; verify in server tests that only signed-in leaders can share them, also after a takeover and a restart
 - [ ] 3.3 Show these songs to guests; verify in phone tests that they are neither in the menu nor in the storage of the browser, and disappear after leaving
 
 ## 4. Hiding songs and operation

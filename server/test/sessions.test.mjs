@@ -6,6 +6,7 @@ import { afterEach, test } from 'node:test';
 import WebSocket from 'ws';
 import { readPublicUrl } from '../src/public-url.mjs';
 import { addSessions } from '../src/sessions.mjs';
+import { SONGS } from './songbook.mjs';
 
 const STATE = {
   song: 'stille-nacht',
@@ -22,7 +23,7 @@ afterEach(() => stopServer());
 
 async function start(options, port = 0) {
   const server = createServer();
-  const sessions = addSessions(server, options);
+  const sessions = addSessions(server, { isSignedIn: async () => true, ...options });
   server.listen(port, '127.0.0.1');
   await once(server, 'listening');
   stopServer = async () => {
@@ -61,8 +62,8 @@ async function connect(port, options) {
   };
 }
 
-async function join(port, session, lead) {
-  const phone = await connect(port);
+async function join(port, session, lead, options) {
+  const phone = await connect(port, options);
   phone.send({ type: 'join', session, lead });
   phone.role = await phone.next('role');
   return phone;
@@ -230,4 +231,126 @@ test('checks the address for invitations', () => {
   assert.equal(readPublicUrl(''), undefined);
   assert.equal(readPublicUrl('https://songs.example.org'), 'https://songs.example.org/');
   assert.throws(() => readPublicUrl('songs.example.org'), /PUBLIC_URL/);
+});
+
+const GUEST = {};
+const MEMBER = { headers: { cookie: 'member' } };
+const withSongs = {
+  isSignedIn: async (cookie) => cookie === 'member',
+  findSong: async (id) => (SONGS[id] ? { id, abc: SONGS[id] } : undefined),
+};
+const stateOf = (song, changes) => ({ type: 'state', state: { ...STATE, song, ...changes } });
+const typesUntilAnswer = async (phone) => {
+  phone.send({ type: 'time', sent: 1 });
+  await phone.next('time');
+  return ['song', 'state', 'refused'].filter(phone.has);
+};
+
+test('sends a song that is not public to guests only, before the state', async () => {
+  const { port } = await start(withSongs);
+  const session = randomUUID();
+  const leader = await join(port, session, 'claim', MEMBER);
+  const guest = await join(port, session, undefined, GUEST);
+  const member = await join(port, session, undefined, MEMBER);
+  const order = [];
+  guest.socket.on('message', (data) => order.push(JSON.parse(data).type));
+  leader.send(stateOf('secret'));
+  assert.deepEqual((await guest.next('song')).song, { id: 'secret', abc: SONGS.secret });
+  assert.equal((await guest.next('state')).state.song, 'secret');
+  assert.deepEqual(order.slice(-2), ['song', 'state']);
+  await member.next('state');
+  assert.deepEqual(await typesUntilAnswer(member), []);
+
+  const late = await join(port, session, undefined, GUEST);
+  assert.equal((await late.next('song')).song.id, 'secret');
+  leader.send(stateOf('secret', { part: 2 }));
+  await guest.next('state');
+  assert.deepEqual(await typesUntilAnswer(guest), []);
+
+  leader.send(stateOf('open'));
+  assert.equal((await guest.next('state')).state.song, 'open');
+  const last = await join(port, session, undefined, GUEST);
+  await last.next('state');
+  assert.deepEqual(await typesUntilAnswer(last), []);
+});
+
+test('does not give songs to leaders who are not signed in', async () => {
+  const { port } = await start(withSongs);
+  const session = randomUUID();
+  const leader = await join(port, session, 'claim', GUEST);
+  const guest = await join(port, session, undefined, GUEST);
+  for (const song of ['secret', 'forgotten', 'unknown']) {
+    leader.send(stateOf(song));
+    assert.deepEqual(await leader.next('refused'), { type: 'refused', song });
+  }
+  assert.deepEqual(await typesUntilAnswer(leader), []);
+  assert.deepEqual(await typesUntilAnswer(guest), []);
+  leader.send(stateOf('open'));
+  assert.equal((await guest.next('state')).state.song, 'open');
+});
+
+test('lets a guest who takes over go on with the open song, but choose only public ones', async () => {
+  const { port } = await start(withSongs);
+  const session = randomUUID();
+  const member = await join(port, session, 'claim', MEMBER);
+  member.send(stateOf('secret'));
+  const guest = await join(port, session, 'claim', GUEST);
+  assert.equal((await guest.next('song')).song.id, 'secret');
+  await guest.next('state');
+  guest.send(stateOf('secret', { part: 3 }));
+  assert.equal((await member.next('state')).state.part, 3);
+  guest.send(stateOf('forgotten'));
+  await guest.next('refused');
+  guest.send(stateOf('open'));
+  assert.equal((await member.next('state')).state.song, 'open');
+  guest.send(stateOf('secret'));
+  assert.equal((await guest.next('refused')).song, 'secret');
+});
+
+test('needs a signed-in leader for a song that is not public after a restart', async () => {
+  const session = randomUUID();
+  const { port } = await start(withSongs);
+  await join(port, session, 'claim', MEMBER);
+  const guest = await join(port, session, 'claim', GUEST);
+  await stopServer();
+  await start(withSongs, port);
+  const returned = await join(port, session, guest.role.term, GUEST);
+  assert.equal(returned.role.leads, true);
+  returned.send(stateOf('secret'));
+  await returned.next('refused');
+  const member = await join(port, session, 'claim', MEMBER);
+  member.send(stateOf('secret'));
+  assert.equal((await returned.next('song')).song.id, 'secret');
+});
+
+test('asks again whether the leader is signed in when the song changes', async () => {
+  let isBlocked = false;
+  const { port } = await start({ ...withSongs, isSignedIn: async () => !isBlocked });
+  const leader = await join(port, randomUUID(), 'claim', MEMBER);
+  isBlocked = true;
+  leader.send(stateOf('secret'));
+  await leader.next('refused');
+});
+
+test('keeps the order of changes while it looks for songs', async () => {
+  const slow = { open: 60, secret: 5 };
+  const { port } = await start({
+    ...withSongs,
+    async findSong(id) {
+      await new Promise((done) => setTimeout(done, slow[id]));
+      return withSongs.findSong(id);
+    },
+  });
+  const session = randomUUID();
+  const leader = await join(port, session, 'claim', MEMBER);
+  const guest = await join(port, session, undefined, GUEST);
+  leader.send(stateOf('open'));
+  leader.send(stateOf('open', { part: 2 }));
+  leader.send(stateOf('secret'));
+  const states = [];
+  for (let count = 0; count < 3; count++) states.push((await guest.next('state')).state);
+  assert.deepEqual(
+    states.map(({ song, part }) => `${song} ${part}`),
+    ['open 1', 'open 2', 'secret 1'],
+  );
 });
