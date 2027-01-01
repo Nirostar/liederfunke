@@ -43,19 +43,8 @@ Choose songs and an order for an evening, swipe to the next song, also within a 
 
 - A setlist is public or private. Only its owner and the people whom the owner names can see a private one, and each of them either edits or only reads.
 - A private setlist can be played in a session. Everybody in the session then sees its songs, but nobody finds the setlist by themselves.
-- Storing setlists for people needs user accounts.
-
-## User accounts
-
-Simple accounts, so that setlists have owners, editors and readers, and songs are not open to everybody.
-
-- Whoever is signed in sees all songs. Without an account, people see only the songs that are marked as public, for example with `% visibility: public` in the song file. A song without the mark is not public.
-- Joining a session needs no account. Guests see the songs of the session while it lasts, also those that are not public, but not the rest of the library.
-- The server must enforce this, because it now sends all songs to every phone at once. The phone of a guest must not keep a song of a session for offline use.
-- Prefer a simple standard system to passwords of our own. Any provider for OpenID Connect would fit, for example Pocket ID, Authelia, Authentik or Keycloak. The songbook must still work without one. To decide: whether it then shows all songs, as now, or only the public ones.
-- The server stores nothing so far. Setlists and their rights need a place outside the song folder, which stays read-only, for example an SQLite file. The update of a server must keep it.
+- The accounts of `add-accounts` give setlists their owners, and their database has room for them.
 - Setlists of the signed-in person should also open without reception.
-- Editing songs needs the same login.
 
 ## Better accompaniment as MP3
 
@@ -88,4 +77,4 @@ Lyrics and chords probably need a separate text recognition step. Run the recogn
 
 ## Editing
 
-Edit ABC in the app with a live preview. Saving commits to the song repository, so every change can be undone. This needs the user accounts, because the server has no login yet. The archived change `add-private-songs` describes how writing and git could work.
+Edit ABC in the app with a live preview. Saving commits to the song repository, so every change can be undone. This needs the accounts of `add-accounts`. The archived change `add-private-songs` describes how writing and git could work.
