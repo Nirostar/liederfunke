@@ -4,15 +4,15 @@ import { Session } from './session';
 
 const SHOWN_FOR = 6000;
 
-/** Tells the previous leader about the takeover, without a need to answer. */
+/** Tells what has just happened in the session, without a need to answer. */
 @Component({
-  selector: 'app-lost-lead-message',
+  selector: 'app-session-notice',
   imports: [TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div role="status">
-      @if (session.lostLead()) {
-        <p>{{ 'session.lostLead' | transloco }}</p>
+      @if (session.notice(); as notice) {
+        <p>{{ 'session.' + notice | transloco }}</p>
       }
     </div>
   `,
@@ -36,13 +36,13 @@ const SHOWN_FOR = 6000;
     }
   `,
 })
-export class LostLeadMessage {
+export class SessionNotice {
   protected readonly session = inject(Session);
 
   constructor() {
     effect((onCleanup) => {
-      if (!this.session.lostLead()) return;
-      const timeout = setTimeout(() => this.session.lostLead.set(false), SHOWN_FOR);
+      if (!this.session.notice()) return;
+      const timeout = setTimeout(() => this.session.notice.set(null), SHOWN_FOR);
       onCleanup(() => clearTimeout(timeout));
     });
   }

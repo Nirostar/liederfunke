@@ -1,4 +1,5 @@
 import { computed, Service, signal } from '@angular/core';
+import { parseSong, Song } from '../common/songs/song';
 import { storedSignal } from '../common/stored-signal';
 import type { Lead, People, SessionState } from './messages';
 import { SessionConnection, SessionMessage } from './session-connection';
@@ -6,6 +7,7 @@ import { isSessionId, newSessionId } from './session-id';
 import { sessionLinks } from './session-links';
 
 export type Role = 'none' | 'leader' | 'follower';
+export type Notice = 'lostLead' | 'notShared';
 
 interface LastSession {
   readonly session: string;
@@ -36,8 +38,10 @@ export class Session {
   readonly inherited = signal<SessionState | null>(null);
   readonly starting = signal(false);
   readonly startFailed = signal(false);
-  /** Whether somebody else has just taken over the lead. */
-  readonly lostLead = signal(false);
+  /** What has just happened without the person doing it. */
+  readonly notice = signal<Notice | null>(null);
+  /** The open song, if the leader shares it with people who may not see it otherwise. It is never stored. */
+  readonly sharedSong = signal<Song | null>(null);
 
   private readonly publicUrl = signal<string | null>(null);
   readonly links = computed(() => {
@@ -93,6 +97,11 @@ export class Session {
     this.disconnect();
   }
 
+  /** Keeps the role. Needed when somebody signs in or out during the session. */
+  reconnect(): void {
+    if (this.role() !== 'none') this.connection?.reconnect();
+  }
+
   private disconnect(): void {
     this.connection?.close();
     this.connection = null;
@@ -102,6 +111,7 @@ export class Session {
     this.confirmed.set(false);
     this.starting.set(false);
     this.state.set(null);
+    this.sharedSong.set(null);
     this.inherited.set(null);
     this.people.set(NOBODY);
     this.clockDifference.set(null);
@@ -110,6 +120,7 @@ export class Session {
   /** Shows this to all followers. */
   publish(state: SessionState): void {
     if (!this.canPublish()) return;
+    this.forgetOtherSongs(state);
     this.state.set(state);
     this.connection?.send({ type: 'state', state });
   }
@@ -161,7 +172,14 @@ export class Session {
         this.changeRole(id, message.leads, message.term);
         if (message.publicUrl) this.publicUrl.set(message.publicUrl);
         break;
+      case 'song':
+        this.sharedSong.set(parseSong(message.song));
+        break;
+      case 'refused':
+        this.notice.set('notShared');
+        break;
       case 'state':
+        this.forgetOtherSongs(message.state);
         if (this.role() === 'follower') this.state.set(message.state);
         else if (this.expectsInheritance) this.inherited.set(message.state);
         this.expectsInheritance = false;
@@ -174,8 +192,12 @@ export class Session {
     }
   }
 
+  private forgetOtherSongs({ song }: SessionState): void {
+    if (this.sharedSong()?.id !== song) this.sharedSong.set(null);
+  }
+
   private changeRole(id: string, leads: boolean, term: number | undefined): void {
-    if (!leads && this.role() === 'leader') this.lostLead.set(true);
+    if (!leads && this.role() === 'leader') this.notice.set('lostLead');
     this.lead = leads ? term : undefined;
     this.starting.set(false);
     this.id.set(id);

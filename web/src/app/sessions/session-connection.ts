@@ -48,6 +48,12 @@ export class SessionConnection {
     if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(message));
   }
 
+  /** Starts again, so that the server sees who uses this device now. */
+  reconnect(): void {
+    this.disconnect();
+    this.connect();
+  }
+
   close(): void {
     this.isClosed = true;
     document.removeEventListener('visibilitychange', this.wakeUp);

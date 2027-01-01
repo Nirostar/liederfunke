@@ -8,9 +8,9 @@ import { Menu } from './pages/menu/menu';
 import { SongsOfPerson } from './pages/songs-of-person';
 import { TopBar } from './pages/top-bar/top-bar';
 import { LeaveWarning } from './sessions/leave-warning';
-import { LostLeadMessage } from './sessions/lost-lead-message';
 import { Session } from './sessions/session';
 import { SessionNavigation } from './sessions/session-navigation';
+import { SessionNotice } from './sessions/session-notice';
 import { ViewerSettings } from './song-viewer/viewer-settings';
 
 @Component({
@@ -19,7 +19,7 @@ import { ViewerSettings } from './song-viewer/viewer-settings';
     DockedMenu,
     LeaveWarning,
     RouterOutlet,
-    LostLeadMessage,
+    SessionNotice,
     SignInEnded,
     SignInSheet,
     TopBar,
@@ -32,7 +32,7 @@ import { ViewerSettings } from './song-viewer/viewer-settings';
     <app-top-bar />
     <router-outlet />
     <app-leave-warning />
-    <app-lost-lead-message />
+    <app-session-notice />
     <app-sign-in-ended />
     <app-sign-in-sheet />
   `,
