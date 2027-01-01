@@ -31,6 +31,7 @@ const METADATA = {
 };
 const PRELUDE_KEYWORD = /^\s*(LAST_LINE|LAST_[1-9]\d*_BARS|NONE)\s*$/;
 const JUMPS = /^(segno|coda|fine|dacapo|dacoda|D\.[CS]\..*)$/;
+const TEMPO = /^Q:.*\n|\[Q:[^\]]*\]/gm;
 const PLAYABLE_CHORD = /^\(?[A-G]/;
 
 const isNote = (item) => Boolean(item.pitches);
@@ -48,7 +49,24 @@ function missingMetadata(abc) {
     .map(([field]) => `"${field}" is missing or not valid`);
 }
 
-function incompleteBars(tune) {
+/** abcjs moves the highlighting at the next bar line, but the sound at once. */
+function tempoChangesWithinBars(tune) {
+  let isWithinBar = false;
+  return tune.lines.flatMap((line, index) =>
+    (line.staff?.[0].voices[0] ?? []).flatMap((item) => {
+      if (item.el_type === 'bar') isWithinBar = false;
+      else if (isNote(item) || item.rest) isWithinBar = true;
+      return item.el_type === 'tempo' && isWithinBar
+        ? [
+            `line ${index + 1}: the tempo changes within a bar. Move the change to the beginning of a bar`,
+          ]
+        : [];
+    }),
+  );
+}
+
+function incompleteBars(abc) {
+  const [tune] = abcjs.parseOnly(abc.replace(TEMPO, ''));
   const { num, den } = tune.getMeterFraction();
   const bars = (tune.setUpAudio().totalDuration * den) / num;
   if (Math.abs(bars - Math.round(bars)) < 0.001) return [];
@@ -128,9 +146,7 @@ function changesBeforeSegno(abc, refrain) {
 /** The refrain leads into the pickup of the verse when the prelude repeats its end. */
 function incompleteRefrain(refrain) {
   if (!refrain) return [];
-  return incompleteBars(abcjs.parseOnly(refrain.music)[0]).map(
-    (text) => `up to "!${FINE}!": ${text}`,
-  );
+  return incompleteBars(refrain.music).map((text) => `up to "!${FINE}!": ${text}`);
 }
 
 /** A voice that joins later needs rests from the beginning, or it sounds too early. */
@@ -207,7 +223,8 @@ export function problemsOf(abc, sounds) {
   return [
     ...metadata,
     ...warningsOf(tune),
-    ...(hasVerses ? incompleteBars(tune) : []),
+    ...(hasVerses ? incompleteBars(abc) : []),
+    ...tempoChangesWithinBars(tune),
     ...jumpsNotPlayed(tune),
     ...incompleteRefrain(refrain),
     ...changesBeforeSegno(abc, refrain),
