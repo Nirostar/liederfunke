@@ -16,6 +16,12 @@ export function songId(relativePath) {
     .replace(/^-|-$/g, '');
 }
 
+/** A song that does not say so is not public, because a forgotten comment must not publish it. */
+export function isPublic({ abc }) {
+  const values = [...abc.matchAll(/^% visibility:(.*)$/gm)].map(([, value]) => value.trim());
+  return values.length > 0 && values.every((value) => value === 'PUBLIC');
+}
+
 async function abcFiles(folder, prefix = '') {
   const entries = await readdir(join(folder, prefix), { withFileTypes: true });
   const found = await Promise.all(

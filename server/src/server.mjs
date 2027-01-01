@@ -11,7 +11,7 @@ import { DataFolderError } from './data-folder.mjs';
 import { newerReleaseThan } from './newer-release.mjs';
 import { adviceAbout, publicUrlOrDefault, readPublicUrl } from './public-url.mjs';
 import { addSessions } from './sessions.mjs';
-import { readSongs } from './songs.mjs';
+import { isPublic, readSongs } from './songs.mjs';
 
 const compress = promisify(gzip);
 const CONTENT_TYPES = {
@@ -34,13 +34,13 @@ async function loadApp(folder) {
   return new Map(files.map((file) => ['/' + relative(folder, file).split(sep).join('/'), file]));
 }
 
-async function send(request, response, body, type, cacheControl) {
+async function send(request, response, body, type, cacheControl, vary = 'Accept-Encoding') {
   const etag = `"${createHash('sha256').update(body).digest('base64url')}"`;
   const headers = {
     'Cache-Control': cacheControl,
     'Content-Type': type,
     ETag: etag,
-    Vary: 'Accept-Encoding',
+    Vary: vary,
     'X-Content-Type-Options': 'nosniff',
   };
   if (request.headers['if-none-match'] === etag) {
@@ -69,6 +69,15 @@ export async function createSongbookServer({
   const app = await loadApp(appFolder);
   const accounts = await openAccounts({ dataFolder, publicUrl, trustedProxies });
   const respondToAccountRequest = accountRequests(accounts, { publicUrl, trustedProxies });
+  const isSignedIn = async (cookie) => (await accounts.personWith(cookie)).person !== null;
+
+  async function sendSongs(request, response) {
+    const songs = await readSongs(songFolder);
+    const visible = (await isSignedIn(request.headers.cookie)) ? songs : songs.filter(isPublic);
+    const vary = 'Accept-Encoding, Cookie';
+    const type = CONTENT_TYPES['.json'];
+    await send(request, response, JSON.stringify(visible), type, 'private, no-cache', vary);
+  }
 
   async function respond(request, response) {
     const { pathname } = new URL(request.url, 'http://localhost');
@@ -81,8 +90,7 @@ export async function createSongbookServer({
       return;
     }
     if (pathname === '/songs.json') {
-      const songs = JSON.stringify(await readSongs(songFolder));
-      await send(request, response, songs, CONTENT_TYPES['.json'], 'no-cache');
+      await sendSongs(request, response);
       return;
     }
     if (pathname === '/newer-release.json') {
