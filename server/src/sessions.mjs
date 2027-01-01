@@ -210,11 +210,3 @@ function parse(data) {
     return null;
   }
 }
-
-/** Reads the address for invitations, which is optional. */
-export function readPublicUrl(value) {
-  if (!value) return undefined;
-  if (!URL.canParse(value) || !/^https?:$/.test(new URL(value).protocol))
-    throw new Error(`PUBLIC_URL must begin with http:// or https://, but it is "${value}"`);
-  return new URL(value).href;
-}

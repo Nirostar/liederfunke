@@ -5,7 +5,6 @@ import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join, resolve } from 'node:path';
 import { createSongbookServer } from '../../server/src/server.mjs';
-import { addSessions } from '../../server/src/sessions.mjs';
 import { untilStoredOnPhone } from './stored-app';
 
 const REPOSITORY = resolve(import.meta.dirname, '../..');
@@ -20,13 +19,17 @@ class UpdatableServer {
     private readonly server: Server,
   ) {}
 
-  static async start(folder: string): Promise<UpdatableServer> {
+  static async start(folder: string, dataFolder: string): Promise<UpdatableServer> {
     await cp(join(REPOSITORY, 'web/dist/liederfunke/browser'), folder, { recursive: true });
-    const server: Server = await createSongbookServer({
+    const songbook = await createSongbookServer({
       appFolder: folder,
       songFolder: join(REPOSITORY, 'songs'),
+      dataFolder,
+      publicUrl: 'https://songs.example.org/',
+      address: undefined,
+      trustedProxies: [],
     });
-    addSessions(server, {});
+    const server: Server = songbook.server;
     const updatable = new UpdatableServer(folder, server);
     const [respond] = server.listeners('request');
     server.removeAllListeners('request');
@@ -59,7 +62,10 @@ class UpdatableServer {
 
 const test = base.extend<{ server: UpdatableServer }>({
   server: async ({ page }, use, testInfo) => {
-    const server = await UpdatableServer.start(testInfo.outputPath('app'));
+    const server = await UpdatableServer.start(
+      testInfo.outputPath('app'),
+      testInfo.outputPath('data'),
+    );
     await page.goto(server.address);
     await untilStoredOnPhone(page);
     await use(server);

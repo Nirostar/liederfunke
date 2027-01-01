@@ -1,4 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const PORT = 4300;
 
@@ -30,7 +32,12 @@ export default defineConfig({
   webServer: {
     command: 'node server/src/server.mjs',
     cwd: '..',
-    env: { PORT: `${PORT}`, PUBLIC_URL: 'https://songs.example.org/', UPDATE_CHECK: 'off' },
+    env: {
+      PORT: `${PORT}`,
+      PUBLIC_URL: 'https://songs.example.org/',
+      UPDATE_CHECK: 'off',
+      DATA_DIR: join(tmpdir(), 'liederfunke-phone-tests'),
+    },
     port: PORT,
     reuseExistingServer: !process.env['CI'],
   },

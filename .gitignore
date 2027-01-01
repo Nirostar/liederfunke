@@ -56,3 +56,6 @@ Thumbs.db
 
 # Python
 __pycache__/
+
+# Accounts of a server that runs from this folder
+/data
