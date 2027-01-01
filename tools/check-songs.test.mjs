@@ -89,6 +89,11 @@ test('finds a refrain that does not end with a whole bar', () => {
   assert.match(problemsOf(abc, sounds).join('\n'), /up to "!fine!": 3\.750 bars/);
 });
 
+test('accepts another tempo only at the beginning of a bar', () => {
+  assert.equal(problemsAfter('"G"G4', '[Q:1/4=70]"G"G4'), '');
+  assert.match(problemsAfter('D E F', 'D [Q:1/4=70]E F'), /line 1: the tempo changes within a bar/);
+});
+
 test('finds a voice that starts too early', () => {
   const twoVoices = (second) =>
     problemsAfter('"C"C D E F | "G"G4 |', `V:1\n"C"C D E F | "G"G4 |\nV:2\n${second}\nV:1`);

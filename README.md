@@ -91,6 +91,8 @@ w:3.~On-ly this part
 
 This needs at least two verses with words before the segno, because a single line of words belongs to all verses. Start a new line of notes at the segno, and do not change key, metre, note length or tempo before it.
 
+To change the tempo within a song, write `[Q:1/4=80]` at the beginning of a bar. For music that gradually becomes faster or slower, change the tempo a little in every bar. Every verse starts again with the tempo of the header. If a repeat is played at another tempo, write it out. `%%printtempo 0` on a line of its own hides the tempo marks after it, and `"^faster"` before a note shows your own words instead.
+
 Everything that ABC has no standard field for stands in a comment `% key: value`.
 
 `% category:` puts the song into one or more categories, separated by commas. The side menu has a folder for every category that a song names, exactly as you write it. Write `NONE` for a song without a category.
