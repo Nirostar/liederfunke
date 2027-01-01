@@ -4,10 +4,10 @@ Each group is a pull request of its own. The songs are only hidden in group 4, s
 
 ## 1. Accounts on the server
 
-- [ ] 1.1 Add the data folder and Better Auth with `node:sqlite`; verify that the server refuses to start without a data folder, and that it contacts nobody
-- [ ] 1.2 Add links for the first account, invitations and new passwords, and the command for a locked-out administrator; verify that each works once and expires
-- [ ] 1.3 Add roles and blocking; verify each scenario of "Managing people" in server tests, also with requests that go around the app
-- [ ] 1.4 Limit attempts to sign in; verify with and without a reverse proxy, and with a forged address
+- [x] 1.1 Add the data folder and Better Auth with `node:sqlite`; verify that the server refuses to start without a data folder, and that it contacts nobody
+- [x] 1.2 Add links for the first account, invitations and new passwords, and the command for a locked-out administrator; verify that each works once and expires
+- [x] 1.3 Add roles and blocking; verify each scenario of "Managing people" in server tests, also with requests that go around the app
+- [x] 1.4 Limit attempts to sign in; verify with and without a reverse proxy, and with a forged address
 
 ## 2. App
 

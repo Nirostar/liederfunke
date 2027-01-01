@@ -5,6 +5,7 @@ package-lock.json
 .claude
 .agents
 local
+data
 openspec
 test-results
 playwright-report

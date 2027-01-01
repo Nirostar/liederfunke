@@ -1,4 +1,5 @@
 {
+  "/api": { "target": "http://localhost:8080" },
   "/newer-release.json": { "target": "http://localhost:8080" },
   "/session": { "target": "http://localhost:8080", "ws": true }
 }

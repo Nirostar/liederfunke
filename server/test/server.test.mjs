@@ -7,7 +7,7 @@ import { after, before, test } from 'node:test';
 import { createSongbookServer } from '../src/server.mjs';
 import { readSongs, songId } from '../src/songs.mjs';
 
-let root, server, base;
+let root, songbook, server, base;
 
 before(async () => {
   root = await mkdtemp(join(tmpdir(), 'liederfunke-'));
@@ -16,22 +16,25 @@ before(async () => {
   await mkdir(join(root, 'songs/.git'));
   await writeFile(join(root, 'app/index.html'), '<title>app</title>');
   await writeFile(join(root, 'app/main-ABCDEF12.js'), 'run()');
-  await writeFile(join(root, 'songs/First Song.abc'), 'X:1\r\nT:First\r\n');
-  await writeFile(join(root, 'songs/camp/Süßes Lied.abc'), 'X:1\nT:Second\n');
+  await writeFile(join(root, 'songs/First Song.abc'), 'X:1\r\nT:First\r\n% visibility: PUBLIC\r\n');
+  await writeFile(join(root, 'songs/camp/Süßes Lied.abc'), 'X:1\nT:Second\n% visibility: PUBLIC\n');
   await writeFile(join(root, 'songs/notes.txt'), 'private');
   await writeFile(join(root, 'songs/.git/hidden.abc'), 'X:1\n');
-  server = await createSongbookServer({
+  songbook = await createSongbookServer({
     appFolder: join(root, 'app'),
     songFolder: join(root, 'songs'),
+    dataFolder: join(root, 'data'),
+    publicUrl: 'http://localhost/',
     findNewerRelease: async () => '9.0.0',
   });
+  server = songbook.server;
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   base = `http://127.0.0.1:${server.address().port}`;
 });
 
 after(async () => {
   server.closeAllConnections();
-  await new Promise((done) => server.close(done));
+  await songbook.stop();
   await rm(root, { recursive: true });
 });
 
@@ -54,8 +57,8 @@ test('creates readable addresses', () => {
 test('offers only abc files, with normalised line ends', async () => {
   const songs = await (await fetch(`${base}/songs.json`)).json();
   assert.deepEqual(songs, [
-    { id: 'first-song', abc: 'X:1\nT:First\n' },
-    { id: 'camp-suesses-lied', abc: 'X:1\nT:Second\n' },
+    { id: 'first-song', abc: 'X:1\nT:First\n% visibility: PUBLIC\n' },
+    { id: 'camp-suesses-lied', abc: 'X:1\nT:Second\n% visibility: PUBLIC\n' },
   ]);
 });
 
@@ -71,7 +74,7 @@ test('shows added songs without a restart and answers unchanged songs with 304',
   const etag = (await fetch(`${base}/songs.json`)).headers.get('etag');
   const headers = { 'If-None-Match': etag };
   assert.equal((await fetch(`${base}/songs.json`, { headers })).status, 304);
-  await writeFile(join(root, 'songs/third.abc'), 'X:1\nT:Third\n');
+  await writeFile(join(root, 'songs/third.abc'), 'X:1\nT:Third\n% visibility: PUBLIC\n');
   const changed = await fetch(`${base}/songs.json`, { headers });
   assert.equal(changed.status, 200);
   assert.equal((await changed.json()).length, 3);
@@ -85,11 +88,17 @@ test('serves the app for page addresses and caches hashed files', async () => {
 test('names a newer release, or none when the search is off', async () => {
   const releaseOf = async (address) => (await fetch(`${address}/newer-release.json`)).json();
   assert.deepEqual(await releaseOf(base), { version: '9.0.0' });
-  const quiet = await createSongbookServer({ appFolder: join(root, 'app'), songFolder: root });
-  await new Promise((done) => quiet.listen(0, '127.0.0.1', done));
-  assert.deepEqual(await releaseOf(`http://127.0.0.1:${quiet.address().port}`), { version: null });
-  quiet.closeAllConnections();
-  quiet.close();
+  const quiet = await createSongbookServer({
+    appFolder: join(root, 'app'),
+    songFolder: root,
+    dataFolder: join(root, 'quiet-data'),
+    publicUrl: 'http://localhost/',
+  });
+  await new Promise((done) => quiet.server.listen(0, '127.0.0.1', done));
+  const address = `http://127.0.0.1:${quiet.server.address().port}`;
+  assert.deepEqual(await releaseOf(address), { version: null });
+  quiet.server.closeAllConnections();
+  await quiet.stop();
 });
 
 test('does not reveal other files', async () => {

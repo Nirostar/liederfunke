@@ -1,6 +1,7 @@
 **/.angular
 .git
 .vscode
+/data
 web/dist
 local
 **/node_modules

@@ -5,8 +5,12 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { gzip } from 'node:zlib';
+import { accountRequests } from './account-requests.mjs';
+import { openAccounts, readTrustedProxies } from './accounts.mjs';
+import { DataFolderError } from './data-folder.mjs';
 import { newerReleaseThan } from './newer-release.mjs';
-import { addSessions, readPublicUrl } from './sessions.mjs';
+import { adviceAbout, publicUrlOrDefault, readPublicUrl } from './public-url.mjs';
+import { addSessions } from './sessions.mjs';
 import { readSongs } from './songs.mjs';
 
 const compress = promisify(gzip);
@@ -52,19 +56,30 @@ async function send(request, response, body, type, cacheControl) {
   response.writeHead(200, headers).end(request.method === 'HEAD' ? undefined : body);
 }
 
+/** The whole songbook: app, songs, accounts and sessions. Without `address`, sessions are shared with the address of the leader. */
 export async function createSongbookServer({
   appFolder,
   songFolder,
+  dataFolder,
+  publicUrl,
+  address,
+  trustedProxies,
   findNewerRelease = async () => null,
 }) {
   const app = await loadApp(appFolder);
+  const accounts = await openAccounts({ dataFolder, publicUrl, trustedProxies });
+  const respondToAccountRequest = accountRequests(accounts, { publicUrl, trustedProxies });
 
   async function respond(request, response) {
+    const { pathname } = new URL(request.url, 'http://localhost');
+    if (pathname.startsWith('/api/')) {
+      await respondToAccountRequest(request, response, pathname);
+      return;
+    }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.writeHead(405, { Allow: 'GET, HEAD' }).end();
       return;
     }
-    const { pathname } = new URL(request.url, 'http://localhost');
     if (pathname === '/songs.json') {
       const songs = JSON.stringify(await readSongs(songFolder));
       await send(request, response, songs, CONTENT_TYPES['.json'], 'no-cache');
@@ -92,31 +107,59 @@ export async function createSongbookServer({
     );
   }
 
-  return createServer((request, response) => {
+  const server = createServer((request, response) => {
     respond(request, response).catch((error) => {
       console.error(`${request.method} ${request.url} failed:`, error);
       if (!response.headersSent) response.writeHead(500);
       response.end();
     });
   });
+  const sessions = addSessions(server, { publicUrl: address });
+
+  return {
+    server,
+    accounts,
+    async stop() {
+      sessions.close();
+      await new Promise((done) => {
+        server.close(done);
+        server.closeIdleConnections();
+      });
+      accounts.close();
+    },
+  };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const port = Number(process.env.PORT ?? 8080);
-  const songFolder = resolve(process.env.SONGS_DIR ?? 'songs');
-  const appFolder = resolve(process.env.APP_DIR ?? 'web/dist/liederfunke/browser');
-  const publicUrl = readPublicUrl(process.env.PUBLIC_URL);
+async function runSongbook() {
+  const { env } = process;
+  const port = Number(env.PORT ?? 8080);
+  const songFolder = resolve(env.SONGS_DIR ?? 'songs');
   const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url)));
-  const findNewerRelease =
-    process.env.UPDATE_CHECK === 'off' ? undefined : newerReleaseThan(version);
-  const server = await createSongbookServer({ appFolder, songFolder, findNewerRelease });
-  const sessions = addSessions(server, { publicUrl });
-  server.listen(port, () =>
-    console.log(`Liederfunke listens on port ${port} and reads songs from ${songFolder}`),
-  );
+  const { server, accounts, stop } = await createSongbookServer({
+    appFolder: resolve(env.APP_DIR ?? 'web/dist/liederfunke/browser'),
+    songFolder,
+    dataFolder: resolve(env.DATA_DIR ?? 'data'),
+    publicUrl: publicUrlOrDefault(env.PUBLIC_URL, port),
+    address: readPublicUrl(env.PUBLIC_URL),
+    trustedProxies: readTrustedProxies(env.TRUSTED_PROXIES),
+    findNewerRelease: env.UPDATE_CHECK === 'off' ? undefined : newerReleaseThan(version),
+  });
+  server.listen(port, () => {
+    console.log(`Liederfunke listens on port ${port} and reads songs from ${songFolder}`);
+    const advice = adviceAbout(env.PUBLIC_URL, port);
+    if (advice) console.warn(advice);
+    if (!accounts.hasAccounts())
+      console.log(
+        `There is no account yet. Create the first one: ${accounts.links.forFirstAccount()}`,
+      );
+  });
   for (const signal of ['SIGINT', 'SIGTERM'])
-    process.on(signal, () => {
-      sessions.close();
-      server.close(() => process.exit(0));
-    });
+    process.on(signal, () => stop().then(() => process.exit(0)));
 }
+
+if (process.argv[1] === fileURLToPath(import.meta.url))
+  await runSongbook().catch((error) => {
+    if (!(error instanceof DataFolderError)) throw error;
+    console.error(error.message);
+    process.exitCode = 1;
+  });
