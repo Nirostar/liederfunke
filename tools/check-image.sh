@@ -1,9 +1,19 @@
 #!/bin/sh
 # Usage: sh tools/check-image.sh <image>
 # Starts the image, waits until it is healthy and checks that it offers exactly the example songs.
+# Checks also that it does not start without a data folder.
 set -eu
 
-container=$(docker run --detach --health-interval 2s "$1")
+if refusal=$(docker run --rm "$1" 2>&1); then
+  echo "$1 starts without a data folder"
+  exit 1
+fi
+case "$refusal" in
+  *install.sh*) echo "$1 refuses to start without a data folder" ;;
+  *) echo "$1 does not say what to do without a data folder: $refusal"; exit 1 ;;
+esac
+
+container=$(docker run --detach --health-interval 2s --env DATA_DIR=/data "$1")
 trap 'docker rm --force "$container" > /dev/null' EXIT
 
 fail() {

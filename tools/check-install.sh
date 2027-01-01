@@ -1,12 +1,24 @@
 #!/bin/sh
-# Installs the published songbook on this computer with deploy/install.sh. Only for the throwaway computers of CI.
+# Usage: sh tools/check-install.sh <image>
+# Installs the image on this computer with deploy/install.sh. Only for the throwaway computers of CI.
 set -eu
 [ "${GITHUB_ACTIONS:-}" = true ] || { echo 'This changes the system, so it only runs in CI.'; exit 1; }
 
 port=8098
+registry_port=5556
 parent=$(mktemp -d)
+# The installation loads its image from a registry, so this one offers the image that was just built.
+published="localhost:$registry_port/liederfunke"
+docker run --detach --publish "127.0.0.1:$registry_port:5000" registry:3 > /dev/null
+curl --fail --silent --retry 20 --retry-all-errors --retry-delay 1 "http://127.0.0.1:$registry_port/v2/" > /dev/null
+docker tag "$1" "$published:latest"
+docker push --quiet "$published:latest" > /dev/null
+offered=$(mktemp -d)
+cp -r deploy/. "$offered"
+sed -i "s|^LIEDERFUNKE_IMAGE=.*|LIEDERFUNKE_IMAGE=$published|" "$offered/.env.example"
+
 folder="$parent/new/songbook & more"
-python3 -m http.server "$port" --bind 127.0.0.1 --directory deploy > /dev/null 2>&1 &
+python3 -m http.server "$port" --bind 127.0.0.1 --directory "$offered" > /dev/null 2>&1 &
 web_server=$!
 trap 'kill "$web_server"' EXIT
 url="http://127.0.0.1:$port/install.sh"
@@ -17,6 +29,9 @@ fail() {
   sudo journalctl --unit liederfunke-update --no-pager --lines 30
   exit 1
 }
+cookies=$(mktemp)
+. tools/check-account.sh
+songbook_logs() { (cd "$folder" && sudo docker compose logs); }
 songs() { curl --silent --fail http://127.0.0.1:"$1"/songs.json | grep -o '"id":"[^"]*"' || true; }
 
 export LIEDERFUNKE_SOURCE="http://127.0.0.1:$port"
@@ -27,6 +42,7 @@ install_at_terminal() {
 }
 
 install_at_terminal "$parent" 'new/songbook & more
+http://localhost:7464
 ' 'curl -fsSL'
 cp songs/stille-nacht.abc "$folder/songs"
 [ "$(songs 7464)" = '"id":"stille-nacht"' ] || fail 'the songs of the folder are not offered'
@@ -34,8 +50,17 @@ cp songs/stille-nacht.abc "$folder/songs"
 if timer_is_active; then fail 'automatic updates are on without an answer'; fi
 echo 'ok: installed in a new folder, automatic updates are off by default'
 
+[ "$(stat --format '%u %a' "$folder/data")" = '1000 700' ] || fail 'the data folder is open to others'
+if [ "$(id -u)" != 1000 ] && ls "$folder/data" > /dev/null 2>&1; then fail 'others can read the data folder'; fi
+songbook=http://localhost:7464
+songbook_logs | create_first_account "$songbook" "$cookies" || fail 'the first account cannot be created with the link from the log'
+is_signed_in "$songbook" "$cookies" || fail 'the first account is not signed in'
+echo 'ok: first account with the link from the log'
+
 (cd "$folder" && curl -fsSL "$url" | sudo --preserve-env=LIEDERFUNKE_SOURCE sh)
 if timer_is_active; then fail 'automatic updates are on without a question'; fi
+grep -q '^PUBLIC_URL=http://localhost:7464$' "$folder/.env" || fail 'installing again changes the address'
+is_signed_in "$songbook" "$cookies" || fail 'installing again loses the accounts'
 echo 'ok: installed again without a terminal, automatic updates are off'
 
 install_at_terminal "$folder" y 'curl -fsSL'
@@ -84,3 +109,19 @@ if sudo systemctl start liederfunke-update.service; then fail 'an update to a mi
 systemctl is-failed --quiet liederfunke-update.service || fail 'the failed update is not visible'
 [ "$(songs 8097)" = '"id":"stille-nacht"' ] || fail 'the server does not survive a failed update'
 echo 'ok: failed update is visible, and the songbook still runs'
+
+# A server from before there were accounts: no data folder, no address, and the previous compose.yaml.
+(cd "$folder" && sudo docker compose down)
+sudo sed -i "s|^LIEDERFUNKE_VERSION=.*|LIEDERFUNKE_VERSION=0.4.0|; s|^LIEDERFUNKE_IMAGE=.*|LIEDERFUNKE_IMAGE=ghcr.io/nirostar/liederfunke|; /^PUBLIC_URL=/d; /^TRUSTED_PROXIES=/d" "$folder/.env"
+sudo sed -i '/DATA_DIR/d; /TRUSTED_PROXIES/d; /:\/data$/d' "$folder/compose.yaml"
+sudo rm -r "$folder/data"
+(cd "$folder" && sudo docker compose up --detach --wait)
+sudo sed -i "s|^LIEDERFUNKE_VERSION=.*|LIEDERFUNKE_VERSION=latest|; s|^LIEDERFUNKE_IMAGE=.*|LIEDERFUNKE_IMAGE=$published|" "$folder/.env"
+(cd "$folder" && curl -fsSL "$url" | sudo --preserve-env=LIEDERFUNKE_SOURCE sh)
+grep -q "^PUBLIC_URL=http://$(uname -n):8097\$" "$folder/.env" || fail 'the address of the computer is not the default'
+sudo sed -i 's|^PUBLIC_URL=.*|PUBLIC_URL=http://localhost:8097|' "$folder/.env"
+(cd "$folder" && sudo docker compose up --detach --wait)
+songbook=http://localhost:8097
+songbook_logs | create_first_account "$songbook" "$cookies" || fail 'install.sh does not prepare an older server for accounts'
+is_signed_in "$songbook" "$cookies" || fail 'the first account of an older server is not signed in'
+echo 'ok: an older server gets its data folder and address'

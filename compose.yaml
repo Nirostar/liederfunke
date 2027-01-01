@@ -6,8 +6,13 @@ services:
     ports:
       - '8080:8080'
     environment:
-      # Address in the invitations to a session, if it differs from the one in the browser of the leader.
-      PUBLIC_URL: ${PUBLIC_URL:-}
+      # The address that people open. Signing in only works there.
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      DATA_DIR: /data
       UPDATE_CHECK: ${UPDATE_CHECK:-on}
     volumes:
       - ./songs:/songs:ro
+      - data:/data
+volumes:
+  data:

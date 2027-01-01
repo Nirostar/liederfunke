@@ -1,12 +1,15 @@
 #!/bin/sh
 # Installs the songbook in a folder of your choice, and with automatic updates if you want them.
 # Run it again there to renew the files. Your settings in .env and your songs are kept.
-# LIEDERFUNKE_FOLDER=<folder> and LIEDERFUNKE_AUTO_UPDATE=yes or =no answer the questions beforehand.
+# LIEDERFUNKE_FOLDER=<folder>, LIEDERFUNKE_PUBLIC_URL=<address> and LIEDERFUNKE_AUTO_UPDATE=yes or =no
+# answer the questions beforehand.
 set -eu
 
 source=${LIEDERFUNKE_SOURCE:-https://raw.githubusercontent.com/Nirostar/liederfunke/main/deploy}
 service=/etc/systemd/system/liederfunke-update.service
 timer=/etc/systemd/system/liederfunke-update.timer
+# The user "node" in the image.
+container_user=1000
 
 fail() {
   echo "$1" >&2
@@ -55,6 +58,37 @@ make_folder() {
   }
 }
 
+setting() {
+  sed -n "s/^$1=//p" "$folder/.env" 2> /dev/null | tail -n 1
+}
+
+# Signing in only works at this address. An address that is already in .env stays.
+choose_public_url() {
+  public_url=$(setting PUBLIC_URL)
+  [ -z "$public_url" ] || return 0
+  port=$(setting LIEDERFUNKE_PORT)
+  public_url=${LIEDERFUNKE_PUBLIC_URL:-}
+  if [ -z "$public_url" ]; then
+    default_url="http://$(uname -n):${port:-7464}"
+    ask "Address that people open, with https:// if you have a reverse proxy [$default_url]"
+    public_url=${answer:-$default_url}
+  fi
+  case "$public_url" in
+    http://?* | https://?*) ;;
+    *) fail "The address must begin with http:// or https://, but it is $public_url" ;;
+  esac
+}
+
+save_public_url() {
+  [ -z "$(setting PUBLIC_URL)" ] || return 0
+  if grep -q '^PUBLIC_URL=' .env; then
+    escaped_url=$(printf '%s' "$public_url" | sed 's/[&|\\]/\\&/g')
+    sed -i "s|^PUBLIC_URL=.*|PUBLIC_URL=$escaped_url|" .env
+  else
+    printf '\nPUBLIC_URL=%s\n' "$public_url" >> .env
+  fi
+}
+
 wants_automatic_updates() {
   answer=${LIEDERFUNKE_AUTO_UPDATE:-}
   [ -n "$answer" ] || ask 'Install new versions automatically? This checks every 5 minutes and restarts the app at once. [y/N]'
@@ -78,6 +112,7 @@ install_songbook() {
     fail "The songbook is already installed in $installed. Run this there to renew it."
   fi
 
+  choose_public_url
   if systemctl is-enabled --quiet liederfunke-update.timer 2> /dev/null; then
     automatic_updates='on, as before'
   elif wants_automatic_updates; then
@@ -98,8 +133,10 @@ install_songbook() {
   make_folder "$folder/songs"
   if [ ! -f .env ]; then
     cp .env.example .env
-    chown --reference=. .env
   fi
+  save_public_url
+  chown --reference=. .env
+  install -d -o "$container_user" -g "$container_user" -m 700 data
   escaped_folder=$(printf '%s' "$folder" | sed 's/[&|\\]/\\&/g')
   sed "s|^WorkingDirectory=.*|WorkingDirectory=$escaped_folder|" "$downloads/liederfunke-update.service" > "$service"
   install -m 644 "$downloads/liederfunke-update.timer" "$timer"
@@ -110,8 +147,9 @@ install_songbook() {
     on*) systemctl enable --now liederfunke-update.timer ;;
   esac
 
-  echo "The songbook runs at http://localhost:$(docker compose port liederfunke 8080 | head -n 1 | sed 's/.*://')"
-  echo "Songs: $folder/songs, settings: $folder/.env"
+  echo "The songbook runs on port $(docker compose port liederfunke 8080 | head -n 1 | sed 's/.*://'). People open it at $public_url"
+  echo "Songs: $folder/songs, accounts: $folder/data, settings: $folder/.env"
+  echo "As long as there is no account, this shows the link for the first one: cd '$folder' && sudo docker compose logs | grep 'link#'"
   echo "Automatic updates: $automatic_updates"
 }
 
