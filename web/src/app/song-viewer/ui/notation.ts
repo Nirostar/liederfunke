@@ -120,7 +120,13 @@ export class Notation {
     this.sungWord = note === null ? undefined : this.wordAt(note);
     this.sungWord?.classList.add('sung');
 
-    if (this.highlighted.length) scrollIntoReadingArea(this.highlighted[0]);
+    if (this.highlighted.length) this.scrollAlong(this.highlighted[0]);
+  }
+
+  private scrollAlong(sung: Element): void {
+    const lines = [...this.paper().nativeElement.querySelectorAll('.abcjs-staff-wrapper')];
+    const current = lines.findIndex((line) => line.contains(sung));
+    scrollIntoReadingArea(sung, lines[current] ?? sung, lines[current + 1]);
   }
 
   /** While a note is held without its own word, the last word before it is still being sung. */

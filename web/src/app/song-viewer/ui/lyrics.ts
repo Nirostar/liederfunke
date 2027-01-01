@@ -96,7 +96,10 @@ export class Lyrics {
     afterRenderEffect(() => {
       if (this.soundingSyllable() === null) return;
       const sounding = host.querySelector('.sounding');
-      if (sounding) scrollIntoReadingArea(sounding);
+      if (!sounding) return;
+      const lines = [...host.querySelectorAll('p')];
+      const current = lines.findIndex((line) => line.contains(sounding));
+      scrollIntoReadingArea(sounding, lines[current], lines[current + 1]);
     });
   }
 }

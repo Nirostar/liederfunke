@@ -265,6 +265,33 @@ test.describe('screen lock', () => {
 });
 
 for (const view of ['Notes', 'Lyrics']) {
+  test(`shows every line with all its words before it is sung in ${view.toLowerCase()}`, async ({
+    page,
+  }) => {
+    const words = [1, 2, 3, 4, 5].map((verse) => `w:${verse}.~a b c d`).join('\n');
+    const abc = [
+      'X:1\nT:Long\nC:traditional\n% prelude: NONE\nM:4/4\nL:1/4\nQ:1/4=160\nK:C',
+      ...Array.from({ length: 8 }, () => `C D E F |\n${words}`),
+    ].join('\n');
+    await page.route('**/songs.json', (route) => route.fulfill({ json: [{ id: 'long', abc }] }));
+    await page.goto('/songs/long');
+    await page.getByText(view, { exact: true }).click();
+    const lines = page.locator(
+      view === 'Notes' ? '.abcjs-staff-wrapper' : 'section[aria-label="Verse 1"] p',
+    );
+    const isVisible = (index: number) =>
+      lines.nth(index).evaluate((line) => {
+        const { top, bottom } = line.getBoundingClientRect();
+        const player = document.querySelector('app-player-bar')!.getBoundingClientRect().bottom;
+        return top >= player && bottom <= innerHeight;
+      });
+    await page.getByRole('button', { name: 'Play' }).click();
+    for (const index of [1, 2, 3, 4, 5, 6, 7]) {
+      await expect(lines.nth(index).locator('.sounding').first()).toBeAttached({ timeout: 15_000 });
+      expect(await isVisible(index), `line ${index + 1}`).toBe(true);
+    }
+  });
+
   test(`scrolls along when the song is longer than the screen in ${view.toLowerCase()}`, async ({
     page,
   }) => {
