@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { createSongbookServer } from '../src/server.mjs';
-import { readSongs, songId } from '../src/songs.mjs';
+import { isPublic, readSongs, songId } from '../src/songs.mjs';
 
 let root, songbook, server, base;
 
@@ -60,6 +60,15 @@ test('offers only abc files, with normalised line ends', async () => {
     { id: 'first-song', abc: 'X:1\nT:First\n% visibility: PUBLIC\n' },
     { id: 'camp-suesses-lied', abc: 'X:1\nT:Second\n% visibility: PUBLIC\n' },
   ]);
+});
+
+test('takes a song for public only if it says so without contradiction', () => {
+  const withLines = (...lines) => isPublic({ abc: ['X:1', ...lines, 'K:C'].join('\n') });
+  assert.equal(withLines('% visibility: PUBLIC'), true);
+  assert.equal(withLines(), false);
+  assert.equal(withLines('% visibility: PRIVATE'), false);
+  assert.equal(withLines('% visibility: public'), false);
+  assert.equal(withLines('% visibility: PUBLIC', '% visibility: PRIVATE'), false);
 });
 
 test('skips a second file with the same address', async () => {

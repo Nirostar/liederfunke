@@ -132,8 +132,8 @@ test('signs in regardless of upper and lower case, and out', async () => {
   const { cookie } = phone;
   assert.equal((await phone.post('/api/sign-out')).status, 200);
   assert.equal(await phone.person(), null);
-  const copied = await phone.fetch('/api/me', { headers: { cookie } });
-  assert.equal((await copied.json()).person, null);
+  const copied = await phone.fetch('/songs.json', { headers: { cookie } });
+  assert.equal((await copied.json()).length, 1);
 });
 
 test('does not tell whether the name or the password is wrong', async () => {
@@ -193,6 +193,7 @@ test('takes the songs from a blocked person at once and gives them back later', 
   const { link } = await ada.post(`/api/accounts/${id}/new-password`);
   const { accounts } = await ada.post(`/api/accounts/${id}`, { isBlocked: true });
   assert.equal(accounts.find((account) => account.id === id).isBlocked, true);
+  assert.deepEqual(await ben.songs(), ['open']);
   assert.equal(await ben.person(), null);
   assert.deepEqual(await ben.signIn('Ben'), { status: 403, error: 'BLOCKED' });
   assert.equal((await ben.signIn('Ben', 'wrong password')).error, 'WRONG_NAME_OR_PASSWORD');
@@ -325,6 +326,18 @@ test('checks the addresses of trusted proxies', () => {
   ]);
   for (const wrong of ['proxy', '10.0.0.1/33', '10.0.0.1/', '10.0.0.0/8/8'])
     assert.throws(() => readTrustedProxies(wrong), /TRUSTED_PROXIES/, wrong);
+});
+
+test('gives visitors only the public songs, and tells proxies to keep nothing', async () => {
+  const ada = await songbook.administrator();
+  const answer = await songbook.device().fetch('/songs.json');
+  const text = await answer.text();
+  assert.match(text, /Open/);
+  assert.doesNotMatch(text, /Secret|Forgotten/i);
+  assert.match(answer.headers.get('cache-control'), /private/);
+  assert.match(answer.headers.get('vary'), /Cookie/);
+  const headers = { 'if-none-match': answer.headers.get('etag') };
+  assert.equal((await ada.fetch('/songs.json', { headers })).status, 200);
 });
 
 test('keeps accounts and sign-ins when the server starts again', async () => {

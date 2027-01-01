@@ -23,7 +23,7 @@ Each group is a pull request of its own. The songs are only hidden in group 4, s
 
 ## 4. Hiding songs and operation
 
-- [ ] 4.1 Filter `songs.json` by person; verify that the answer for visitors contains no other song and is marked as `private`
+- [x] 4.1 Filter `songs.json` by person; verify that the answer for visitors contains no other song and is marked as `private`
 - [ ] 4.2 Add `/data` to the image, `./data` to `deploy/compose.yaml` and a named volume to the `compose.yaml` for development, let `install.sh` create `./data` for the user of the container, keep `data` out of git and the image, and extend the README, including the question for the address, backup and the need for HTTPS; verify in CI that only the user of the container can read `./data`, that the server names the wrong owner of a folder created by Docker, and that accounts survive an update, `docker compose down` and a return to the previous version
 - [ ] 4.3 Update a server without a data folder; verify in CI that the previous version keeps running, and that `install.sh` then brings the new one
 - [ ] 4.4 Try invitation, sign-in and use without reception on a real iPhone and Android phone
