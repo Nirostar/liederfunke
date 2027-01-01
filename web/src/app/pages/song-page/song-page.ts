@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Account } from '../../accounts/account';
 import { SongCollection } from '../../common/songs/song-collection';
 import { Icon } from '../../common/ui/icon';
 import { FollowerBar } from '../../sessions/follower-bar';
@@ -50,6 +51,7 @@ import { SharedPlayback } from './shared-playback';
 export default class SongPage {
   readonly id = input.required<string>();
 
+  protected readonly account = inject(Account);
   protected readonly collection = inject(SongCollection);
   protected readonly player = inject(Player);
   private readonly session = inject(Session);
@@ -66,7 +68,7 @@ export default class SongPage {
     const title = inject(Title);
     const recent = inject(RecentSongs);
     effect(() => {
-      const song = this.song();
+      const song = this.collection.find(this.id());
       if (song) untracked(() => recent.add(song.id));
     });
     effect(() => title.setTitle(this.song()?.title ?? 'Liederfunke'));

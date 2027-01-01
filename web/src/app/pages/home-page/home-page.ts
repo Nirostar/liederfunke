@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Account } from '../../accounts/account';
 import { UpdateOffer } from '../../app-version/update-offer';
 import { SongCollection } from '../../common/songs/song-collection';
 import { Session } from '../../sessions/session';
@@ -30,9 +31,16 @@ import { Menu } from '../menu/menu';
 })
 export class HomePage {
   private readonly session = inject(Session);
+  protected readonly account = inject(Account);
   protected readonly collection = inject(SongCollection);
   protected readonly search = inject(LibrarySearch);
   protected readonly recent = inject(RecentSongs);
   protected readonly menu = inject(Menu);
   protected readonly follows = computed(() => this.session.role() === 'follower');
+  protected readonly needsAccount = computed(
+    () =>
+      !this.account.person() &&
+      this.collection.state() === 'ready' &&
+      !this.collection.songs().length,
+  );
 }

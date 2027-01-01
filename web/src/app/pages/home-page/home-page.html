@@ -19,7 +19,12 @@
       <app-found-songs />
     } @else {
       <app-session-card />
-      @if (!collection.songs().length) {
+      @if (needsAccount()) {
+        <p role="status">{{ 'library.noPublicSongs' | transloco }}</p>
+        <button type="button" class="primary-button" (click)="account.askToSignIn()">
+          {{ 'accounts.signIn' | transloco }}
+        </button>
+      } @else if (!collection.songs().length) {
         <app-found-songs />
       } @else if (recent.songs().length) {
         <section aria-labelledby="recent-songs">

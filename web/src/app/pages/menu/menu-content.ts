@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { AccountMenu } from '../../accounts/account-menu';
 import { UpdateOffer } from '../../app-version/update-offer';
 import { VersionNote } from '../../app-version/version-note';
 import { Icon } from '../../common/ui/icon';
@@ -11,6 +12,7 @@ import { SettingsSheet } from './settings-sheet';
 @Component({
   selector: 'app-menu-content',
   imports: [
+    AccountMenu,
     Icon,
     LibraryMenu,
     RejoinButton,
@@ -23,10 +25,11 @@ import { SettingsSheet } from './settings-sheet';
   template: `
     <app-library-menu [openSong]="navigation.openSong() ?? null" (left)="left.emit()" />
     <app-rejoin-button (rejoined)="left.emit()" />
-    <button type="button" class="settings" (click)="settingsSheet.open()">
+    <button type="button" class="menu-entry" (click)="settingsSheet.open()">
       <app-icon name="settings" />
       {{ 'settings.open' | transloco }}
     </button>
+    <app-account-menu (left)="left.emit()" />
     <app-update-offer />
     <app-version-note />
     <app-settings-sheet #settingsSheet />
@@ -40,29 +43,6 @@ import { SettingsSheet } from './settings-sheet';
     }
     app-library-menu {
       flex: 1;
-    }
-    .settings {
-      flex: none;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      min-block-size: 2.75rem;
-      padding-inline: 0.5rem;
-      border: 0;
-      border-radius: 0.75rem;
-      background: none;
-      color: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .settings:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: -4px;
-    }
-    @media (hover: hover) {
-      .settings:hover {
-        background: var(--page);
-      }
     }
   `,
 })

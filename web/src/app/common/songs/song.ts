@@ -24,6 +24,8 @@ export interface Song {
   /** What the song file asks for before the first verse: a keyword, notes, or nothing. */
   readonly prelude: string;
   readonly searchText: string;
+  /** Whether people see it without an account. The server decides what it sends. */
+  readonly isPublic: boolean;
 }
 
 /** Comments about the pass of a repeat stay, because they refer to the next line of words. */
@@ -50,6 +52,7 @@ export function parseSong({ id, abc }: SongFile): Song {
     music: lines.filter((line) => !LINES_OUTSIDE_THE_MUSIC.test(line)).join('\n'),
     extraVerses,
     prelude: field('% prelude:').join(' '),
+    isPublic: isPublic(field('% visibility:')),
     searchText: searchable(
       [
         title,
@@ -61,6 +64,9 @@ export function parseSong({ id, abc }: SongFile): Song {
     ),
   };
 }
+
+const isPublic = (values: readonly string[]) =>
+  values.length > 0 && values.every((value) => value === 'PUBLIC');
 
 function categoriesIn(values: readonly string[]): string[] {
   return values

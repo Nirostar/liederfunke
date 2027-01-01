@@ -31,10 +31,15 @@
     />
   } @else if (collection.state() === 'loading') {
     <p role="status">{{ 'library.loading' | transloco }}</p>
+  } @else if (collection.state() === 'failed') {
+    <p role="alert">{{ 'library.failed' | transloco }}</p>
+  } @else if (account.person()) {
+    <p role="alert">{{ 'song.notFound' | transloco }}</p>
   } @else {
-    <p role="alert">
-      {{ (collection.state() === 'failed' ? 'library.failed' : 'song.notFound') | transloco }}
-    </p>
+    <p role="alert">{{ 'song.notFoundOrHidden' | transloco }}</p>
+    <button type="button" class="primary-button" (click)="account.askToSignIn()">
+      {{ 'accounts.signIn' | transloco }}
+    </button>
   }
 </main>
 
