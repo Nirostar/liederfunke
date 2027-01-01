@@ -19,4 +19,4 @@ COPY songs /songs
 USER node
 EXPOSE 8080
 HEALTHCHECK CMD wget -q --spider http://127.0.0.1:8080/songs.json || exit 1
-CMD ["node", "server/src/server.mjs"]
+CMD ["node", "-e", "process.exit(1)"]

@@ -1,0 +1,80 @@
+name: Throwaway
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  unhealthy-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: An image that runs but is never healthy is rejected
+        run: |
+          printf 'FROM ghcr.io/nirostar/liederfunke:0.4.0\nHEALTHCHECK --interval=1s --retries=2 CMD false\n' | docker build --tag unhealthy -
+          if sh tools/check-image.sh unhealthy > log 2>&1; then cat log; exit 1; fi
+          cat log
+          grep -q 'is not healthy' log
+  readme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Install with the command of the README, without automatic updates
+        run: |
+          mkdir "$HOME/songbook" && cd "$HOME/songbook"
+          docker ps --all
+          printf '\n\n' | script --quiet --return --command 'curl -fsSL https://raw.githubusercontent.com/Nirostar/liederfunke/main/deploy/install.sh | sudo sh' /dev/null
+          curl -fsS http://localhost:7464/songs.json > /dev/null
+          ! systemctl is-enabled liederfunke-update.timer
+      - name: Add a song and stay on a fixed version
+        run: |
+          cd "$HOME/songbook"
+          curl -fsSL -o songs/stille-nacht.abc https://raw.githubusercontent.com/Nirostar/liederfunke/main/songs/stille-nacht.abc
+          sed -i 's/^LIEDERFUNKE_VERSION=.*/LIEDERFUNKE_VERSION=0.3.0/' .env
+          sudo docker compose up --detach --wait
+          before=$(sudo docker compose ps --quiet)
+          sudo systemctl start liederfunke-update
+          test "$before" = "$(sudo docker compose ps --quiet)"
+          sudo docker compose ps --format '{{.Image}}' | tee image
+          test "$(cat image)" = ghcr.io/nirostar/liederfunke:0.3.0
+          sudo docker inspect --format '{{index .Config.Labels "org.opencontainers.image.version"}}' "$before" | tee version
+          test "$(cat version)" = 0.3.0
+          test "$(curl -fsS http://localhost:7464/songs.json | grep -o '"id":"[^"]*"')" = '"id":"stille-nacht"'
+      - name: Keep changes when installing again, and turn updates on and off
+        run: |
+          cd "$HOME/songbook"
+          printf 'services:\n  liederfunke:\n    environment:\n      CHECK: kept\n' > compose.override.yaml
+          printf 'y\n' | script --quiet --return --command 'curl -fsSL https://raw.githubusercontent.com/Nirostar/liederfunke/main/deploy/install.sh | sudo sh' /dev/null
+          systemctl is-active liederfunke-update.timer
+          grep -x 'LIEDERFUNKE_VERSION=0.3.0' .env
+          sudo docker compose exec -T liederfunke printenv CHECK
+          sudo systemctl disable --now liederfunke-update.timer
+          ! systemctl is-active liederfunke-update.timer
+          sudo systemctl enable --now liederfunke-update.timer
+          systemctl is-active liederfunke-update.timer
+      - name: See a failed update
+        run: |
+          cd "$HOME/songbook"
+          sudo systemctl disable --now liederfunke-update.timer
+          sed -i 's/^LIEDERFUNKE_VERSION=.*/LIEDERFUNKE_VERSION=0.0.0/' .env
+          ! sudo systemctl start liederfunke-update
+          systemctl --failed | grep liederfunke-update
+          sudo journalctl -u liederfunke-update --no-pager | grep 'could not be loaded'
+          curl -fsS http://localhost:7464/songs.json > /dev/null
+  other-registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Use another registry
+        run: |
+          docker run --detach --name registry --publish 127.0.0.1:5555:5000 registry:3
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:5555/v2/
+          docker pull --quiet ghcr.io/nirostar/liederfunke:0.4.0
+          docker tag ghcr.io/nirostar/liederfunke:0.4.0 localhost:5555/liederfunke:latest
+          docker push --quiet localhost:5555/liederfunke:latest
+          docker rmi localhost:5555/liederfunke:latest
+          mkdir "$HOME/songbook" && cd "$HOME/songbook"
+          curl -fsSL https://raw.githubusercontent.com/Nirostar/liederfunke/main/deploy/install.sh | sudo sh
+          sed -i 's|^LIEDERFUNKE_IMAGE=.*|LIEDERFUNKE_IMAGE=localhost:5555/liederfunke|' .env
+          sudo docker compose up --detach --wait
+          sudo docker compose ps --format '{{.Image}}' | grep -x localhost:5555/liederfunke:latest
+          sudo systemctl start liederfunke-update
