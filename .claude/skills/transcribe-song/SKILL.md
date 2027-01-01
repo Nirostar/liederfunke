@@ -1,24 +1,27 @@
 ---
 name: transcribe-song
-description: Turns sheet music from a scan, photo, PDF, MIDI or LilyPond file into an ABC song file for Liederfunke, with chords and all verses, and checks it note by note against the source. Use when asked to transcribe, copy, add or import a song, or to correct a song after its sheet.
+description: Turns sheet music from a scan, photo, PDF, MIDI or LilyPond file into an ABC song file in the user's own song folder, with chords and all verses, and checks it note by note against the source. Use when asked to transcribe, copy, add or import a song, or to correct a song after its sheet.
 ---
 
 # Transcribe a song
 
 The result is one `.abc` file that says what the source says. Reading music from a picture goes wrong in small places, so the work is not done when the file looks plausible, but when a second reading of the picture agrees with it.
 
-The README describes the song format (header, repeats, `% pass:`, `% prelude:`). Read its section on songs first, and one file in `songs/` as an example.
+The README of this project describes the song format (header, repeats, `% pass:`, `% prelude:`). Read its section on songs first, and two or three files of the user's folder, whose habits win over the defaults here.
 
-## 1. Settle source and folder
+## 1. Settle folder and source
 
-- Notes, chords and words come from a source: the user's sheet, or a free edition such as Mutopia. Never fill a gap from memory. If there is no source, ask for a scan.
-- Only songs whose melody, words **and** arrangement are in the public domain may go into `songs/`. Check the years of death of the authors, and look for a copyright line on the sheet: a new edition of an old song can be protected, also if it says "free for non-commercial use". Every other song goes into a private folder that the user names, and never into this repository, a pull request or a test.
-- The file name is the title in lower case with hyphens, `ue` for `ü` and `ss` for `ß`: `suesser-die-glocken.abc`.
-- Search the target folder for the title first. If the song exists, say what differs instead of replacing it.
+- **Folder:** songs go into the user's own folder of ABC files, usually a private git repository outside this project. If the user has not named it, look for `SONGS_DIR` in the environment or in `.env`, and otherwise ask. Read its `README.md` and `AGENTS.md` if there are any, and follow them, also for commits.
+- **Source:** notes, chords and words come from the user's sheet or from a free edition such as Mutopia. Never fill a gap from memory. If there is no source, ask for a scan.
+- **Existing songs:** search the folder for the title first. If the song exists, say what differs instead of replacing it.
+- **File name:** as in the folder. In an empty folder, take the title in lower case with hyphens, `ue` for `ü` and `ss` for `ß`: `suesser-die-glocken.abc`. It becomes the address of the song in the app.
+- **Rights:** a protected song may be written down for the user's own folder, but it must not get into anything public, and that includes this project with its issues, pull requests and tests. Name the copyright line of the sheet in your report. A new edition of an old song can be protected too.
+
+Only if the user wants to add a song to the examples of this project, in `songs/`: melody, words and arrangement must all be in the public domain.
 
 ## 2. Make the source readable
 
-Work on copies in a temporary folder. Look at the whole page once to find the staves. For reading, a whole page is too small to read: notes end up a line or space off. Cut it into pieces of **one staff with its chords and words**, each at least 1600 pixels wide, and look at every piece on its own. The numbers below are an example; measure them on your page.
+Work on copies in a temporary folder. Look at the whole page once to find the staves. It is too small for reading the notes, which then end up a line or space off. Cut it into pieces of **one staff with its chords and words**, each at least 1600 pixels wide, and look at every piece on its own. The numbers below are an example; measure them on your page.
 
 ```sh
 # PDF to pictures, then one staff: width x height + left + top
@@ -42,7 +45,7 @@ Then write down every staff, bar by bar: pitch, length, chord, syllables. Get a 
 
 ## 4. Write the ABC
 
-**Header:** every field that `songs/` files have, even where the app has a default. `Q:` and `% category:` are often not on the sheet: use the categories that the folder already has, or those in `songs/` if it is empty, and mark a tempo of your own as an estimate in your report. For "Trad." and for unknown authors, use the word that the other songs in the folder use, or `traditional` in an empty folder, for `C:` and `% words:` alike. If you look up an author, name the place where you found it in your report.
+**Header:** `T:`, `C:`, `% words:`, `% language:`, `% category:`, `% prelude:`, `M:`, `L:`, `Q:` and `K:`, even where the app has a default. `Q:` and `% category:` are often not on the sheet: use the categories that the folder already has, ask for one if it is empty, and mark a tempo of your own as an estimate in your report. For "Trad." and for unknown authors, use the word that the other songs in the folder use, or `traditional` in an empty folder, for `C:` and `% words:` alike. If you look up an author, name the place where you found it in your report.
 
 **Prelude:** a printed intro becomes `% prelude:` with its notes. If it has only chords or a strumming rhythm, write the chords over rests and invent no melody: `% prelude: "D"z3 "G"z3 | "A7"z3 "D"z3 |`. Without a printed intro, write `LAST_LINE`. `show-song` does not show the prelude.
 
@@ -68,7 +71,7 @@ Then write down every staff, bar by bar: pitch, length, chord, syllables. Get a 
 
 ## 5. Check it
 
-Do all of it, every time. On Windows, set `PLAYWRIGHT_CHANNEL=msedge` to use an installed browser.
+Do all of it, every time. Run the commands in the folder of this project, with the full path of the song. On Windows, set `PLAYWRIGHT_CHANNEL=msedge` to use an installed browser.
 
 ```sh
 npm run show-song -- <song.abc> <picture.png>
@@ -93,4 +96,4 @@ Say briefly, naming bar or verse:
 - The copyright line of the sheet, if there is one
 - That nobody has listened to it yet. Ask the user to play it once in the app
 
-Do not write such a list into a repository. Commit only if asked, for songs in `songs/` as `feat: Add "<title>"`.
+Give this list in your answer and do not write it into a file. Commit only if the user asks.
