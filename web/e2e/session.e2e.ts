@@ -476,6 +476,9 @@ for (const view of ['Notes', 'Lyrics'])
     await expect(follower.locator('.sounding:not([data-paused])')).toHaveCount(1);
     await follower.waitForTimeout(700);
     expect(await hidden()).toBeLessThanOrEqual(0);
+    await button(leader, 'Pause').click();
+    await expect(button(leader, 'Play')).toBeVisible();
+    await follower.waitForTimeout(1200);
     await follower.evaluate(() => scrollTo({ top: document.body.scrollHeight }));
     const end = follower.locator('app-song-viewer');
     const bar = follower.locator('app-follower-bar section');
