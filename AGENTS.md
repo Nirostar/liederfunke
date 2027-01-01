@@ -24,7 +24,7 @@ If `AGENTS.local.md` exists, read it too. It holds private notes about this comp
 | `web/public/soundfont/`           | Instrument samples, created by `tools/soundfont_samples.py`                                                                                                                    |
 | `web/e2e/`                        | Playwright tests on phone-sized screens                                                                                                                                        |
 | `tools/`                          | Checks for songs, translations, structure, commits, image and installation, and `docker.cmd`                                                                                   |
-| `.claude/skills/transcribe-song/` | How to turn a scan or other sheet music into a song file. Read its `SKILL.md` before you transcribe or correct a song                                                          |
+| `.claude/skills/transcribe-song/` | How to turn a scan or other sheet music into a song file in any song folder. Read its `SKILL.md` before you transcribe or correct a song                                       |
 | `deploy/`                         | Installation and update of a server                                                                                                                                            |
 
 `web/` and `server/` are npm workspaces with dependencies of their own. The root holds the version, the lock file and the tools for the whole project. Run the commands below in the root. For single phone tests, run `npx playwright test <file>` in `web/`.
