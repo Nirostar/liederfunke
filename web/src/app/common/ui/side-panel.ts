@@ -13,6 +13,8 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from './icon';
 
+const LONGEST_SLIDE = 500;
+
 /** A modal panel that slides in from the side. It lies in a scroller, so that a finger can swipe it away. */
 @Component({
   selector: 'app-side-panel',
@@ -48,6 +50,7 @@ export class SidePanel {
   private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
   private hasAppeared = false;
+  private closing?: ReturnType<typeof setTimeout>;
 
   constructor() {
     const destroyed = inject(DestroyRef);
@@ -68,12 +71,16 @@ export class SidePanel {
         { root: dialog, threshold: onePixel },
       );
       observer.observe(panel);
-      destroyed.onDestroy(() => observer.disconnect());
+      destroyed.onDestroy(() => {
+        observer.disconnect();
+        clearTimeout(this.closing);
+      });
     });
   }
 
   open(): void {
     const scroller = this.scroller().nativeElement;
+    clearTimeout(this.closing);
     this.hasAppeared = false;
     this.dialog().nativeElement.showModal();
     this.shown.set(true);
@@ -86,6 +93,9 @@ export class SidePanel {
   close(): void {
     const scroller = this.scroller().nativeElement;
     scroller.scrollTo({ left: scroller.scrollWidth });
+    // Another dialog that opens meanwhile stops the slide, and the panel would snap back.
+    clearTimeout(this.closing);
+    this.closing = setTimeout(() => this.dialog().nativeElement.close(), LONGEST_SLIDE);
   }
 
   protected slideOut(event: Event): void {

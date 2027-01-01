@@ -12,7 +12,8 @@
     "failed": "Die Lieder konnten nicht geladen werden. Prüfe die Verbindung zum Liederbuch-Server.",
     "retry": "Nochmal versuchen",
     "empty": "Es gibt noch keine Lieder.",
-    "noMatch": "Kein Lied enthält „{{query}}“."
+    "noMatch": "Kein Lied enthält „{{query}}“.",
+    "noPublicSongs": "Für die Lieder hier brauchst du ein Konto."
   },
   "menu": {
     "open": "Menü",
@@ -31,7 +32,8 @@
     "refrain": "Refrain",
     "music": "Musik: {{name}}",
     "words": "Text: {{name}}",
-    "sheetMusic": "Noten zu {{title}}"
+    "sheetMusic": "Noten zu {{title}}",
+    "notFoundOrHidden": "Dieses Lied gibt es nicht, oder du brauchst ein Konto dafür."
   },
   "player": {
     "label": "Player",
@@ -85,8 +87,6 @@
     "invite": "Zum Mitmachen diesen Code scannen.",
     "qrCode": "QR-Code der Einladung",
     "invitation": "Einladung",
-    "copy": "Link kopieren",
-    "copied": "Kopiert",
     "unreachable": "Andere Handys können diese Adresse nicht öffnen. Öffne das Liederbuch mit einer Adresse, die alle erreichen.",
     "handOver": "Leitung übergeben",
     "handOverExplanation": "Wer diesen Link öffnet, leitet die Session, und du folgst.",
@@ -103,7 +103,67 @@
     "lostLead": "Jemand anderes leitet jetzt die Session. Du folgst.",
     "noConnection": "Keine Verbindung zur Session",
     "noLeader": "Die Leitung ist nicht verbunden",
-    "follows": "Du folgst"
+    "follows": "Du folgst",
+    "copy": "Link kopieren",
+    "copied": "Kopiert"
+  },
+  "accounts": {
+    "signIn": "Anmelden",
+    "signOutName": "{{name}} abmelden",
+    "signInHint": "Kein Konto oder Passwort vergessen? Lass dir von einem Administrator dieses Liederbuchs einen Link geben.",
+    "name": "Benutzername",
+    "password": "Passwort",
+    "newPassword": "Neues Passwort",
+    "passwordHint": "Mindestens 8 Zeichen. Mehrere Wörter gehen auch.",
+    "showPassword": "Passwort anzeigen",
+    "otherAddress": "Anmelden geht nur unter dieser Adresse:",
+    "ended": "Du bist auf diesem Gerät nicht mehr angemeldet. Du siehst nur die öffentlichen Lieder.",
+    "people": "Personen",
+    "administrator": "Administrator",
+    "blocked": "Gesperrt",
+    "onlyAdministrators": "Diese Seite ist nur für Administratoren.",
+    "invite": "Jemanden einladen",
+    "invitationHint": "Wer diesen Link öffnet, kann ein Konto anlegen. Er gilt einmal und 7 Tage lang.",
+    "allowNewPassword": "Link für ein neues Passwort",
+    "passwordLinkHint": "Mit diesem Link kann {{name}} ein neues Passwort wählen. Er gilt einmal und einen Tag lang.",
+    "qrCode": "QR-Code des Links",
+    "linkLabel": "Link",
+    "makeAdministrator": "Zum Administrator machen",
+    "removeAdministrator": "Als Administrator entfernen",
+    "block": "Sperren",
+    "unblock": "Entsperren",
+    "link": {
+      "checking": "Link wird geprüft …",
+      "first": {
+        "title": "Erstes Konto",
+        "explanation": "Dieses Konto verwaltet das Liederbuch und lädt die anderen ein.",
+        "action": "Konto anlegen"
+      },
+      "invitation": {
+        "title": "Willkommen",
+        "explanation": "Wähle einen Benutzernamen und ein Passwort, um alle Lieder zu sehen.",
+        "action": "Konto anlegen"
+      },
+      "password": {
+        "title": "Neues Passwort",
+        "explanation": "Auf allen anderen Geräten wirst du abgemeldet.",
+        "action": "Passwort speichern"
+      }
+    },
+    "problems": {
+      "BLOCKED": "Dieses Konto ist gesperrt. Frag einen Administrator.",
+      "FAILED": "Das hat nicht geklappt. Versuch es später noch einmal.",
+      "LAST_ADMINISTRATOR": "Das ist der einzige Administrator. Mach zuerst jemand anderen zum Administrator.",
+      "LINK_NOT_VALID": "Dieser Link wurde schon benutzt oder ist abgelaufen. Lass dir einen neuen geben.",
+      "NAME_NOT_VALID": "Der Benutzername braucht 2 bis 30 Buchstaben oder Ziffern. Dazwischen gehen Leerzeichen, Punkte, Binde- und Unterstriche.",
+      "NAME_TAKEN": "Diesen Namen benutzt schon jemand. Wähle einen anderen.",
+      "NO_CONNECTION": "Keine Verbindung zum Liederbuch-Server.",
+      "OTHER_ADDRESS": "Unter dieser Adresse geht das Anmelden nicht. Lade die Seite neu, um die richtige zu sehen.",
+      "PASSWORD_TOO_LONG": "Das Passwort ist zu lang. 128 Zeichen sind möglich.",
+      "PASSWORD_TOO_SHORT": "Das Passwort braucht mindestens 8 Zeichen.",
+      "TOO_MANY_ATTEMPTS": "Zu viele Versuche. Warte eine Minute.",
+      "WRONG_NAME_OR_PASSWORD": "Benutzername und Passwort passen nicht zusammen."
+    }
   },
   "close": "Fertig"
 }

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, input, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 /** A modal panel at the bottom of the screen, within reach of the thumb. */
@@ -7,7 +14,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
   imports: [TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <dialog #dialog closedby="any" [attr.aria-label]="heading()">
+    <dialog #dialog closedby="any" [attr.aria-label]="heading()" (close)="closed.emit()">
       <header>
         <h2>{{ heading() }}</h2>
         <button type="button" class="text-button" (click)="dialog.close()">
@@ -47,9 +54,14 @@ import { TranslocoPipe } from '@jsverse/transloco';
 })
 export class Sheet {
   readonly heading = input.required<string>();
+  readonly closed = output();
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   open(): void {
     this.dialog().nativeElement.showModal();
+  }
+
+  close(): void {
+    this.dialog().nativeElement.close();
   }
 }

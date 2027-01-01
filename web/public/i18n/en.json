@@ -12,7 +12,8 @@
     "failed": "The songs could not be loaded. Check the connection to the songbook server.",
     "retry": "Try again",
     "empty": "There are no songs yet.",
-    "noMatch": "No song contains “{{query}}”."
+    "noMatch": "No song contains “{{query}}”.",
+    "noPublicSongs": "You need an account to see the songs here."
   },
   "menu": {
     "open": "Menu",
@@ -31,7 +32,8 @@
     "refrain": "Refrain",
     "music": "Music: {{name}}",
     "words": "Words: {{name}}",
-    "sheetMusic": "Sheet music for {{title}}"
+    "sheetMusic": "Sheet music for {{title}}",
+    "notFoundOrHidden": "This song does not exist, or you need an account to see it."
   },
   "player": {
     "label": "Player",
@@ -85,8 +87,6 @@
     "invite": "Scan this code to join.",
     "qrCode": "QR code of the invitation",
     "invitation": "Invitation",
-    "copy": "Copy link",
-    "copied": "Copied",
     "unreachable": "Other phones cannot open this address. Open the songbook with an address that everybody can reach.",
     "handOver": "Hand over the lead",
     "handOverExplanation": "Whoever opens this link leads the session, and you follow.",
@@ -103,7 +103,67 @@
     "lostLead": "Somebody else leads the session now. You follow.",
     "noConnection": "No connection to the session",
     "noLeader": "The leader is not connected",
-    "follows": "Following"
+    "follows": "Following",
+    "copy": "Copy link",
+    "copied": "Copied"
+  },
+  "accounts": {
+    "signIn": "Sign in",
+    "signOutName": "Sign out {{name}}",
+    "signInHint": "No account or forgotten password? Ask an administrator of this songbook for a link.",
+    "name": "User name",
+    "password": "Password",
+    "newPassword": "New password",
+    "passwordHint": "At least 8 characters. You can also use several words.",
+    "showPassword": "Show password",
+    "otherAddress": "Signing in only works at this address:",
+    "ended": "You are no longer signed in on this device. You only see the public songs.",
+    "people": "People",
+    "administrator": "Administrator",
+    "blocked": "Blocked",
+    "onlyAdministrators": "Only administrators can see this page.",
+    "invite": "Invite somebody",
+    "invitationHint": "Whoever opens this link can create an account. It works once and for 7 days.",
+    "allowNewPassword": "Link for a new password",
+    "passwordLinkHint": "With this link, {{name}} can choose a new password. It works once and for one day.",
+    "qrCode": "QR code of the link",
+    "linkLabel": "Link",
+    "makeAdministrator": "Make administrator",
+    "removeAdministrator": "Remove as administrator",
+    "block": "Block",
+    "unblock": "Unblock",
+    "link": {
+      "checking": "Checking the link …",
+      "first": {
+        "title": "First account",
+        "explanation": "This account manages the songbook and invites the others.",
+        "action": "Create account"
+      },
+      "invitation": {
+        "title": "Welcome",
+        "explanation": "Choose a user name and a password to see all songs.",
+        "action": "Create account"
+      },
+      "password": {
+        "title": "New password",
+        "explanation": "You will be signed out on all other devices.",
+        "action": "Save password"
+      }
+    },
+    "problems": {
+      "BLOCKED": "This account is blocked. Ask an administrator.",
+      "FAILED": "That did not work. Try again later.",
+      "LAST_ADMINISTRATOR": "This is the only administrator. Make somebody else an administrator first.",
+      "LINK_NOT_VALID": "This link was already used or has expired. Ask for a new one.",
+      "NAME_NOT_VALID": "The user name needs 2 to 30 letters or digits. Spaces, dots, hyphens and underscores are possible between them.",
+      "NAME_TAKEN": "Somebody already uses this name. Choose another one.",
+      "NO_CONNECTION": "No connection to the songbook server.",
+      "OTHER_ADDRESS": "Signing in does not work at this address. Load the page again to see the right one.",
+      "PASSWORD_TOO_LONG": "The password is too long. 128 characters are possible.",
+      "PASSWORD_TOO_SHORT": "The password needs at least 8 characters.",
+      "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a minute.",
+      "WRONG_NAME_OR_PASSWORD": "User name and password do not match."
+    }
   },
   "close": "Done"
 }

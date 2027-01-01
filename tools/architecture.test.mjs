@@ -9,8 +9,15 @@ const foldersIn = async (path) =>
     .filter((entry) => entry.isDirectory())
     .map(({ name }) => name);
 
+/** A change that is not archived yet brings specs that are not in the main folder. */
+async function specsInProgress() {
+  const changes = (await foldersIn('../openspec/changes/')).filter((name) => name !== 'archive');
+  const specs = changes.map((change) => foldersIn(`../openspec/changes/${change}/specs/`));
+  return (await Promise.all(specs)).flat();
+}
+
 test('every slice of the app is named after a spec', async () => {
-  const specs = await foldersIn('../openspec/specs/');
+  const specs = [...(await foldersIn('../openspec/specs/')), ...(await specsInProgress())];
   const slices = (await foldersIn('../web/src/app/')).filter(
     (name) => !SHARED_FOLDERS.includes(name),
   );
