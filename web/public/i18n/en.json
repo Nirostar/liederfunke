@@ -103,7 +103,8 @@
     "lostLead": "Somebody else leads the session now. You follow.",
     "noConnection": "No connection to the session",
     "noLeader": "The leader is not connected",
-    "follows": "Following"
+    "follows": "Following",
+    "notShared": "The others cannot see this song, because you are not signed in."
   },
   "link": {
     "copy": "Copy link",

@@ -17,6 +17,8 @@ export class SessionNavigation {
   private readonly session = inject(Session);
   private readonly songs = inject(SongCollection);
   private searchedAgainFor: string | null = null;
+  /** The last song that this phone could only open because of the session. */
+  private lastSharedSong: string | null = null;
 
   constructor() {
     const address = new URLSearchParams(location.search);
@@ -31,11 +33,16 @@ export class SessionNavigation {
       this.showSessionInAddress();
     });
     effect(() => {
+      this.lastSharedSong = this.session.sharedSong()?.id ?? this.lastSharedSong;
+    });
+    effect(() => {
       this.session.id();
       this.session.role();
       untracked(() => {
         // A running navigation would be cancelled. Its end shows the session as well.
-        if (!this.router.currentNavigation()) this.showSessionInAddress();
+        if (this.router.currentNavigation()) return;
+        if (this.openSongIsGone()) void this.router.navigateByUrl('/', { replaceUrl: true });
+        else this.showSessionInAddress();
       });
     });
     effect(() => this.openSongOfLeader());
@@ -63,6 +70,16 @@ export class SessionNavigation {
     void this.router.navigateByUrl(address, { replaceUrl: this.openSong() !== null });
   }
 
+  private openSongIsGone(): boolean {
+    const openSong = this.openSong();
+    return (
+      this.session.role() === 'none' &&
+      typeof openSong === 'string' &&
+      openSong === this.lastSharedSong &&
+      !this.songs.find(openSong)
+    );
+  }
+
   private showSessionInAddress(): void {
     if (this.openSong() === undefined) return;
     const address = this.router.parseUrl(this.router.url);
@@ -86,7 +103,8 @@ export class SessionNavigation {
     const song = (follows ? this.session.state() : this.session.inherited())?.song;
     if (openSong === undefined || song === undefined) return;
 
-    if (this.songs.state() === 'ready' && !this.songs.find(song)) {
+    const isHere = this.songs.find(song) ?? this.session.sharedSong()?.id === song;
+    if (this.songs.state() === 'ready' && !isHere) {
       if (this.searchedAgainFor !== song) {
         this.searchedAgainFor = song;
         untracked(() => void this.songs.load());

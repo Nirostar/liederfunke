@@ -6,6 +6,7 @@ import { Performance } from '../../song-player/player';
 import { PlayerSettings } from '../../song-player/player-settings';
 import { preludeOf } from '../../song-player/prelude';
 import { refrainOf, refrainVersesOf } from '../../song-player/refrain';
+import { Session } from '../../sessions/session';
 import { keyOf, refrainIn, versesOf } from '../../song-viewer/lead-sheet';
 
 const ORIGINAL_TEMPO = 100;
@@ -13,9 +14,13 @@ const ORIGINAL_TEMPO = 100;
 /** The song of the page with the adjustments that last until it is closed or another one takes its place. */
 export class OpenSong {
   private readonly collection = inject(SongCollection);
+  private readonly session = inject(Session);
   private readonly settings = inject(PlayerSettings);
 
-  readonly song = computed(() => this.collection.find(this.id()));
+  readonly song = computed(() => {
+    const shared = this.session.sharedSong();
+    return this.collection.find(this.id()) ?? (shared?.id === this.id() ? shared : undefined);
+  });
   readonly transpose = this.untilNextSong(0);
   /** Percentage of the tempo in the song. */
   readonly tempo = this.untilNextSong<number>(ORIGINAL_TEMPO);
