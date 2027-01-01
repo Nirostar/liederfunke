@@ -15,9 +15,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
   template: `
     <input #field readonly [value]="link()" [attr.aria-label]="label()" (focus)="field.select()" />
     <button type="button" class="text-button" (click)="copy()">
-      <span aria-live="polite">{{
-        (copied() ? 'session.copied' : 'session.copy') | transloco
-      }}</span>
+      <span aria-live="polite">{{ (copied() ? 'link.copied' : 'link.copy') | transloco }}</span>
     </button>
   `,
   styles: `

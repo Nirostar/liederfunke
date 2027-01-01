@@ -14,5 +14,17 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/song-page/song-page'),
     canDeactivate: [warnBeforeLeavingSession],
   },
+  {
+    path: 'people',
+    loadComponent: () => import('./pages/people-page/people-page'),
+    title: 'Liederfunke',
+    canDeactivate: [warnBeforeLeavingSession],
+  },
+  {
+    path: 'link',
+    loadComponent: () => import('./pages/link-page/link-page'),
+    title: 'Liederfunke',
+    canDeactivate: [warnBeforeLeavingSession],
+  },
   { path: '**', redirectTo: '' },
 ];
