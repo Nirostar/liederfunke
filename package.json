@@ -16,7 +16,7 @@
     "show-song": "node tools/show-song.mjs",
     "test": "npm run test:server && npm run test:tools && npm run test:unit",
     "test:server": "npm run test --workspace=server",
-    "test:tools": "node --test \"tools/*.test.mjs\"",
+    "test:tools": "node --test \"tools/*.test.mjs\" \".claude/skills/**/*.test.mjs\"",
     "test:unit": "npm run test --workspace=web --",
     "test:e2e": "npm run test:e2e --workspace=web --",
     "format": "prettier --write .",

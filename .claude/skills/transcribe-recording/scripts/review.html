@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Mark odd sections</title>
+<style>
+  :root { --ink: #1d2528; --muted: #5d6a6e; --line: #cfd7d8; --now: #0b7a75; --selected: #ffd978; --mark: #c2410c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: var(--ink); background: #f4f6f5; }
+  header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line); padding: 10px 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 1100px; margin: 0 auto 8px; }
+  .row:last-child { margin-bottom: 0; }
+  audio { flex: 1; min-width: 260px; height: 40px; }
+  button, select, input:not([type='checkbox']) { font: inherit; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: inherit; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--now); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  :focus-visible { outline: 3px solid var(--now); outline-offset: 1px; }
+  #comment { flex: 1; min-width: 180px; }
+  #selection { color: var(--muted); min-width: 15em; }
+  #kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; max-width: 1100px; margin: 16px auto; padding: 0 16px; }
+  #sheet { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+  .spot { mix-blend-mode: multiply; fill: transparent; stroke: none; cursor: pointer; }
+  .spot.marked { fill: var(--mark); fill-opacity: 0.2; }
+  .spot.selected { fill: var(--selected); fill-opacity: 0.6; }
+  .spot.now { stroke: var(--now); stroke-width: 2; }
+  .abcjs-note.now { fill: var(--now); color: var(--now); }
+  aside { position: sticky; top: 130px; align-self: start; max-height: calc(100vh - 150px); overflow: auto; }
+  h1 { font-size: 16px; margin: 0 0 8px; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+  li p { margin: 2px 0 6px; overflow-wrap: anywhere; }
+  li button { margin-right: 6px; }
+  .help { color: var(--muted); margin: 0 0 10px; }
+  #error { color: #b00020; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } aside { position: static; max-height: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <select id="source" aria-label="Sound">
+      <option value="check.mp3">Recording left, written notes right</option>
+      <option value="recording.mp3">Recording only</option>
+      <option value="vocals.mp3">Voices only</option>
+    </select>
+    <audio id="audio" controls src="check.mp3"></audio>
+    <label><input type="checkbox" id="loop"> Loop selection</label>
+  </div>
+  <div class="row">
+    <span id="selection">Nothing selected</span>
+    <button id="current">Select line playing now (M)</button>
+    <input id="comment" placeholder="Optional: what sounds odd?" aria-label="Comment">
+    <span id="kinds"></span>
+  </div>
+</header>
+<main>
+  <div id="sheet"></div>
+  <aside>
+    <h1>Marked sections</h1>
+    <p class="help">Click a note to play from there. Shift-click another note to select everything between. Then press Pitch, Rhythm, Words, Chord or Other to save it.</p>
+    <p id="error" role="alert"></p>
+    <ul id="list"></ul>
+  </aside>
+</main>
+<script src="abcjs.js"></script>
+<script type="module">
+const KINDS = ['Pitch', 'Rhythm', 'Words', 'Chord', 'Other'];
+const SPOT_HEIGHT = 78;
+const $ = (id) => document.getElementById(id);
+const audio = $('audio');
+const showError = (text) => ($('error').textContent = text);
+const get = async (path) => {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`${path} is missing`);
+  return response;
+};
+
+/** One entry for every printed note: the parts of a tied note share its time. */
+const printedNotes = (notes) =>
+  notes.flatMap(({ line, start, end, beats, parts }) => {
+    let passed = 0;
+    return parts.map((part) => {
+      const from = start + ((end - start) * passed) / beats;
+      passed += part;
+      return { line, start: from, end: start + ((end - start) * passed) / beats };
+    });
+  });
+
+const clock = (seconds) => {
+  const tenths = Math.round(seconds * 10);
+  return `${Math.floor(tenths / 600)}:${((tenths % 600) / 10).toFixed(1).padStart(4, '0')}`;
+};
+
+async function start() {
+  const [abc, notes, saved] = await Promise.all([
+    get('song.abc').then((response) => response.text()),
+    get('aligned.json').then((response) => response.json()),
+    get('marks').then((response) => response.json()),
+  ]);
+  const printed = printedNotes(notes);
+  const title = /^T:\s*(.*)$/m.exec(abc)?.[1];
+  if (title) document.title = `Mark odd sections: ${title}`;
+  ABCJS.renderAbc('sheet', abc, { responsive: 'resize', staffwidth: 720, add_classes: true });
+  const drawn = [...document.querySelectorAll('#sheet .abcjs-note')];
+  if (drawn.length !== printed.length)
+    showError(`The sheet has ${drawn.length} notes but ${printed.length} are aligned. Run align.py again.`);
+
+  let marks = saved;
+  let selection = null;
+  let anchor = null;
+  let now = -1;
+
+  const nearest = (time, edge) =>
+    printed.reduce((best, note, k) => (Math.abs(note[edge] - time) < Math.abs(printed[best][edge] - time) ? k : best), 0);
+  // A mark is a time in the recording, so it stays in place when notes are added or removed.
+  const notesOf = ({ start, end }) => {
+    const from = nearest(start, 'start');
+    return { from, to: Math.max(from, nearest(end, 'end')) };
+  };
+  const placeOf = ({ start, end }) => {
+    const { from, to } = notesOf({ start, end });
+    const [first, last] = [printed[from].line, printed[to].line];
+    return `${first === last ? `Line ${first}` : `Lines ${first}–${last}`}, ${clock(start)}–${clock(end)}`;
+  };
+  const noteAt = (time) => printed.findLastIndex((note) => note.start <= time);
+
+  const svg = document.querySelector('#sheet svg');
+  const spots = drawn.slice(0, printed.length).map((element, k) => {
+    const box = element.getBBox();
+    const following = drawn[k + 1]?.getBBox();
+    const right = following && following.x > box.x ? following.x - 3 : box.x + box.width + 14;
+    const spot = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    const shape = {
+      x: box.x - 3,
+      y: Math.max(box.y, box.y + box.height - SPOT_HEIGHT),
+      width: Math.max(14, right - box.x),
+      height: Math.min(box.height, SPOT_HEIGHT) + 2,
+      rx: 3,
+      class: 'spot',
+    };
+    for (const [name, value] of Object.entries(shape)) spot.setAttribute(name, value);
+    spot.addEventListener('click', (event) => pick(k, event.shiftKey));
+    svg.append(spot);
+    return spot;
+  });
+
+  const button = (text, action) => {
+    const element = document.createElement('button');
+    element.textContent = text;
+    element.onclick = action;
+    return element;
+  };
+
+  function select(from, to) {
+    selection = { from, to, start: printed[from].start, end: printed[to].end };
+    $('selection').textContent = placeOf(selection);
+    for (const kind of $('kinds').children) kind.disabled = false;
+    paint();
+  }
+
+  function pick(k, extend) {
+    if (extend && anchor !== null) return select(Math.min(anchor, k), Math.max(anchor, k));
+    anchor = k;
+    select(k, k);
+    audio.currentTime = printed[k].start;
+  }
+
+  function selectLine() {
+    const { line } = printed[Math.max(0, noteAt(audio.currentTime))];
+    anchor = printed.findIndex((note) => note.line === line);
+    select(anchor, printed.findLastIndex((note) => note.line === line));
+  }
+
+  async function save(next) {
+    const body = JSON.stringify(next);
+    const headers = { 'content-type': 'application/json' };
+    const response = await fetch('marks', { method: 'PUT', headers, body }).catch(() => null);
+    showError(response?.ok ? '' : 'Not saved. Is the marking page still running?');
+    if (!response?.ok) return false;
+    marks = next;
+    paint();
+    return true;
+  }
+
+  async function add(kind) {
+    const { from, start, end } = selection;
+    const mark = { line: printed[from].line, start, end, kind, note: $('comment').value.trim() };
+    if (await save([...marks, mark])) $('comment').value = '';
+  }
+
+  function describe(mark) {
+    const item = document.createElement('li');
+    const kind = document.createElement('strong');
+    const text = document.createElement('p');
+    kind.textContent = mark.kind;
+    text.textContent = placeOf(mark) + (mark.note ? `: ${mark.note}` : '');
+    const play = button('Play', () => {
+      const { from, to } = notesOf(mark);
+      anchor = from;
+      select(from, to);
+      audio.currentTime = mark.start;
+      audio.play();
+    });
+    item.append(kind, text, play, button('Remove', () => save(marks.filter((other) => other !== mark))));
+    return item;
+  }
+
+  function paint() {
+    const marked = marks.map(notesOf);
+    spots.forEach((spot, k) => {
+      spot.classList.toggle('selected', selection !== null && k >= selection.from && k <= selection.to);
+      spot.classList.toggle('marked', marked.some(({ from, to }) => k >= from && k <= to));
+    });
+    $('list').replaceChildren(...marks.map(describe));
+    if (!marks.length) $('list').append(Object.assign(document.createElement('li'), { textContent: 'None yet' }));
+  }
+
+  function follow() {
+    const time = audio.currentTime;
+    if ($('loop').checked && selection && !audio.paused && time > selection.end + 0.15)
+      audio.currentTime = selection.start;
+    const k = noteAt(time);
+    if (k !== now) {
+      for (const element of [drawn[now], spots[now]]) element?.classList.remove('now');
+      for (const element of [drawn[k], spots[k]]) element?.classList.add('now');
+      const isNewLine = printed[k]?.line !== printed[now]?.line;
+      now = k;
+      if (k >= 0 && isNewLine && !audio.paused) scrollToLine(spots[k]);
+    }
+    requestAnimationFrame(follow);
+  }
+
+  function scrollToLine(spot) {
+    const { top, bottom } = spot.getBoundingClientRect();
+    if (top > 150 && bottom < innerHeight - 80) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollBy({ top: top - innerHeight / 2, behavior: calm ? 'auto' : 'smooth' });
+  }
+
+  for (const kind of KINDS) $('kinds').append(Object.assign(button(kind, () => add(kind)), { disabled: true }));
+  $('current').onclick = selectLine;
+  $('source').onchange = () => {
+    const { currentTime, paused } = audio;
+    audio.src = $('source').value;
+    const resume = () => {
+      audio.currentTime = currentTime;
+      if (!paused) audio.play();
+    };
+    audio.addEventListener('loadedmetadata', resume, { once: true });
+  };
+  addEventListener('keydown', (event) => {
+    const isTyping = event.target.matches('input:not([type=checkbox]), select');
+    if (!isTyping && !event.ctrlKey && !event.metaKey && !event.altKey && event.key === 'm') selectLine();
+  });
+  paint();
+  follow();
+}
+
+start().catch((error) => showError(`Could not load: ${error.message}`));
+</script>
+</body>
+</html>
