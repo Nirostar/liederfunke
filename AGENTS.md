@@ -6,25 +6,26 @@ If `AGENTS.local.md` exists, read it too. It holds private notes about this comp
 
 ## Where things are
 
-| Path                        | Content                                                                                                                                                                        |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `openspec/`                 | Specs and changes. The source of truth for what the app should do                                                                                                              |
-| `docs/roadmap.md`           | Ideas after the current change, with what is already known about them                                                                                                          |
-| `songs/`                    | Example songs, one ABC file each                                                                                                                                               |
-| `server/`                   | Node server with `ws` as the only runtime dependency (`src/`) and its tests (`test/`). `src/songs.mjs` turns the song folder into `songs.json`                                 |
-| `web/src/app/pages/`        | The pages. They combine the slices and hold what belongs to more than one of them, such as the open song and the settings sheets                                               |
-| `web/src/app/song-library/` | Search, folders and recent songs                                                                                                                                               |
-| `web/src/app/song-viewer/`  | Sheet music and lyrics (`ui/`), verses with chords (`lead-sheet.ts`), view, size and appearance                                                                                |
-| `web/src/app/song-player/`  | Playback and sound (`player.ts`), positions (`moment.ts`), prelude, last refrain, player bar                                                                                   |
-| `web/src/app/sessions/`     | Sessions with a leader: connection, clock, role, address, invitation. Server side in `server/src/sessions.mjs`                                                                 |
-| `web/src/app/localization/` | Languages of the interface                                                                                                                                                     |
-| `web/src/app/app-version/`  | Version of the app and hint at a newer one. Server side in `server/src/newer-release.mjs`                                                                                      |
-| `web/src/app/common/`       | Shared by several slices: songs and their parsing (`songs/`), which words belong to which verse and pass (`music/sung-words.ts`), stored settings, reusable components (`ui/`) |
-| `web/public/i18n/`          | Translations                                                                                                                                                                   |
-| `web/public/soundfont/`     | Instrument samples, created by `tools/soundfont_samples.py`                                                                                                                    |
-| `web/e2e/`                  | Playwright tests on phone-sized screens                                                                                                                                        |
-| `tools/`                    | Checks for songs, translations, structure, commits, image and installation, and `docker.cmd`                                                                                   |
-| `deploy/`                   | Installation and update of a server                                                                                                                                            |
+| Path                              | Content                                                                                                                                                                        |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `openspec/`                       | Specs and changes. The source of truth for what the app should do                                                                                                              |
+| `docs/roadmap.md`                 | Ideas after the current change, with what is already known about them                                                                                                          |
+| `songs/`                          | Example songs, one ABC file each                                                                                                                                               |
+| `server/`                         | Node server with `ws` as the only runtime dependency (`src/`) and its tests (`test/`). `src/songs.mjs` turns the song folder into `songs.json`                                 |
+| `web/src/app/pages/`              | The pages. They combine the slices and hold what belongs to more than one of them, such as the open song and the settings sheets                                               |
+| `web/src/app/song-library/`       | Search, folders and recent songs                                                                                                                                               |
+| `web/src/app/song-viewer/`        | Sheet music and lyrics (`ui/`), verses with chords (`lead-sheet.ts`), view, size and appearance                                                                                |
+| `web/src/app/song-player/`        | Playback and sound (`player.ts`), positions (`moment.ts`), prelude, last refrain, player bar                                                                                   |
+| `web/src/app/sessions/`           | Sessions with a leader: connection, clock, role, address, invitation. Server side in `server/src/sessions.mjs`                                                                 |
+| `web/src/app/localization/`       | Languages of the interface                                                                                                                                                     |
+| `web/src/app/app-version/`        | Version of the app and hint at a newer one. Server side in `server/src/newer-release.mjs`                                                                                      |
+| `web/src/app/common/`             | Shared by several slices: songs and their parsing (`songs/`), which words belong to which verse and pass (`music/sung-words.ts`), stored settings, reusable components (`ui/`) |
+| `web/public/i18n/`                | Translations                                                                                                                                                                   |
+| `web/public/soundfont/`           | Instrument samples, created by `tools/soundfont_samples.py`                                                                                                                    |
+| `web/e2e/`                        | Playwright tests on phone-sized screens                                                                                                                                        |
+| `tools/`                          | Checks for songs, translations, structure, commits, image and installation, and `docker.cmd`                                                                                   |
+| `.claude/skills/transcribe-song/` | How to turn a scan or other sheet music into a song file. Read its `SKILL.md` before you transcribe or correct a song                                                          |
+| `deploy/`                         | Installation and update of a server                                                                                                                                            |
 
 `web/` and `server/` are npm workspaces with dependencies of their own. The root holds the version, the lock file and the tools for the whole project. Run the commands below in the root. For single phone tests, run `npx playwright test <file>` in `web/`.
 
@@ -47,17 +48,18 @@ The app is cut into vertical slices, one folder per spec in `openspec/specs/`. E
 
 ## Commands
 
-| Command                           | Purpose                                                                                               |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `npm start`                       | Development server on port 4200                                                                       |
-| `npm run build`                   | Production build                                                                                      |
-| `npm run serve`                   | Serve the build on port 8080, with songs from `SONGS_DIR`                                             |
-| `npm test`                        | Server, tool and unit tests                                                                           |
-| `npm run test:e2e`                | Phone tests. They need a fresh `npm run build`. `PLAYWRIGHT_CHANNEL=msedge` uses an installed browser |
-| `npm run check-songs -- <folder>` | Check the songs of a folder, for example a private collection                                         |
-| `npm run lint`                    | Lint the code, including the borders between the slices                                               |
-| `npm run specs`                   | Validate the specs                                                                                    |
-| `npm run format`                  | Format the code. A hook lints and formats the changed files on every commit                           |
+| Command                                           | Purpose                                                                                               |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `npm start`                                       | Development server on port 4200                                                                       |
+| `npm run build`                                   | Production build                                                                                      |
+| `npm run serve`                                   | Serve the build on port 8080, with songs from `SONGS_DIR`                                             |
+| `npm test`                                        | Server, tool and unit tests                                                                           |
+| `npm run test:e2e`                                | Phone tests. They need a fresh `npm run build`. `PLAYWRIGHT_CHANNEL=msedge` uses an installed browser |
+| `npm run check-songs -- <folder>`                 | Check the songs of a folder, for example a private collection                                         |
+| `npm run show-song -- <song.abc> [<picture.png>]` | List the bars, notes and syllables of a song as the app reads them, and draw it                       |
+| `npm run lint`                                    | Lint the code, including the borders between the slices                                               |
+| `npm run specs`                                   | Validate the specs                                                                                    |
+| `npm run format`                                  | Format the code. A hook lints and formats the changed files on every commit                           |
 
 On Windows, use `.\tools\docker.cmd` instead of `docker`. It passes the arguments to `docker` if its daemon is running, and otherwise to `nerdctl` of Rancher Desktop.
 
