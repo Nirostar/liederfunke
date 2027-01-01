@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../common/ui/icon';
 import { Account } from './account';
@@ -7,10 +8,21 @@ import { Reason, reasonOf } from './server-request';
 /** What the side menu offers for the own account. */
 @Component({
   selector: 'app-account-menu',
-  imports: [Icon, TranslocoPipe],
+  imports: [Icon, RouterLink, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (account.person(); as person) {
+      @if (person.isAdministrator) {
+        <a
+          class="menu-entry"
+          routerLink="/people"
+          queryParamsHandling="preserve"
+          (click)="left.emit()"
+        >
+          <app-icon name="session" />
+          {{ 'accounts.people' | transloco }}
+        </a>
+      }
       <button type="button" class="menu-entry" [disabled]="isBusy()" (click)="signOut()">
         <app-icon name="account" />
         <span>{{ 'accounts.signOutName' | transloco: { name: person.name } }}</span>

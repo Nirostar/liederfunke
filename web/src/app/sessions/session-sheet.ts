@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, output, viewChild } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Sheet } from '../common/ui/sheet';
-import { LinkToCopy } from './ui/link-to-copy';
-import { QrCode } from './ui/qr-code';
+import { LinkToCopy } from '../common/ui/link-to-copy';
+import { QrCode } from '../common/ui/qr-code';
 import { Session } from './session';
 
 @Component({

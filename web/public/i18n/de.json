@@ -103,7 +103,9 @@
     "lostLead": "Jemand anderes leitet jetzt die Session. Du folgst.",
     "noConnection": "Keine Verbindung zur Session",
     "noLeader": "Die Leitung ist nicht verbunden",
-    "follows": "Du folgst",
+    "follows": "Du folgst"
+  },
+  "link": {
     "copy": "Link kopieren",
     "copied": "Kopiert"
   },
