@@ -7,9 +7,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
   imports: [TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <dialog #dialog closedby="any" aria-labelledby="sheet-title">
+    <dialog #dialog closedby="any" [attr.aria-label]="heading()">
       <header>
-        <h2 id="sheet-title">{{ heading() }}</h2>
+        <h2>{{ heading() }}</h2>
         <button type="button" class="text-button" (click)="dialog.close()">
           {{ 'close' | transloco }}
         </button>
