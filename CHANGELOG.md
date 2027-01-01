@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/Nirostar/liederfunke/compare/v0.2.0...v0.3.0) (2027-01-01)
+
+
+### Features
+
+* Return to the segno after the last verse ([d377b8d](https://github.com/Nirostar/liederfunke/commit/d377b8dd7dc8bbdf294dd6113d543abd48376e9c))
+
+
+### Bug Fixes
+
+* Scroll early enough to show the next line with all its words ([8479780](https://github.com/Nirostar/liederfunke/commit/8479780f39767b233fdbdcd657238d9fca71b824))
+* Show the right key after a key change within a song ([ff02ef6](https://github.com/Nirostar/liederfunke/commit/ff02ef6f530c7f58aef3290e30d9c700b7743d0a))
+
 ## [0.2.0](https://github.com/Nirostar/liederfunke/compare/v0.1.0...v0.2.0) (2026-12-29)
 
 
