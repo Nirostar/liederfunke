@@ -53,3 +53,6 @@ Thumbs.db
 # Private notes and files that must not be published
 /local
 /AGENTS.local.md
+
+# Python
+__pycache__/

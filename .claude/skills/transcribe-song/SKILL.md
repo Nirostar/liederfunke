@@ -12,7 +12,7 @@ The README of this project describes the song format (header, repeats, `% pass:`
 ## 1. Settle folder and source
 
 - **Folder:** songs go into the user's own folder of ABC files, usually a private git repository outside this project. If the user has not named it, look for `SONGS_DIR` in the environment or in `.env`, and otherwise ask. Read its `README.md` and `AGENTS.md` if there are any, and follow them, also for commits.
-- **Source:** notes, chords and words come from the user's sheet or from a free edition such as Mutopia. Never fill a gap from memory. If there is no source, ask for a scan.
+- **Source:** notes, chords and words come from the user's sheet or from a free edition such as Mutopia. Never fill a gap from memory. If there is no source, ask for a scan. If the user has a recording instead, use the skill [transcribe-recording](../transcribe-recording/SKILL.md).
 - **Existing songs:** search the folder for the title first. If the song exists, say what differs instead of replacing it.
 - **File name:** as in the folder. In an empty folder, take the title in lower case with hyphens, `ue` for `ü` and `ss` for `ß`: `suesser-die-glocken.abc`. It becomes the address of the song in the app.
 - **Rights:** a protected song may be written down for the user's own folder, but it must not get into anything public, and that includes this project with its issues, pull requests and tests. Name the copyright line of the sheet in your report. A new edition of an old song can be protected too.
