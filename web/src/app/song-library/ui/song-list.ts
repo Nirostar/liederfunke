@@ -1,19 +1,23 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Song } from '../../common/songs/song';
+import { VisibilityMark } from '../../common/ui/visibility-mark';
 
 /** Links to songs. The content explains why there are none. */
 @Component({
   selector: 'app-song-list',
-  imports: [RouterLink],
+  imports: [RouterLink, VisibilityMark],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul>
       @for (song of songs(); track song.id) {
         <li [lang]="song.language">
           <a [routerLink]="['/songs', song.id]" queryParamsHandling="preserve">
-            <span class="song-title">{{ song.title }}</span>
-            <span class="first-line">{{ song.firstLine }}</span>
+            <div>
+              <span class="song-title">{{ song.title }}</span>
+              <span class="first-line">{{ song.firstLine }}</span>
+            </div>
+            <app-visibility-mark [isPublic]="song.isPublic" />
           </a>
         </li>
       } @empty {
@@ -31,7 +35,10 @@ import type { Song } from '../../common/songs/song';
       border-block-start: 1px solid var(--line);
     }
     a {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
       padding-block: 0.875rem;
       color: inherit;
       text-decoration: none;
@@ -42,6 +49,9 @@ import type { Song } from '../../common/songs/song';
     }
     .first-line {
       display: block;
+      color: var(--muted);
+    }
+    app-visibility-mark {
       color: var(--muted);
     }
     .empty {
