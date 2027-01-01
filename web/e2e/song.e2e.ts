@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { useSongPrelude } from './song-prelude';
+import { untilStoredOnPhone } from './stored-app';
 
 // These tests are about the song itself, which would otherwise start only after the prelude.
 test.beforeEach(({ page }) => useSongPrelude(page, 'NONE'));
@@ -95,19 +96,7 @@ test.describe('with the service worker', () => {
 
   test('works offline for songs that were never opened', async ({ page, context }) => {
     await page.goto('/');
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.ready;
-      const isComplete = async () => {
-        const names = await caches.keys();
-        const sizes = await Promise.all(
-          names
-            .filter((name) => name.includes('sounds:cache'))
-            .map(async (name) => (await (await caches.open(name)).keys()).length),
-        );
-        return sizes.some((size) => size >= 122);
-      };
-      while (!(await isComplete())) await new Promise((done) => setTimeout(done, 200));
-    });
+    await untilStoredOnPhone(page);
     await page.reload();
     await expect(page.getByRole('searchbox')).toBeVisible();
     await context.setOffline(true);

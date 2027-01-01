@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { UpdateOffer } from '../../app-version/update-offer';
 import { VersionNote } from '../../app-version/version-note';
 import { Icon } from '../../common/ui/icon';
 import { RejoinButton } from '../../sessions/rejoin-button';
@@ -9,7 +10,15 @@ import { SettingsSheet } from './settings-sheet';
 
 @Component({
   selector: 'app-menu-content',
-  imports: [Icon, LibraryMenu, RejoinButton, SettingsSheet, TranslocoPipe, VersionNote],
+  imports: [
+    Icon,
+    LibraryMenu,
+    RejoinButton,
+    SettingsSheet,
+    TranslocoPipe,
+    UpdateOffer,
+    VersionNote,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-library-menu [openSong]="navigation.openSong() ?? null" (left)="left.emit()" />
@@ -18,6 +27,7 @@ import { SettingsSheet } from './settings-sheet';
       <app-icon name="settings" />
       {{ 'settings.open' | transloco }}
     </button>
+    <app-update-offer />
     <app-version-note />
     <app-settings-sheet #settingsSheet />
   `,
