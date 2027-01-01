@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Nirostar/liederfunke/compare/v0.3.1...v0.4.0) (2027-01-01)
+
+
+### Features
+
+* Change to a new version when the app is opened ([d3ef997](https://github.com/Nirostar/liederfunke/commit/d3ef997ae7687de6d21f8b7aaff0c89544f0945a))
+
 ## [0.3.1](https://github.com/Nirostar/liederfunke/compare/v0.3.0...v0.3.1) (2027-01-01)
 
 
