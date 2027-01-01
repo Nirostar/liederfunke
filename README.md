@@ -6,6 +6,7 @@ A songbook for singing together, on the phone in your hand. Sheet music, lyrics 
 - Plays piano and guitar, follows along in the song, and can leave the melody to you
 - Sing together: all phones follow the song and place of one leader
 - Works offline after the first visit
+- Accounts by invitation: everybody else sees only the songs that you mark as public
 - Songs are plain [ABC](https://abcnotation.com/) text files in a folder
 - English and German, light and dark
 
@@ -17,11 +18,11 @@ Status: early development. The [roadmap](docs/roadmap.md) shows what comes next.
 docker compose up --build
 ```
 
-Then open <http://localhost:8080>. On Windows, `.\tools\docker.cmd compose up --build` uses Docker or Rancher Desktop, whichever is running.
+Then open <http://localhost:8080>. The log shows a link for the first account. On Windows, `.\tools\docker.cmd compose up --build` uses Docker or Rancher Desktop, whichever is running.
 
 ### On a server
 
-For a Linux server with systemd, Docker and its compose plugin. This installs the published version and starts it on port 7464 ("SING" on the keypad of a phone). It asks for the folder, by default the current one, and whether the songbook should update itself:
+For a Linux server with systemd, Docker and its compose plugin. This installs the published version and starts it on port 7464 ("SING" on the keypad of a phone). It asks for the folder, by default the current one, for the address that people open, and whether the songbook should update itself:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Nirostar/liederfunke/main/deploy/install.sh | sudo sh
@@ -36,7 +37,39 @@ Put your songs into the folder `songs` in it. The settings are in `.env`, and `s
 - **Failed updates** appear in `systemctl --failed`, and `journalctl -u liederfunke-update` tells why. `sudo systemctl start liederfunke-update` updates once by hand.
 - **The files in that folder** are not part of the automatic update. Run the installation command there again to renew them. It keeps your songs and `.env`. Put changes to `compose.yaml` into a `compose.override.yaml`, so that they are kept too.
 - **Another registry:** set `LIEDERFUNKE_IMAGE`, for example to a Harbor that fetches the image from GitHub.
-- **No login:** everybody who can reach the server can read the songs.
+- **Accounts** are in the folder `data`, see [Accounts](#accounts).
+
+### Accounts
+
+Whoever is signed in sees all songs. Everybody else sees only the songs with `% visibility: PUBLIC`. To have an open songbook, mark all songs as public. Nobody then needs an account.
+
+**First account:** as long as there is none, the server writes a link to its log at every start. Open it and choose a name and a password. This account is an administrator.
+
+```sh
+sudo docker compose logs | grep 'link#'
+```
+
+**Other people:** administrators find "People" in the menu. They invite somebody with a QR code or a link, which works once and for 7 days. They also block accounts, appoint other administrators, and make a link for a new password, which works for a day. There are no e-mails.
+
+**Guests** need no account to join a session. They see the song that the leader has open, also if it is not public, but only while they are in the session. Only leaders who are signed in can share such songs.
+
+- **Address:** signing in only works at the address in `PUBLIC_URL`. At every other address, the app shows the public songs and names the right one.
+- **HTTPS:** use it, for example through a reverse proxy. Otherwise others in the same network can read the passwords. The server permits `http://` for trials and home networks.
+- **Reverse proxy:** ten attempts to sign in per minute are permitted for each address. Behind a proxy, all people seem to have the same address, unless you set `TRUSTED_PROXIES` to the address of the proxy, or to a range such as `172.16.0.0/12`. The log names the address. Only enter a proxy that sets `X-Forwarded-For` itself, and that nobody can go around.
+- **Backup:** stop the songbook, copy the folder `data`, and start it again. Keep the copy private, because it contains the secret for the sign-ins. Without the folder, all accounts are gone, but no songs, and the log shows a link for the first account again.
+- **Locked out:** if no administrator can sign in any more, this shows a link for a new password. Add the name of the account if there are several administrators:
+
+```sh
+sudo docker compose exec liederfunke node server/src/new-password.mjs
+```
+
+**Update from 0.4.0 or older:** these versions had no accounts and showed all songs to everybody. An automatic update does not change that: the new version refuses to start without a data folder, and the old one keeps running.
+
+1. Add `% visibility: PUBLIC` to the songs that everybody may see. The old version ignores it.
+2. Run the installation command again in the folder of the songbook. It creates the folder `data` and asks for the address.
+3. Create the first account with the link from the log.
+
+To go back, set `LIEDERFUNKE_VERSION=0.4.0`. All songs are then open to everybody again.
 
 ### Your own songs
 
@@ -49,6 +82,7 @@ C:Composer, 1818
 % words: Lyricist, 1816
 % language: de
 % category: Weihnachtslieder, Kirchenlieder
+% visibility: PUBLIC
 % prelude: LAST_LINE
 M:3/4
 L:1/8
@@ -97,6 +131,8 @@ Everything that ABC has no standard field for stands in a comment `% key: value`
 
 `% category:` puts the song into one or more categories, separated by commas. The side menu has a folder for every category that a song names, exactly as you write it. Write `NONE` for a song without a category.
 
+`% visibility:` is `PUBLIC` for songs that everybody may see, and `PRIVATE` for songs that need an account. A song without it is private.
+
 `% prelude:` chooses what is played before the first verse:
 
 | Value                           | Prelude                                            |
@@ -128,8 +164,8 @@ npm run check-songs -- ../my-songs
 Start a session with the button at the top, and let the others scan the QR code. Everybody sees the song, key and place of the leader, and only the phone of the leader plays. "Hand over the lead" shows a second link, which makes whoever opens it the new leader.
 
 - All phones must reach the server. Without internet, a small server with its own Wi-Fi is enough.
-- The invitation contains the address in the browser of the leader. If the others need a different one, set it with the environment variable `PUBLIC_URL`, for example `PUBLIC_URL=http://192.168.1.5:8080`.
-- Whoever knows the link can join and also take over the lead. There is no other protection.
+- The invitation contains the address in `PUBLIC_URL`, for example `PUBLIC_URL=http://192.168.1.5:8080`. Without it, it contains the address in the browser of the leader.
+- Whoever knows the link can join and also take over the lead. Guests need no account.
 - A reverse proxy must pass on WebSockets at `/session` and keep the `Host` header. Caddy does so by itself. For nginx:
 
 ```nginx
@@ -148,7 +184,7 @@ location /session {
 - Phones store the app. When it is opened after an update of the server, it changes to the new version on its own, or offers it in the menu and on the home page if somebody is already using it.
 - Offline use and installation need HTTPS, for example through a reverse proxy.
 - iPhones play no sound while the ring switch is on silent.
-- The server has no login. Everybody who can reach it can read the songs, so keep protected songs on a private network.
+- Whoever can see a song can also copy it. Accounts only decide who gets to see it.
 
 ## Develop
 
@@ -159,7 +195,7 @@ npm install
 npm start
 ```
 
-Sessions need the server as well: run `npm run build` once and keep `npm run serve` running next to `npm start`.
+Sessions and accounts need the server as well: run `npm run build` once and keep `npm run serve` running next to `npm start`, with the environment variable `PUBLIC_URL=http://localhost:4200`. It keeps its accounts in the folder `data`. `npm start` itself always shows all example songs. Open <http://localhost:8080> with `PUBLIC_URL` unset to see only those that a person may see.
 
 `npm test` runs the fast tests. `npm run build` followed by `npm run test:e2e` tests the app on phone-sized screens.
 

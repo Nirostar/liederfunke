@@ -56,4 +56,4 @@ jobs:
       - run: systemd-analyze verify deploy/*.service deploy/*.timer
       - run: sh tools/check-image.sh liederfunke
       - run: sh tools/check-update.sh liederfunke
-      - run: sh tools/check-install.sh
+      - run: sh tools/check-install.sh liederfunke

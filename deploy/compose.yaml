@@ -7,6 +7,9 @@ services:
       - '${LIEDERFUNKE_PORT:-7464}:8080'
     environment:
       PUBLIC_URL: ${PUBLIC_URL:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      DATA_DIR: /data
       UPDATE_CHECK: ${UPDATE_CHECK:-on}
     volumes:
       - ${SONGS_DIR:-./songs}:/songs:ro
+      - ./data:/data
