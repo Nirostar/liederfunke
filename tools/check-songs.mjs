@@ -2,7 +2,14 @@ import { readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import abcjs from 'abcjs';
-import { FINE, refrainOf, RETURN_TO_BEGINNING } from '../web/src/app/song-player/refrain.ts';
+import {
+  FINE,
+  refrainOf,
+  refrainVersesOf,
+  RETURN_TO_BEGINNING,
+  RETURN_TO_SEGNO,
+  SEGNO,
+} from '../web/src/app/song-player/refrain.ts';
 import { readSungTune } from '../web/src/app/common/music/sung-words.ts';
 import { readSongs } from '../server/src/songs.mjs';
 
@@ -48,8 +55,13 @@ function incompleteBars(tune) {
   return [`${bars.toFixed(3)} bars: the last bar and the pickup of the next verse are not whole`];
 }
 
-function missingSyllables({ lines, places }) {
-  return lines.flatMap(({ notes, words }, index) => {
+/** Verses that start at the refrain need no words before it. */
+function missingSyllables(sung, refrain) {
+  const { lines, places, verseLabels } = sung;
+  const wholeVerses = verseLabels.length - (refrain ? refrainVersesOf(sung, refrain.start) : 0);
+  return lines.flatMap(({ notes, words: wordsOfAll }, index) => {
+    const isBeforeRefrain = refrain && notes[0].startChar < refrain.start;
+    const words = isBeforeRefrain ? wordsOfAll.slice(0, wholeVerses) : wordsOfAll;
     const isShown = notes.some((note) => versesBelow(note) > 1);
     const isIncomplete = words.some((passes) =>
       passes.some(
@@ -89,20 +101,36 @@ function jumpsNotPlayed(tune) {
       .flatMap((item) => item.decoration ?? [])
       .filter((mark) => JUMPS.test(mark)),
   );
-  const pair = [FINE, RETURN_TO_BEGINNING];
-  const present = pair.filter((mark) => marks.delete(mark));
-  const missing = present.length === 1 ? pair.filter((mark) => !present.includes(mark)) : [];
+  const needed =
+    marks.has(SEGNO) || marks.has(RETURN_TO_SEGNO)
+      ? [SEGNO, FINE, RETURN_TO_SEGNO]
+      : [FINE, RETURN_TO_BEGINNING];
+  const present = needed.filter((mark) => marks.delete(mark));
+  const missing = present.length ? needed.filter((mark) => !present.includes(mark)) : [];
   return [
     ...missing.map((mark) => `"!${present[0]}!" does nothing without "!${mark}!"`),
     ...[...marks].map((mark) => `the app does not play "!${mark}!". Write the song out`),
   ];
 }
 
+/** The refrain of the app starts with the key, metre, note length and tempo of the header. */
+function changesBeforeSegno(abc, refrain) {
+  const body = abc
+    .slice(abc.search(/^K:/m), refrain?.start ?? 0)
+    .split('\n')
+    .slice(1)
+    .join('\n');
+  return /^[KMLQ]:|\[[KMLQ]:/m.test(body) && abc.includes(`!${SEGNO}!`)
+    ? [`the key, metre, note length and tempo must not change before "!${SEGNO}!"`]
+    : [];
+}
+
 /** The refrain leads into the pickup of the verse when the prelude repeats its end. */
-function incompleteRefrain(tune, abc) {
-  const refrain = refrainOf(tune, abc);
+function incompleteRefrain(refrain) {
   if (!refrain) return [];
-  return incompleteBars(abcjs.parseOnly(refrain)[0]).map((text) => `up to "!${FINE}!": ${text}`);
+  return incompleteBars(abcjs.parseOnly(refrain.music)[0]).map(
+    (text) => `up to "!${FINE}!": ${text}`,
+  );
 }
 
 /** A voice that joins later needs rests from the beginning, or it sounds too early. */
@@ -171,6 +199,7 @@ export function problemsOf(abc, sounds) {
   const [tune] = abcjs.parseOnly(abc);
   if (!tune || melodyLines(tune).length === 0) return [...metadata, 'there are no notes'];
   const sung = readSungTune(tune, abc);
+  const refrain = refrainOf(tune, abc);
   const prelude = ownPrelude(abc);
   const hasVerses = melodyLines(tune)
     .flat()
@@ -180,8 +209,9 @@ export function problemsOf(abc, sounds) {
     ...warningsOf(tune),
     ...(hasVerses ? incompleteBars(tune) : []),
     ...jumpsNotPlayed(tune),
-    ...incompleteRefrain(tune, abc),
-    ...missingSyllables(sung),
+    ...incompleteRefrain(refrain),
+    ...changesBeforeSegno(abc, refrain),
+    ...missingSyllables(sung, refrain),
     ...unclearRepeats(sung),
     ...voicesOfDifferentLength(tune),
     ...silentChords(tune),

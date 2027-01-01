@@ -118,6 +118,37 @@ test.describe('with the service worker', () => {
 });
 
 for (const view of ['Notes', 'Lyrics']) {
+  test(`starts later verses at the segno in ${view.toLowerCase()}`, async ({ page }) => {
+    const abc = [
+      'X:1\nT:Sign\nC:traditional\n% prelude: NONE\nM:4/4\nL:1/4\nQ:1/4=240\nK:C',
+      '"C"C4 | D4 |',
+      'w:1.~one two',
+      'w:2.~three four',
+      '!segno!E4 | !fine!F4 | !D.S.alfine!z4 |]',
+      'w:1\\-2.~sing now',
+      'w:3.~last words',
+      'w:4.~very end',
+    ].join('\n');
+    await page.route('**/songs.json', (route) => route.fulfill({ json: [{ id: 'sign', abc }] }));
+    await page.goto('/songs/sign');
+    await page.getByText(view, { exact: true }).click();
+    const highlighted = page.locator(
+      view === 'Notes' ? 'tspan.sung' : '.syllable.sounding > :last-child',
+    );
+    if (view === 'Lyrics') {
+      const third = page.getByRole('region', { name: 'Verse 3' });
+      await expect(third).toHaveText(/^\s*3\s*last\s*words\s*$/);
+    }
+    await page.getByRole('button', { name: 'Next verse' }).click();
+    await page.getByRole('button', { name: 'Play' }).click();
+    for (const word of ['three', 'four', 'sing', 'now', 'last', 'words', 'very', 'end'])
+      await expect(highlighted).toHaveText(new RegExp(word), { timeout: 15_000 });
+    await expect(page.locator('app-part-name')).toHaveText('Verse 4 of 4');
+    await expect(page.getByRole('button', { name: 'Next verse' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    await expect(page.locator('app-part-name')).toHaveText('Verse 1 of 4');
+  });
+
   test(`returns to the refrain after the last verse in ${view.toLowerCase()}`, async ({ page }) => {
     const abc = [
       'X:1\nT:Again\nC:traditional\n% prelude: NONE\nM:4/4\nL:1/4\nQ:1/4=240\nK:C',

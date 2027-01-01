@@ -38,16 +38,16 @@ export function versesOf(tune: TuneObject, music: string): Verse[] {
   }));
 }
 
-/** The beginning of a verse up to a position in the ABC text. */
-export function refrainIn(verse: Verse, end: number): Verse {
+/** The part of a verse between two positions in the ABC text. */
+export function refrainIn(verse: Verse, { start, end }: { start: number; end: number }): Verse {
   const lines = verse.lines
     .map((line) =>
       line
-        .map((word) => word.filter((syllable) => syllable.start < end))
+        .map((word) => word.filter((syllable) => syllable.start >= start && syllable.start < end))
         .filter((word) => word.length),
     )
     .filter((line) => line.length);
-  return { label: '', lines, isRefrain: true };
+  return { ...verse, lines };
 }
 
 /** The lines in the order in which they are sung. A repeat with the same words appears only once. */

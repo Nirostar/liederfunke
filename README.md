@@ -76,7 +76,20 @@ Write a `~` of its own for a note without words, such as the second ending on th
 
 Without numbers, the comment `% pass: 2` before a `w:` line says that the line is sung on the second pass and is not another verse. If only some verses have words for a pass, write the repeat out.
 
-If a song begins with a refrain that also ends it, write `!fine!` before the last note or rest of the refrain and `!D.C.alfine!` before the last note or rest of the song. After the last verse, the app plays from the beginning to "Fine". Between verses it does not, because the next verse begins with the refrain. Other jumps, such as "D.S.", are not played, so write them out.
+If a song begins with a refrain that also ends it, write `!fine!` before the last note or rest of the refrain and `!D.C.alfine!` before the last note or rest of the song. After the last verse, the app plays from the beginning to "Fine". Between verses it does not, because the next verse begins with the refrain. Other jumps, such as "Coda", are not played, so write them out.
+
+If a song ends with a refrain from its middle, write `!segno!` before the first note of the refrain, `!fine!` before its last note or rest, and `!D.S.alfine!` before the last note or rest of the song. After the last verse, the app plays the refrain once more. Verses that have words only from the segno on start there, and the app plays the refrain once for each of them. Here the third verse is sung to the refrain:
+
+```abc
+"G"G2 A2 B2 | "D"A6 |
+w:1.~First verse here now
+w:2.~Sec-ond verse here
+!segno!"C"c2 B2 A2 | "G"G4 !fine!z !D.S.alfine!z |]
+w:1\-2.~Sing the song now
+w:3.~On-ly this part
+```
+
+This needs at least two verses with words before the segno, because a single line of words belongs to all verses. Start a new line of notes at the segno, and do not change key, metre, note length or tempo before it.
 
 Everything that ABC has no standard field for stands in a comment `% key: value`.
 

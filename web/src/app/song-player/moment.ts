@@ -7,6 +7,8 @@ export interface Lengths {
   readonly verses: number;
   /** The refrain after the last verse, or 0 for a song without one. */
   readonly refrain: number;
+  /** How often the refrain is played after the last verse. */
+  readonly refrains: number;
 }
 
 export const BEGINNING: Place = { part: 0, position: 0 };
@@ -24,12 +26,12 @@ export function placeAt(moment: Moment, lengths: Lengths, time: number): Place |
     if (elapsed < lengths.prelude) return { part, position: elapsed / lengths.prelude };
     elapsed -= lengths.prelude;
   } else if (part >= lengths.verses) {
-    return placeInRefrain(elapsed + position * lengths.refrain, lengths);
+    return placeInRefrains(elapsed + (part - lengths.verses + position) * lengths.refrain, lengths);
   } else {
     elapsed += position * lengths.verse;
   }
   const untilRefrain = (lengths.verses - verse) * lengths.verse;
-  if (elapsed >= untilRefrain) return placeInRefrain(elapsed - untilRefrain, lengths);
+  if (elapsed >= untilRefrain) return placeInRefrains(elapsed - untilRefrain, lengths);
   verse += Math.floor(elapsed / lengths.verse);
   return { part: verse, position: (elapsed % lengths.verse) / lengths.verse };
 }
@@ -41,28 +43,36 @@ export type SongParts = Omit<Lengths, 'prelude'>;
 export function positionInSong({ part, position }: Place, parts: SongParts): number {
   if (part === 'prelude') return 0;
   const { verse, verses, refrain } = parts;
-  const reached = part >= verses ? verses * verse + position * refrain : (part + position) * verse;
+  const reached =
+    part >= verses
+      ? verses * verse + (part - verses + position) * refrain
+      : (part + position) * verse;
   return reached / songLength(parts);
 }
 
 /** The opposite of `positionInSong`. */
 export function placeInSong(positionInSong: number, parts: SongParts): Place {
-  const { verse, verses, refrain } = parts;
+  const { verse, verses, refrain, refrains } = parts;
   const reached = positionInSong * songLength(parts);
-  if (refrain && reached >= verses * verse)
-    return { part: verses, position: Math.min(1, (reached - verses * verse) / refrain) };
+  if (refrain && reached >= verses * verse) {
+    const inRefrains = (reached - verses * verse) / refrain;
+    const index = Math.min(refrains - 1, Math.floor(inRefrains));
+    return { part: verses + index, position: Math.min(1, inRefrains - index) };
+  }
   const part = Math.min(verses - 1, Math.floor(reached / verse));
   return { part, position: Math.min(1, reached / verse - part) };
 }
 
-function songLength({ verse, verses, refrain }: SongParts): number {
-  return verses * verse + refrain;
+function songLength({ verse, verses, refrain, refrains }: SongParts): number {
+  return verses * verse + refrains * refrain;
 }
 
-function placeInRefrain(elapsed: number, { refrain, verses }: Lengths): Place | null {
-  return elapsed < refrain ? { part: verses, position: elapsed / refrain } : null;
+function placeInRefrains(elapsed: number, { refrain, refrains, verses }: Lengths): Place | null {
+  if (elapsed >= refrain * refrains) return null;
+  const index = Math.floor(elapsed / refrain);
+  return { part: verses + index, position: elapsed / refrain - index };
 }
 
-function lastPart({ refrain, verses }: Lengths): number {
-  return refrain ? verses : verses - 1;
+export function lastPart({ refrain, refrains, verses }: SongParts): number {
+  return verses - 1 + (refrain ? refrains : 0);
 }

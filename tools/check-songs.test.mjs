@@ -65,6 +65,25 @@ test('finds jumps that are not played', () => {
   assert.match(withMarks('!segno!', '!D.S.alcoda!'), /does not play "!D.S.alcoda!"/);
 });
 
+test('accepts verses that start at the segno', () => {
+  const words = (rows) => rows.map((row, index) => `w:${index + 1}.~${row}`).join('\n');
+  const song = (first, second, fields = '') =>
+    problemsOf(
+      `${GOOD}${fields}C2 D2 |\n${words(first)}\n!segno!E2 F2 |G2 !fine!z2 | !D.S.alfine!z4 |]\n${words(second)}\n`,
+      sounds,
+    ).join('\n');
+  assert.equal(song(['a b', 'c d'], ['e f g', 'h i j', 'k l m']), '');
+  assert.match(song(['a b', 'c'], ['e f g', 'h i j', 'k l m']), /too few syllables/);
+  assert.match(
+    song(['a b', 'c d'], ['e f g', 'h i j', 'k l m'], '[K:D]'),
+    /must not change before "!segno!"/,
+  );
+  assert.match(
+    problemsOf(`${GOOD}!segno!C4 | !D.S.alfine!D4 |]\n`, sounds).join('\n'),
+    /does nothing without "!fine!"/,
+  );
+});
+
 test('finds a refrain that does not end with a whole bar', () => {
   const abc = `${GOOD}C4 | D2 !fine!z z |\nE4 | !D.C.alfine!F4 |]\n`;
   assert.match(problemsOf(abc, sounds).join('\n'), /up to "!fine!": 3\.750 bars/);

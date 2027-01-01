@@ -13,7 +13,7 @@ export function preludeOf({ music, prelude }: Pick<Song, 'music' | 'prelude'>): 
   if (keyword === 'NONE') return null;
   const tune = abcjs.parseOnly(music)[0];
   const refrain = refrainOf(tune, music);
-  const lines = linesPlayedLast(refrain ? abcjs.parseOnly(refrain)[0] : tune);
+  const lines = linesPlayedLast(refrain ? abcjs.parseOnly(refrain.music)[0] : tune);
   const lastBars = LAST_BARS.exec(keyword);
   if (lastBars) return tuneOf(music, barsOf(lines.flat()).slice(-Number(lastBars[1])).flat());
   if (keyword && keyword !== 'LAST_LINE') {
