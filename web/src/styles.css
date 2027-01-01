@@ -11,7 +11,7 @@
   --title-font: ui-serif, 'Iowan Old Style', Georgia, serif;
   --top-bar: calc(3.5rem + env(safe-area-inset-top, 0px));
   --player-bar: 0px;
-  --follower-bar: 0px;
+  --follower-bar: env(safe-area-inset-bottom, 0px);
   --docked-menu: 19rem;
 
   &:has(> head > meta[name='color-scheme'][content='light']) {

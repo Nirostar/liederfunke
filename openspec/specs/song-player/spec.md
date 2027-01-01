@@ -35,6 +35,10 @@ The app SHALL highlight what is being played in both views and keep it visible.
 - **WHEN** playback reaches a line outside the visible area
 - **THEN** the page scrolls so that the line is visible
 
+#### Scenario: Reading ahead
+- **WHEN** a line is played whose next line is hidden, and both fit on the screen
+- **THEN** the page scrolls so that both are visible with all their words
+
 #### Scenario: Several verses below the notes
 - **WHEN** a verse is played in the sheet music view
 - **THEN** only the words of that verse are highlighted
