@@ -1,6 +1,10 @@
 # releases Specification
 
-## ADDED Requirements
+## Purpose
+
+Turn a change into a version that others can run and understand, with one decision by the owner and no manual steps.
+
+## Requirements
 
 ### Requirement: Checks before merging
 Every pull request SHALL pass the format check, the specs, all tests and a start of the container image before it can be merged into `main`.

@@ -57,5 +57,5 @@
 - [A broken release passes the health check] → The phone tests run before every release. The operator can set an older version in `.env`.
 - [An action is taken over by someone else] → Actions are pinned to a commit, and only the job that publishes may write images.
 - [A commit has the wrong type or an unclear text, and the changelog with it] → The owner reads the release pull request before merging. After the merge of a commit, its text can only be corrected in the changelog.
-- [The token for release pull requests expires] → The release workflow fails visibly. The README names the token and its rights.
+- [The token for release pull requests expires] → The release workflow fails visibly. `AGENTS.md` names the token and its rights.
 - [The app has no login] → Everyone who reaches the server can read the private songs. The README says so next to the instructions for servers.
