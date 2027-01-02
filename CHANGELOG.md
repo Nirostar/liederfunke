@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0](https://github.com/Nirostar/liederfunke/compare/v0.5.0...v0.6.0) (2027-01-02)
+
+
+### Features
+
+* Create users for development from a setting ([eb03d49](https://github.com/Nirostar/liederfunke/commit/eb03d49c4b300b77586d5db8cf471bcbef7e69ad))
+* Share a wish list of missing songs ([048123b](https://github.com/Nirostar/liederfunke/commit/048123bb0c2eea7548c4db8fa4e2977d2b4c03fb))
+
 ## [0.5.0](https://github.com/Nirostar/liederfunke/compare/v0.4.0...v0.5.0) (2027-01-02)
 
 
