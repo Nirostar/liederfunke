@@ -128,7 +128,7 @@
     "blocked": "Gesperrt",
     "onlyAdministrators": "Diese Seite ist nur für Administratoren.",
     "invite": "Jemanden einladen",
-    "invitationHint": "Wer diesen Link öffnet, kann ein Konto anlegen. Er gilt einmal und 7 Tage lang.",
+    "invitationHint": "Wer diesen Link öffnet, kann ein Konto anlegen. Er gilt einmal und 7 Tage lang. Falls stattdessen die Startseite erscheint, öffne den Link noch einmal.",
     "allowNewPassword": "Link für ein neues Passwort",
     "passwordLinkHint": "Mit diesem Link kann {{name}} ein neues Passwort wählen. Er gilt einmal und einen Tag lang.",
     "qrCode": "QR-Code des Links",

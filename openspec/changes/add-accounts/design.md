@@ -84,8 +84,8 @@ Better Auth insists on an e-mail address for each account. The server fills it w
 
 1. An automatic update fails visibly and returns to the previous version. Nothing changes for the people who sing.
 2. The operator marks the public songs with `% visibility: PUBLIC`. The previous version ignores the comment.
-3. The operator runs `install.sh` again, which creates the data folder and asks for the address.
-4. The operator opens the link from the log, creates the first account and invites the others.
+3. The operator runs `install.sh` again, which creates the data folder, asks for the address and installs the new version, also if an automatic update has failed with it before.
+4. The operator opens the link from the log, creates the first account and invites the others. A phone with the stored old app shows the start page at first, because that app does not know the address, so the link has to be opened again. The README and the invitation say so.
 
 To go back, the operator sets `LIEDERFUNKE_VERSION` to the last version without accounts. All songs are then open again.
 

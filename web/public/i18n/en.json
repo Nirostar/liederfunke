@@ -128,7 +128,7 @@
     "blocked": "Blocked",
     "onlyAdministrators": "Only administrators can see this page.",
     "invite": "Invite somebody",
-    "invitationHint": "Whoever opens this link can create an account. It works once and for 7 days.",
+    "invitationHint": "Whoever opens this link can create an account. It works once and for 7 days. If the start page appears instead, open the link again.",
     "allowNewPassword": "Link for a new password",
     "passwordLinkHint": "With this link, {{name}} can choose a new password. It works once and for one day.",
     "qrCode": "QR code of the link",
