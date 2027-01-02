@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Account, LinkPurpose } from './account';
-import { Reason, reasonOf } from './server-request';
+import { Reason, reasonOf } from '../common/server-request';
 import { Credentials, CredentialsForm } from './ui/credentials-form';
 
 /** What somebody can do with a link from an administrator or from the log of the server. */

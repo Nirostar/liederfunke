@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../common/ui/icon';
 import { Account } from './account';
-import { Reason, reasonOf } from './server-request';
+import { Reason, reasonOf } from '../common/server-request';
 
 /** What the side menu offers for the own account. */
 @Component({

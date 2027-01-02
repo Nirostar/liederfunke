@@ -11,6 +11,7 @@ import { LibrarySearch } from '../../song-library/library-search';
 import { RecentSongs } from '../../song-library/recent-songs';
 import { SearchField } from '../../song-library/ui/search-field';
 import { SongList } from '../../song-library/ui/song-list';
+import { WishSheet } from '../../song-wishes/wish-sheet';
 import { Menu } from '../menu/menu';
 
 /** The first page, with what people most likely want to do next. */
@@ -24,6 +25,7 @@ import { Menu } from '../menu/menu';
     TranslocoPipe,
     UpdateOffer,
     WaitingForLeader,
+    WishSheet,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-page.html',

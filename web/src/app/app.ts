@@ -6,6 +6,7 @@ import { AppUpdate } from './app-version/app-update';
 import { DockedMenu } from './pages/menu/docked-menu';
 import { Menu } from './pages/menu/menu';
 import { SongsOfPerson } from './pages/songs-of-person';
+import { WishesOfPerson } from './pages/wishes-of-person';
 import { TopBar } from './pages/top-bar/top-bar';
 import { LeaveWarning } from './sessions/leave-warning';
 import { Session } from './sessions/session';
@@ -45,6 +46,7 @@ export class App {
     inject(ViewerSettings);
     inject(SessionNavigation);
     inject(SongsOfPerson);
+    inject(WishesOfPerson);
 
     const session = inject(Session);
     inject(AppUpdate).start(() => session.role() !== 'none' || session.starting());

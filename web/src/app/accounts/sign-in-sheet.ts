@@ -10,7 +10,7 @@ import {
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Sheet } from '../common/ui/sheet';
 import { Account } from './account';
-import { Reason, reasonOf } from './server-request';
+import { Reason, reasonOf } from '../common/server-request';
 import { Credentials, CredentialsForm } from './ui/credentials-form';
 
 /** Lies above the open page, which therefore stays open. */

@@ -1,6 +1,6 @@
 import { inject, Service, signal } from '@angular/core';
 import { Account } from './account';
-import { askServer, Reason, reasonOf } from './server-request';
+import { askServer, Reason, reasonOf } from '../common/server-request';
 
 export interface ListedAccount {
   readonly id: string;

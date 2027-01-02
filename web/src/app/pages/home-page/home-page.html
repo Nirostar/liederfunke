@@ -17,6 +17,12 @@
     }
     @if (search.query() && !menu.isDocked()) {
       <app-found-songs />
+      @if (account.person() && search.missingSong()) {
+        <button type="button" class="primary-button" (click)="wishSheet.open(search.missingSong())">
+          {{ 'wishes.addMissing' | transloco }}
+        </button>
+      }
+      <app-wish-sheet #wishSheet />
     } @else {
       <app-session-card />
       @if (needsAccount()) {

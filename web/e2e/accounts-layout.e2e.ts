@@ -60,6 +60,17 @@ for (const colorScheme of ['light', 'dark'] as const)
         await page.getByRole('button', { name: /^Menu|^Menü/ }).click();
         await expect.poll(async () => (await page.locator('.panel').boundingBox())?.x).toBe(0);
         await expectToFit(page, testInfo, 'menu');
+        await page.locator('.menu-entry', { hasText: /^\s*(Wish list|Wunschliste)/ }).click();
+        const wishes = page.locator('app-wish-sheet dialog[open]');
+        for (const wish of [
+          'Kalinka',
+          'Donaudampfschifffahrtsgesellschaftskapitänslied'.repeat(2),
+        ]) {
+          await wishes.locator('input').fill(wish);
+          await page.keyboard.press('Enter');
+        }
+        await expect(wishes.locator('li')).toHaveCount(2);
+        await expectToFit(page, testInfo, 'wishes');
       });
     });
 

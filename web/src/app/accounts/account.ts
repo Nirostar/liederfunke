@@ -1,6 +1,6 @@
 import { DestroyRef, inject, Service, signal } from '@angular/core';
 import { storedSignal } from '../common/stored-signal';
-import { askServer } from './server-request';
+import { askServer } from '../common/server-request';
 
 export interface Person {
   readonly name: string;

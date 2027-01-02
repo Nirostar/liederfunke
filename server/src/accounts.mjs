@@ -11,6 +11,7 @@ import {
   prepareDataFolder,
   readOrCreateSecret,
 } from './data-folder.mjs';
+import { SongWishes } from './song-wishes.mjs';
 
 const DAY = 24 * 60 * 60;
 /** Browsers do not keep cookies longer. */
@@ -107,6 +108,7 @@ export async function openAccounts({ dataFolder, publicUrl, trustedProxies = [],
   const auth = betterAuth(options);
   const context = await auth.$context;
   const links = new AccountLinks(database, { publicUrl, now });
+  const wishes = new SongWishes(database, { now });
 
   const accountWith = (id) =>
     database.prepare('SELECT id, isAdministrator, isBlocked FROM user WHERE id = ?').get(id);
@@ -213,6 +215,7 @@ export async function openAccounts({ dataFolder, publicUrl, trustedProxies = [],
 
   return {
     links,
+    wishes,
     hasAccounts,
 
     /** The person to whom the cookie belongs, or null. */
