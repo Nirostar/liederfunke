@@ -150,7 +150,8 @@ export async function openAccounts({ dataFolder, publicUrl, trustedProxies = [],
   async function signIn(name, password, client) {
     if (typeof name !== 'string' || typeof password !== 'string')
       throw new Refusal(400, 'NOT_VALID');
-    const response = await request(SIGN_IN_PATH, client, { username: name, password });
+    const credentials = { username: readableName(name), password };
+    const response = await request(SIGN_IN_PATH, client, credentials);
     if (response.status === 429) throw new Refusal(429, 'TOO_MANY_ATTEMPTS');
     if (response.status === 403) throw new Refusal(403, 'BLOCKED');
     if (response.status >= 500) throw new Error(`Signing in failed: ${response.status}`);

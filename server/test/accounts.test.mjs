@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { openAccounts, readTrustedProxies } from '../src/accounts.mjs';
+import { DataFolderError } from '../src/data-folder.mjs';
 import { adviceAbout } from '../src/public-url.mjs';
 import { Device, PASSWORD, startSongbook } from './songbook.mjs';
 
@@ -134,6 +135,12 @@ test('signs in regardless of upper and lower case, and out', async () => {
   assert.equal(await phone.person(), null);
   const copied = await phone.fetch('/songs.json', { headers: { cookie } });
   assert.equal((await copied.json()).length, 1);
+});
+
+test('ignores spaces around the name, which keyboards of phones add', async () => {
+  await songbook.administrator();
+  for (const name of ['Ada ', ' ada'])
+    assert.equal((await songbook.device().signIn(name)).status, 200);
 });
 
 test('does not tell whether the name or the password is wrong', async () => {
@@ -355,6 +362,21 @@ test('stores neither passwords nor the secrets of links', async () => {
     const content = await readFile(join(songbook.root, 'data', name), 'latin1');
     assert.equal(content.includes(PASSWORD), false, name);
     assert.equal(content.includes(new URL(link).hash.slice(1)), false, name);
+  }
+});
+
+test('refuses a damaged secret and names its file', async () => {
+  const dataFolder = join(songbook.root, 'damaged-data');
+  const settings = { dataFolder, publicUrl: songbook.address };
+  (await openAccounts(settings)).close();
+  assert.deepEqual((await readdir(dataFolder)).sort(), ['accounts.sqlite', 'secret']);
+  for (const damaged of ['', 'short\n']) {
+    await writeFile(join(dataFolder, 'secret'), damaged);
+    await assert.rejects(openAccounts(settings), (error) => {
+      assert.ok(error instanceof DataFolderError);
+      assert.match(error.message, /damaged-data.secret .*Delete it/);
+      return true;
+    });
   }
 });
 
