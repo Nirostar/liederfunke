@@ -11,7 +11,7 @@
     "start": "npm run start --workspace=web --",
     "prebuild": "npm run songs",
     "build": "npm run build --workspace=web --",
-    "serve": "node server/src/server.mjs",
+    "serve": "node --env-file=server/development.env server/src/server.mjs",
     "check-songs": "node tools/check-songs.mjs",
     "show-song": "node tools/show-song.mjs",
     "test": "npm run test:server && npm run test:tools && npm run test:unit",

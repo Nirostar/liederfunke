@@ -11,6 +11,8 @@ interface WhoAmI {
   readonly person: Person | null;
   /** The only address at which people can sign in. */
   readonly address: string;
+  /** Only administrators learn this. */
+  readonly hasDevUsers?: boolean;
 }
 
 export interface LinkPurpose {
@@ -31,6 +33,9 @@ export class Account {
   /** Where people can sign in, if that is not possible here. */
   readonly otherAddress = signal<string | null>(null);
 
+  /** Whether the server has accounts with known passwords, which are only meant for development. */
+  readonly hasDevUsers = signal(false);
+
   constructor() {
     const checkWhenVisible = () => {
       if (document.visibilityState === 'visible') void this.check();
@@ -46,10 +51,11 @@ export class Account {
   async check(): Promise<void> {
     const changes = this.changes();
     try {
-      const { person, address } = await askServer<WhoAmI>('me');
+      const { person, address, hasDevUsers = false } = await askServer<WhoAmI>('me');
       this.otherAddress.set(new URL(address).origin === location.origin ? null : address);
       // The answer is outdated if somebody has signed in or out in the meantime.
       if (changes !== this.changes()) return;
+      this.hasDevUsers.set(hasDevUsers);
       const known = this.person();
       if (person?.name === known?.name) {
         if (person?.isAdministrator !== known?.isAdministrator) this.knownPerson.set(person);
@@ -74,6 +80,7 @@ export class Account {
 
   async signOut(): Promise<void> {
     await askServer('sign-out', {});
+    this.hasDevUsers.set(false);
     this.change(null);
   }
 
@@ -88,7 +95,8 @@ export class Account {
   }
 
   private async arrive(): Promise<void> {
-    const { person } = await askServer<WhoAmI>('me');
+    const { person, hasDevUsers = false } = await askServer<WhoAmI>('me');
+    this.hasDevUsers.set(hasDevUsers);
     this.hasEnded.set(false);
     this.wantsToSignIn.set(false);
     this.change(person);

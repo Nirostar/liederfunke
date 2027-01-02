@@ -11,6 +11,7 @@ import {
   prepareDataFolder,
   readOrCreateSecret,
 } from './data-folder.mjs';
+import { DevUserNames } from './dev-users.mjs';
 import { SongWishes } from './song-wishes.mjs';
 
 const DAY = 24 * 60 * 60;
@@ -32,6 +33,7 @@ export class Refusal extends Error {
 }
 
 const readableName = (name) => name.normalize('NFKC').trim();
+const usernameOf = (name) => readableName(name).toLowerCase();
 
 function isValidName(name) {
   const { length } = [...name];
@@ -58,7 +60,7 @@ function optionsFor({ database, secret, publicUrl, trustedProxies }) {
         minUsernameLength: NAME_LENGTH.min,
         maxUsernameLength: NAME_LENGTH.max,
         usernameValidator: isValidName,
-        usernameNormalization: (name) => readableName(name).toLowerCase(),
+        usernameNormalization: usernameOf,
       }),
     ],
     user: {
@@ -109,6 +111,8 @@ export async function openAccounts({ dataFolder, publicUrl, trustedProxies = [],
   const context = await auth.$context;
   const links = new AccountLinks(database, { publicUrl, now });
   const wishes = new SongWishes(database, { now });
+  const devUserNames = new DevUserNames(database);
+  let hasDevUsers = false;
 
   const accountWith = (id) =>
     database.prepare('SELECT id, isAdministrator, isBlocked FROM user WHERE id = ?').get(id);
@@ -173,7 +177,6 @@ export async function openAccounts({ dataFolder, publicUrl, trustedProxies = [],
   async function createAccount(name, password, isAdministrator) {
     const readable = typeof name === 'string' ? readableName(name) : '';
     if (!isValidName(readable)) throw new Refusal(400, 'NAME_NOT_VALID');
-    demandValidPassword(password);
     const hash = await context.password.hash(password);
     let user;
     try {
@@ -206,17 +209,65 @@ export async function openAccounts({ dataFolder, publicUrl, trustedProxies = [],
   }
 
   async function replacePassword(accountId, password) {
-    demandValidPassword(password);
     const { username: name } = await context.internalAdapter.findUserById(accountId);
     await context.internalAdapter.updatePassword(accountId, await context.password.hash(password));
     await context.internalAdapter.deleteUserSessions(accountId);
     return name;
   }
 
+  const accountNamed = (username) =>
+    database.prepare('SELECT id FROM user WHERE username = ?').get(username);
+
+  async function deleteDevUser(username) {
+    const account = accountNamed(username);
+    if (account) {
+      links.forgetPasswordLinksOf(account.id);
+      links.forgetLinksCreatedBy(account.id);
+      await context.internalAdapter.deleteUser(account.id);
+    }
+    devUserNames.remove(username);
+  }
+
+  async function hasPassword(accountId, password) {
+    const { password: hash } = database
+      .prepare("SELECT password FROM account WHERE userId = ? AND providerId = 'credential'")
+      .get(accountId);
+    return context.password.verify({ hash, password });
+  }
+
+  async function createOrUpdateDevUser({ name, password }, isAdministrator) {
+    const username = usernameOf(name);
+    const account = accountNamed(username);
+    if (!account) {
+      // An interruption must not leave an account with an easy password that nobody recognises.
+      devUserNames.add(username);
+      await createAccount(name, password, isAdministrator);
+    } else if (!devUserNames.all().includes(username)) {
+      console.warn(
+        `DEV_USERS does not change the account ${name}, because a person has created it`,
+      );
+    } else if (!(await hasPassword(account.id, password))) {
+      await replacePassword(account.id, password);
+    }
+  }
+
   return {
     links,
     wishes,
     hasAccounts,
+    hasDevUsers: () => hasDevUsers,
+
+    /** Creates the listed users, and deletes those of an earlier start that are no longer listed. */
+    async setDevUsers(users) {
+      const invalid = users.findIndex(({ name }) => !isValidName(readableName(name)));
+      if (invalid >= 0)
+        throw new Error(`DEV_USERS has a name that is not possible in entry ${invalid + 1}`);
+      const listed = users.map(({ name }) => usernameOf(name));
+      for (const username of devUserNames.all())
+        if (!listed.includes(username)) await deleteDevUser(username);
+      for (const [index, user] of users.entries()) await createOrUpdateDevUser(user, index === 0);
+      hasDevUsers = users.length > 0;
+    },
 
     /** The person to whom the cookie belongs, or null. */
     async personWith(cookie, { refresh = false } = {}) {
@@ -256,6 +307,7 @@ export async function openAccounts({ dataFolder, publicUrl, trustedProxies = [],
       if (!link) throw new Refusal(404, 'LINK_NOT_VALID');
       let signInName;
       try {
+        demandValidPassword(password);
         signInName =
           link.type === 'password'
             ? await replacePassword(link.accountId, password)

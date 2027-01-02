@@ -1,5 +1,6 @@
 import { expect, type Page, type TestInfo } from '@playwright/test';
-import { button, createAccount, openPeople, test } from './songbook';
+import { openPhoneMenu } from './menu';
+import { button, createAccount, fillSignIn, openPeople, test } from './songbook';
 
 async function expectToFit(page: Page, testInfo: TestInfo, name: string) {
   const overflow = await page.evaluate(() =>
@@ -80,4 +81,43 @@ test('the message about an ended sign-in fits the screen', async ({ page, songbo
   await page.reload();
   await expect(button(page, 'Sign in')).toBeVisible();
   await expectToFit(page, testInfo, 'ended');
+});
+
+test.describe('with users for development', () => {
+  test.use({ devUsers: 'admin:admin,ben:ben' });
+
+  const warning = (page: Page) => page.getByRole('alert').filter({ hasText: 'DEV_USERS' });
+
+  async function signIn(page: Page, address: string, name: string) {
+    await page.goto(address);
+    const menu = await openPhoneMenu(page);
+    await menu.getByRole('button', { name: 'Sign in' }).click();
+    await fillSignIn(page, name, name);
+    await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeHidden();
+  }
+
+  for (const colorScheme of ['light', 'dark'] as const)
+    test(`warns administrators after every loading, ${colorScheme}`, async ({
+      page,
+      songbook,
+    }, testInfo) => {
+      await page.emulateMedia({ colorScheme });
+      await signIn(page, songbook.address, 'admin');
+      await expect(warning(page)).toBeVisible();
+      await expectToFit(page, testInfo, 'dev-users');
+      await warning(page).getByRole('button', { name: 'Done' }).click();
+      await expect(warning(page)).toHaveCount(0);
+      await openPeople(page);
+      await expect(warning(page)).toHaveCount(0);
+      await page.reload();
+      await expect(warning(page)).toBeVisible();
+    });
+
+  test('does not warn other people', async ({ page, songbook }) => {
+    await signIn(page, songbook.address, 'ben');
+    await page.reload();
+    const menu = await openPhoneMenu(page);
+    await expect(menu.getByRole('button', { name: 'Sign out ben' })).toBeVisible();
+    await expect(warning(page)).toHaveCount(0);
+  });
 });

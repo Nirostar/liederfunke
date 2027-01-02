@@ -122,6 +122,7 @@
     "copied": "Copied"
   },
   "accounts": {
+    "devUsersWarning": "DEV_USERS is set: there are accounts with known passwords. Do not use this in production!",
     "signIn": "Sign in",
     "signOutName": "Sign out {{name}}",
     "signInHint": "No account or forgotten password? Ask an administrator of this songbook for a link.",

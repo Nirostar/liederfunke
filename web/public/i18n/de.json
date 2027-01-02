@@ -122,6 +122,7 @@
     "copied": "Kopiert"
   },
   "accounts": {
+    "devUsersWarning": "DEV_USERS ist gesetzt: Es gibt Konten mit bekannten Passwörtern. Nicht im echten Betrieb verwenden!",
     "signIn": "Anmelden",
     "signOutName": "{{name}} abmelden",
     "signInHint": "Kein Konto oder Passwort vergessen? Lass dir von einem Administrator dieses Liederbuchs einen Link geben.",

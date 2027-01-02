@@ -64,7 +64,8 @@ export function accountRequests(accounts, { publicUrl, trustedProxies = [] }) {
       refresh: true,
     });
     const shown = person && { name: person.name, isAdministrator: person.isAdministrator };
-    return { body: { person: shown, address: publicUrl }, cookies };
+    const warning = person?.isAdministrator && { hasDevUsers: accounts.hasDevUsers() };
+    return { body: { person: shown, address: publicUrl, ...warning }, cookies };
   }
 
   const changes = {

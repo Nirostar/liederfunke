@@ -8,6 +8,7 @@ import { gzip } from 'node:zlib';
 import { accountRequests } from './account-requests.mjs';
 import { openAccounts, readTrustedProxies } from './accounts.mjs';
 import { DataFolderError } from './data-folder.mjs';
+import { readDevUsers } from './dev-users.mjs';
 import { newerReleaseThan } from './newer-release.mjs';
 import { adviceAbout, publicUrlOrDefault, readPublicUrl } from './public-url.mjs';
 import { addSessions } from './sessions.mjs';
@@ -64,10 +65,12 @@ export async function createSongbookServer({
   publicUrl,
   address,
   trustedProxies,
+  devUsers = [],
   findNewerRelease = async () => null,
 }) {
   const app = await loadApp(appFolder);
   const accounts = await openAccounts({ dataFolder, publicUrl, trustedProxies });
+  await accounts.setDevUsers(devUsers);
   const respondToAccountRequest = accountRequests(accounts, { publicUrl, trustedProxies });
   const isSignedIn = async (cookie) => (await accounts.personWith(cookie)).person !== null;
 
@@ -154,12 +157,17 @@ async function runSongbook() {
     publicUrl: publicUrlOrDefault(env.PUBLIC_URL, port),
     address: readPublicUrl(env.PUBLIC_URL),
     trustedProxies: readTrustedProxies(env.TRUSTED_PROXIES),
+    devUsers: readDevUsers(env.DEV_USERS),
     findNewerRelease: env.UPDATE_CHECK === 'off' ? undefined : newerReleaseThan(version),
   });
   server.listen(port, () => {
     console.log(`Liederfunke listens on port ${port} and reads songs from ${songFolder}`);
     const advice = adviceAbout(env.PUBLIC_URL, port);
     if (advice) console.warn(advice);
+    if (accounts.hasDevUsers())
+      console.warn(
+        'DEV_USERS is set, so there are accounts with known passwords. Never use it in production.',
+      );
     if (!accounts.hasAccounts())
       console.log(
         `There is no account yet. Create the first one: ${accounts.links.forFirstAccount()}`,
