@@ -14,7 +14,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY server/package.json ./server/
 COPY web/package.json ./web/
-RUN npm ci --workspace=server --omit=dev --ignore-scripts --no-audit --no-fund
+RUN npm ci --workspace=server --omit=dev --omit=optional --omit=peer --ignore-scripts --no-audit --no-fund
 
 FROM node:26-alpine
 WORKDIR /app

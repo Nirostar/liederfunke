@@ -13,6 +13,14 @@ case "$refusal" in
   *) echo "$1 does not say what to do without a data folder: $refusal"; exit 1 ;;
 esac
 
+unused=$(docker run --rm "$1" sh -c '
+  cd node_modules
+  ls -d vite vitest esbuild sass jsdom 2> /dev/null
+  find . -name "*.node"
+  true
+')
+[ -z "$unused" ] || { echo "$1 contains libraries that the server does not use: $unused"; exit 1; }
+
 container=$(docker run --detach --health-interval 2s --env DATA_DIR=/data "$1")
 trap 'docker rm --force "$container" > /dev/null' EXIT
 
