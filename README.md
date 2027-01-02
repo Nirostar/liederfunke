@@ -156,6 +156,8 @@ npm run build
 SONGS_DIR=../my-songs npm run serve
 ```
 
+This is for trying out songs on your own computer, because it creates a [user with a known password](#develop). Use the installation above for a real server.
+
 In PowerShell, set the folder with `$env:SONGS_DIR = '..\my-songs'` first. `SONGS_DIR` replaces the example songs, so copy those you want to keep.
 
 Check a folder after adding a song. The command names missing metadata, verses that do not fit the notes, incomplete bars, and chords or notes without a sound:
@@ -201,6 +203,8 @@ npm start
 ```
 
 Sessions and accounts need the server as well: run `npm run build` once and keep `npm run serve` running next to `npm start`, with the environment variable `PUBLIC_URL=http://localhost:4200`. It keeps its accounts in the folder `data`. `npm start` itself always shows all example songs. Open <http://localhost:8080> with `PUBLIC_URL` unset to see only those that a person may see.
+
+**Users for development:** `npm run serve` creates the administrator `admin` with the password `admin`. Set `DEV_USERS` for others, for example `DEV_USERS=admin:admin,ben:secret`. The first one is an administrator. Passwords cannot contain a comma. At the next start without a user in the list, the server deletes this user again. Accounts that people have created stay as they are. Never use this in production: the log and the app warn about it. `node server/src/server.mjs` starts without such users.
 
 `npm test` runs the fast tests. `npm run build` followed by `npm run test:e2e` tests the app on phone-sized screens.
 

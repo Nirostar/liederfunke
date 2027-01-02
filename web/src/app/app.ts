@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { DevUsersWarning } from './accounts/dev-users-warning';
 import { SignInEnded } from './accounts/sign-in-ended';
 import { SignInSheet } from './accounts/sign-in-sheet';
 import { AppUpdate } from './app-version/app-update';
@@ -17,6 +18,7 @@ import { ViewerSettings } from './song-viewer/viewer-settings';
 @Component({
   selector: 'app-root',
   imports: [
+    DevUsersWarning,
     DockedMenu,
     LeaveWarning,
     RouterOutlet,
@@ -31,6 +33,7 @@ import { ViewerSettings } from './song-viewer/viewer-settings';
       <app-docked-menu />
     }
     <app-top-bar />
+    <app-dev-users-warning />
     <router-outlet />
     <app-leave-warning />
     <app-session-notice />

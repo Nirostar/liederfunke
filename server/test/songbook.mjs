@@ -89,7 +89,7 @@ export async function startSongbook(options = {}) {
     await writeFile(join(root, `songs/${id}.abc`), abc);
   const port = await freePort();
   const address = `http://127.0.0.1:${port}/`;
-  const start = async () => {
+  const start = async (changedOptions) => {
     const songbook = await createSongbookServer({
       appFolder: join(root, 'app'),
       songFolder: join(root, 'songs'),
@@ -97,6 +97,7 @@ export async function startSongbook(options = {}) {
       publicUrl: address,
       trustedProxies: ['127.0.0.1'],
       ...options,
+      ...changedOptions,
     });
     await new Promise((done) => songbook.server.listen(port, '127.0.0.1', done));
     return songbook;
@@ -125,9 +126,9 @@ export async function startSongbook(options = {}) {
       await device.use((await administrator.post('/api/invitations')).link, name);
       return device;
     },
-    async restart() {
+    async restart(changedOptions) {
       await stop();
-      running = await start();
+      running = await start(changedOptions);
     },
     async stop() {
       await stop();

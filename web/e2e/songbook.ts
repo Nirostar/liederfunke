@@ -4,6 +4,7 @@ import type { Server } from 'node:http';
 import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { join, resolve } from 'node:path';
+import { readDevUsers } from '../../server/src/dev-users.mjs';
 import { createSongbookServer } from '../../server/src/server.mjs';
 import { openPhoneMenu } from './menu';
 
@@ -27,7 +28,7 @@ export class Songbook {
     private readonly running: Awaited<ReturnType<typeof createSongbookServer>>,
   ) {}
 
-  static async start(folder: string): Promise<Songbook> {
+  static async start(folder: string, devUsers: string): Promise<Songbook> {
     const songFolder = join(folder, 'songs');
     await mkdir(songFolder, { recursive: true });
     for (const id of ['jingle-bells', ...HIDDEN]) {
@@ -47,6 +48,7 @@ export class Songbook {
       publicUrl: address,
       address,
       trustedProxies: [],
+      devUsers: readDevUsers(devUsers),
     });
     await new Promise<void>((done) => (running.server as Server).listen(port, done));
     return new Songbook(address, songFolder, running);
@@ -69,11 +71,15 @@ export class Songbook {
   }
 }
 
-export const test = base.extend<{ songbook: Songbook; newPhone: () => Promise<Page> }>({
-  // Playwright needs the braces to see that there are no dependencies.
-  // eslint-disable-next-line no-empty-pattern
-  songbook: async ({}, use, testInfo) => {
-    const songbook = await Songbook.start(testInfo.outputPath('songbook'));
+export const test = base.extend<{
+  /** As in the setting `DEV_USERS`. */
+  devUsers: string;
+  songbook: Songbook;
+  newPhone: () => Promise<Page>;
+}>({
+  devUsers: ['', { option: true }],
+  songbook: async ({ devUsers }, use, testInfo) => {
+    const songbook = await Songbook.start(testInfo.outputPath('songbook'), devUsers);
     await use(songbook);
     await songbook.stop();
   },
