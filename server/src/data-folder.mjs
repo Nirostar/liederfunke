@@ -1,11 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 const WAIT_FOR_OTHER_PROCESSES = 5000;
 const OWNER_ONLY = { mode: 0o600 };
+const SHORTEST_SECRET = 32;
 
 export class DataFolderError extends Error {}
 
@@ -31,9 +32,21 @@ export async function prepareDataFolder(folder) {
 /** The secret signs the cookies. Without it, everybody has to sign in again. */
 export async function readOrCreateSecret(folder) {
   const file = join(folder, 'secret');
-  if (!existsSync(file))
-    await writeFile(file, randomBytes(32).toString('base64url'), { ...OWNER_ONLY, flag: 'wx' });
-  return (await readFile(file, 'utf8')).trim();
+  if (!existsSync(file)) await writeCompletely(file, randomBytes(32).toString('base64url'));
+  const secret = (await readFile(file, 'utf8')).trim();
+  if (secret.length < SHORTEST_SECRET)
+    throw new DataFolderError(
+      `The secret in ${file} is empty or too short. Delete it, and the songbook creates a new one. Everybody then has to sign in again.`,
+    );
+  return secret;
+}
+
+/** An interruption leaves no incomplete file under the final name. */
+async function writeCompletely(file, content) {
+  const unfinished = `${file}.unfinished`;
+  await rm(unfinished, { force: true });
+  await writeFile(unfinished, content, { ...OWNER_ONLY, flush: true });
+  await rename(unfinished, file);
 }
 
 export async function openDatabase(folder) {
