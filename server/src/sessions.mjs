@@ -52,7 +52,8 @@ class Session {
   /** The song of the state if it is not public. Guests get it from here, and only while it is open. */
   hiddenSong = null;
   emptySince = null;
-  #lastChange = Promise.resolve();
+  #waitingChange = null;
+  #isChanging = false;
 
   join(client, lead) {
     this.clients.add(client);
@@ -81,11 +82,25 @@ class Session {
     for (const client of this.clients) send(client, people);
   }
 
-  /** Changes wait for each other, because looking for a song takes a moment. */
+  /** Looking for a song takes a moment. Of the changes that arrive meanwhile, only the newest counts. */
   changeState(client, state, findSong) {
-    this.#lastChange = this.#lastChange
-      .then(() => this.#applyState(client, state, findSong))
-      .catch((error) => console.error('A session could not open a song:', error));
+    if (client !== this.leader) return;
+    this.#waitingChange = { client, state };
+    if (!this.#isChanging) void this.#applyChanges(findSong);
+  }
+
+  async #applyChanges(findSong) {
+    this.#isChanging = true;
+    while (this.#waitingChange) {
+      const { client, state } = this.#waitingChange;
+      this.#waitingChange = null;
+      try {
+        await this.#applyState(client, state, findSong);
+      } catch (error) {
+        console.error('A session could not open a song:', error);
+      }
+    }
+    this.#isChanging = false;
   }
 
   async #applyState(client, state, findSong) {
