@@ -124,6 +124,8 @@ export async function readLink(page: Page, action: string): Promise<string> {
 export async function songsInMenu(page: Page, search = ' '): Promise<string[]> {
   const menu = await openPhoneMenu(page);
   await menu.getByRole('searchbox').fill(search);
+  // Only the folders, which a search replaces, use details.
+  await expect(menu.locator('app-song-tree details')).toHaveCount(0);
   const titles = await menu.locator('app-song-tree li a').allInnerTexts();
   await menu.getByRole('searchbox').fill('');
   await menu.getByRole('button', { name: 'Close menu' }).click();
