@@ -74,7 +74,10 @@ export default class SongPage {
     effect(() => title.setTitle(this.song()?.title ?? 'Liederfunke'));
     effect(() => {
       const performance = this.opened.performance();
-      if (performance) untracked(() => this.player.configure(performance));
+      untracked(() => {
+        if (performance) this.player.configure(performance);
+        else if (this.player.isActive()) this.player.pause();
+      });
     });
     // Its effects need the configured player, and effects run in the order in which they are created.
     this.sharedPlayback = new SharedPlayback(this.opened);

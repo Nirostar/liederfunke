@@ -98,6 +98,31 @@ test('offers to sign in for a song that is missing, and then opens it', async ({
   await expect(title(page, 'Stille Nacht')).toHaveCount(0);
 });
 
+test('stops a private song when somebody signs out', async ({ page, songbook }) => {
+  await page.addInitScript(() => {
+    const sounding = new Set<AudioBufferSourceNode>();
+    Object.assign(window, { sounding });
+    const { start, stop } = AudioBufferSourceNode.prototype;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      sounding.add(this);
+      start.apply(this, args);
+    };
+    AudioBufferSourceNode.prototype.stop = function (...args) {
+      sounding.delete(this);
+      stop.apply(this, args);
+    };
+  });
+  const sounding = () =>
+    page.evaluate(() => (window as unknown as { sounding: Set<unknown> }).sounding.size);
+  await createAccount(page, songbook.firstLink, 'Ada');
+  await page.goto(`${songbook.address}songs/stille-nacht`);
+  await button(page, 'Play').click();
+  await expect.poll(sounding, { timeout: 15_000 }).toBeGreaterThan(0);
+  await signOut(page);
+  await expect(page.getByText('or you need an account')).toBeVisible();
+  await expect.poll(sounding).toBe(0);
+});
+
 test('names the right address when signing in is not possible at this one', async ({
   page,
   songbook,
