@@ -94,6 +94,7 @@ test.describe('with users for development', () => {
     await menu.getByRole('button', { name: 'Sign in' }).click();
     await fillSignIn(page, name, name);
     await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeHidden();
+    await expect(page.locator('.panel')).toBeHidden();
   }
 
   for (const colorScheme of ['light', 'dark'] as const)
