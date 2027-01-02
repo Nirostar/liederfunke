@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.5.0](https://github.com/Nirostar/liederfunke/compare/v0.4.0...v0.5.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* Run install.sh again in the folder of the songbook. Until then, a server from before there were accounts keeps its version.
+* Add `% visibility: PUBLIC` to every song that people may see without an account.
+
+### Features
+
+* Add accounts to the server ([1eca549](https://github.com/Nirostar/liederfunke/commit/1eca549044168e520c387f68fcee8175a487e0c9))
+* Ask in the song check whether a song is public or private ([b6f62da](https://github.com/Nirostar/liederfunke/commit/b6f62da80ed3c3cc086d51580dcdf0347753ba1e))
+* Invite and manage people in the app ([62ab37c](https://github.com/Nirostar/liederfunke/commit/62ab37cc62e062cd379812f9b7b3a4fdbc8f2787))
+* Keep the accounts of a server in a data folder ([3562656](https://github.com/Nirostar/liederfunke/commit/356265692aa690fd0db291f0341cee736d886819))
+* Mark private and public songs with a lock ([0697304](https://github.com/Nirostar/liederfunke/commit/06973049ee7d66ce76dac787556ec9645b93446f))
+* Send the open song of a session to guests without an account ([674a5bb](https://github.com/Nirostar/liederfunke/commit/674a5bb4cf2531512fc38bad75373c91059ec7e7))
+* Show guests the open song of a session, also if it is not public ([c4c27be](https://github.com/Nirostar/liederfunke/commit/c4c27be018667b43076f2deba0e51ec0936541f8))
+* Show visitors only the public songs ([2e836e9](https://github.com/Nirostar/liederfunke/commit/2e836e9c2649f0cd5dc1a361c40ec83bf0be916e))
+* Sign in and out in the side menu ([6bb53f4](https://github.com/Nirostar/liederfunke/commit/6bb53f4cfb76a2a79d12f1151c8067928c997bab))
+
+
+### Bug Fixes
+
+* Accept a space after the user name and refuse a damaged secret ([b645d9c](https://github.com/Nirostar/liederfunke/commit/b645d9c51034621d16ae010385a1e0ce59f01561))
+* Announce every sheet by its own name ([0828999](https://github.com/Nirostar/liederfunke/commit/0828999a3aca5b32b0378f1d50433e52c4c44d4e))
+* Install the new version when the installation is run again ([8c336d6](https://github.com/Nirostar/liederfunke/commit/8c336d66dd9bfbdccad0b4ba305b49f24720b773))
+* Keep the highlight in step with the music in long songs ([a103f98](https://github.com/Nirostar/liederfunke/commit/a103f984916c8d85a2299e4b0344084cdd62c79a))
+* Load the songs after signing in when the browser forbids its cache ([dd8a97c](https://github.com/Nirostar/liederfunke/commit/dd8a97c3eeb962e37e23754a3f3ca09b1139d932))
+* Look only for the newest song of a session ([4093da4](https://github.com/Nirostar/liederfunke/commit/4093da4235707a3a0208b44485ac97a63a6806b3))
+* Stop a private song when somebody signs out ([15cadbe](https://github.com/Nirostar/liederfunke/commit/15cadbee4a353d14cc10c8f79b191dee8f5254ae))
+
 ## [0.4.0](https://github.com/Nirostar/liederfunke/compare/v0.3.1...v0.4.0) (2027-01-01)
 
 
