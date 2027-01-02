@@ -76,3 +76,19 @@ test('offers no wish list to visitors', async ({ page, songbook }) => {
   await expect(menu.getByRole('button', { name: 'Sign in' })).toBeVisible();
   await expect(menu.getByRole('button', { name: 'Wish list' })).toHaveCount(0);
 });
+
+test('empties the field even if it is confirmed before the next drawing', async ({
+  page,
+  songbook,
+}) => {
+  await createAccount(page, songbook.firstLink, 'Ada');
+  await openWishes(page);
+  const field = sheet(page).getByRole('textbox');
+  await field.evaluate((input: HTMLInputElement) => {
+    input.value = 'Bella ciao';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.form!.requestSubmit();
+  });
+  await expect(wishes(page)).toHaveText([/Bella ciao\s*by Ada/]);
+  await expect(field).toHaveValue('');
+});

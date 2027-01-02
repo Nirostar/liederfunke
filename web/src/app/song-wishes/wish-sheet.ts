@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, viewChild } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Icon } from '../common/ui/icon';
 import { Sheet } from '../common/ui/sheet';
@@ -19,16 +12,14 @@ import { WishList } from './ui/wish-list';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-sheet [heading]="'wishes.title' | transloco">
-      <form (submit)="$event.preventDefault(); add(field.value)">
+      <form (submit)="$event.preventDefault(); add()">
         <input
           #field
           autocomplete="off"
           enterkeyhint="done"
           maxlength="200"
-          [value]="text()"
           [placeholder]="'wishes.field' | transloco"
           [attr.aria-label]="'wishes.field' | transloco"
-          (input)="text.set(field.value)"
         />
         <button type="submit" class="primary-button" [attr.aria-label]="'wishes.add' | transloco">
           <app-icon name="plus" />
@@ -77,20 +68,21 @@ import { WishList } from './ui/wish-list';
 })
 export class WishSheet {
   protected readonly wishes = inject(SongWishes);
-  protected readonly text = signal('');
   private readonly field = viewChild.required<ElementRef<HTMLInputElement>>('field');
   private readonly sheet = viewChild.required(Sheet);
 
   /** Starts with the words of a search that found nothing. */
   open(missingSong = ''): void {
-    this.text.set(missingSong);
+    const field = this.field().nativeElement;
+    field.value = missingSong;
     void this.wishes.load();
     this.sheet().open();
-    this.field().nativeElement.focus();
+    field.focus();
   }
 
-  protected add(text: string): void {
-    void this.wishes.add(text);
-    this.text.set('');
+  protected add(): void {
+    const field = this.field().nativeElement;
+    void this.wishes.add(field.value);
+    field.value = '';
   }
 }
