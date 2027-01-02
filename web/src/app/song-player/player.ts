@@ -3,6 +3,7 @@ import type { MidiBuffer, NoteTimingEvent, TimingCallbacks, TuneObject } from 'a
 import { abcjs } from '../common/music/abcjs';
 import type { Moment, Part, Place, SoundingNote } from '../common/music/place';
 import { NotePlace, notePlacesOf } from '../common/music/sung-words';
+import { exactTimer } from './exact-timer';
 import {
   BEGINNING,
   lastPart,
@@ -358,8 +359,7 @@ function prepareTune(
 ): PreparedTune {
   const tune = drawForTiming(music);
   const millisecondsPerMeasure = (tune.millisecondsPerMeasure() * 100) / tempo;
-  const timer = new abcjs.TimingCallbacks(tune, {
-    qpm: (tune.getBeatsPerMeasure() / millisecondsPerMeasure) * 60_000,
+  const timer = exactTimer(tune, millisecondsPerMeasure, {
     beatSubdivisions: 4,
     beatCallback: (beat: number, totalBeats: number) => onPosition(Math.min(1, beat / totalBeats)),
     eventCallback: onNote,
