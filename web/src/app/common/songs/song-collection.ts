@@ -69,5 +69,9 @@ async function deleteSavedSongs(): Promise<void> {
   // Without HTTPS there is no service worker, and nothing is saved.
   if (!('caches' in window)) return;
   const address = new URL('songs.json', document.baseURI).href;
-  for (const name of await caches.keys()) await (await caches.open(name)).delete(address);
+  try {
+    for (const name of await caches.keys()) await (await caches.open(name)).delete(address);
+  } catch (error) {
+    console.warn('The saved songs could not be deleted', error);
+  }
 }
