@@ -115,13 +115,21 @@ echo 'ok: failed update is visible, and the songbook still runs'
 sudo sed -i "s|^LIEDERFUNKE_VERSION=.*|LIEDERFUNKE_VERSION=0.4.0|; s|^LIEDERFUNKE_IMAGE=.*|LIEDERFUNKE_IMAGE=ghcr.io/nirostar/liederfunke|; /^PUBLIC_URL=/d; /^TRUSTED_PROXIES=/d" "$folder/.env"
 sudo sed -i '/DATA_DIR/d; /TRUSTED_PROXIES/d; /:\/data$/d' "$folder/compose.yaml"
 sudo rm -r "$folder/data"
-(cd "$folder" && sudo docker compose up --detach --wait)
+sudo docker pull --quiet ghcr.io/nirostar/liederfunke:0.4.0
+sudo docker tag ghcr.io/nirostar/liederfunke:0.4.0 "$published:latest"
 sudo sed -i "s|^LIEDERFUNKE_VERSION=.*|LIEDERFUNKE_VERSION=latest|; s|^LIEDERFUNKE_IMAGE=.*|LIEDERFUNKE_IMAGE=$published|" "$folder/.env"
+(cd "$folder" && sudo docker compose up --detach --wait --pull never)
+for attempt in first second; do
+  if sudo systemctl start liederfunke-update.service; then fail "the $attempt update without a data folder succeeds"; fi
+  [ "$(songs 8097)" = '"id":"stille-nacht"' ] || fail "the older server does not survive the $attempt update"
+done
+[ -f "$folder/failed-image" ] || fail 'the update does not remember the version that did not start'
 (cd "$folder" && curl -fsSL "$url" | sudo --preserve-env=LIEDERFUNKE_SOURCE sh)
+[ ! -f "$folder/failed-image" ] || fail 'install.sh does not forget the failed update'
 grep -q "^PUBLIC_URL=http://$(uname -n):8097\$" "$folder/.env" || fail 'the address of the computer is not the default'
 sudo sed -i 's|^PUBLIC_URL=.*|PUBLIC_URL=http://localhost:8097|' "$folder/.env"
 (cd "$folder" && sudo docker compose up --detach --wait)
 songbook=http://localhost:8097
 songbook_logs | create_first_account "$songbook" "$cookies" || fail 'install.sh does not prepare an older server for accounts'
 is_signed_in "$songbook" "$cookies" || fail 'the first account of an older server is not signed in'
-echo 'ok: an older server gets its data folder and address'
+echo 'ok: an older server gets its data folder and address after a failed update'

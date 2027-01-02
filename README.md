@@ -35,7 +35,7 @@ Put your songs into the folder `songs` in it. The settings are in `.env`, and `s
 - **Versions:** `LIEDERFUNKE_VERSION=latest` installs every new version. The [releases](https://github.com/Nirostar/liederfunke/releases) say when a version needs a manual step. From `1.0.0` on, use `1` instead: it gets features and fixes, but no version that needs a manual step.
 - **Automatic updates** are off unless you answer `y`. The server then looks for a new version every 5 minutes and installs it at once, which interrupts the app and running sessions for a moment. If a new version does not start, the previous one runs again, and the failed one is not tried again. Turn them on or off later with `sudo systemctl enable --now liederfunke-update.timer` or `disable --now`, and change the interval with `sudo systemctl edit liederfunke-update.timer`.
 - **Failed updates** appear in `systemctl --failed`, and `journalctl -u liederfunke-update` tells why. `sudo systemctl start liederfunke-update` updates once by hand.
-- **The files in that folder** are not part of the automatic update. Run the installation command there again to renew them. It keeps your songs and `.env`. Put changes to `compose.yaml` into a `compose.override.yaml`, so that they are kept too.
+- **The files in that folder** are not part of the automatic update. Run the installation command there again to renew them. It also installs the newest version, and keeps your songs and `.env`. Put changes to `compose.yaml` into a `compose.override.yaml`, so that they are kept too.
 - **Another registry:** set `LIEDERFUNKE_IMAGE`, for example to a Harbor that fetches the image from GitHub.
 - **Accounts** are in the folder `data`, see [Accounts](#accounts).
 
@@ -66,8 +66,10 @@ sudo docker compose exec liederfunke node server/src/new-password.mjs
 **Update from 0.4.0 or older:** these versions had no accounts and showed all songs to everybody. An automatic update does not change that: the new version refuses to start without a data folder, and the old one keeps running.
 
 1. Add `% visibility: PUBLIC` to the songs that everybody may see. The old version ignores it.
-2. Run the installation command again in the folder of the songbook. It creates the folder `data` and asks for the address.
+2. Run the installation command again in the folder of the songbook. It creates the folder `data`, asks for the address and installs the new version.
 3. Create the first account with the link from the log.
+
+Phones that have stored the old app open the start page when they follow such a link or an invitation for the first time. Open the link again then. It still works.
 
 To go back, set `LIEDERFUNKE_VERSION=0.4.0`. All songs are then open to everybody again.
 

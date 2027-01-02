@@ -1,6 +1,6 @@
 #!/bin/sh
 # Installs the songbook in a folder of your choice, and with automatic updates if you want them.
-# Run it again there to renew the files. Your settings in .env and your songs are kept.
+# Run it again there to renew the files and to install the newest version. Your settings in .env and your songs are kept.
 # LIEDERFUNKE_FOLDER=<folder>, LIEDERFUNKE_PUBLIC_URL=<address> and LIEDERFUNKE_AUTO_UPDATE=yes or =no
 # answer the questions beforehand.
 set -eu
@@ -141,6 +141,14 @@ install_songbook() {
   sed "s|^WorkingDirectory=.*|WorkingDirectory=$escaped_folder|" "$downloads/liederfunke-update.service" > "$service"
   install -m 644 "$downloads/liederfunke-update.timer" "$timer"
 
+  # A version that did not start before may only have missed the renewed files.
+  rm -f failed-image
+  is_newest=yes
+  if [ -n "$(docker compose ps --quiet)" ]; then
+    sh ./update.sh < /dev/null || is_newest=no
+  else
+    docker compose pull || is_newest=no
+  fi
   docker compose up --detach --wait || fail "The songbook did not start. See: cd '$folder' && docker compose logs"
   systemctl daemon-reload
   case "$automatic_updates" in
@@ -151,6 +159,7 @@ install_songbook() {
   echo "Songs: $folder/songs, accounts: $folder/data, settings: $folder/.env"
   echo "As long as there is no account, this shows the link for the first one: cd '$folder' && sudo docker compose logs | grep 'link#'"
   echo "Automatic updates: $automatic_updates"
+  [ "$is_newest" = yes ] || fail 'The newest version could not be installed, see above. The songbook runs with the previous one.'
 }
 
 # The call is the last line, so an interrupted download runs nothing.
