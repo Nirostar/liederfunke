@@ -332,7 +332,7 @@ test('asks again whether the leader is signed in when the song changes', async (
   await leader.next('refused');
 });
 
-test('keeps the order of changes while it looks for songs', async () => {
+test('continues with the newest change after looking for a song', async () => {
   const slow = { open: 60, secret: 5 };
   const { port } = await start({
     ...withSongs,
@@ -348,9 +348,24 @@ test('keeps the order of changes while it looks for songs', async () => {
   leader.send(stateOf('open', { part: 2 }));
   leader.send(stateOf('secret'));
   const states = [];
-  for (let count = 0; count < 3; count++) states.push((await guest.next('state')).state);
+  for (let count = 0; count < 2; count++) states.push((await guest.next('state')).state);
   assert.deepEqual(
     states.map(({ song, part }) => `${song} ${part}`),
-    ['open 1', 'open 2', 'secret 1'],
+    ['open 1', 'secret 1'],
   );
+});
+
+test('does not look for every song that somebody names in quick succession', async () => {
+  let searches = 0;
+  const { port } = await start({
+    ...withSongs,
+    async findSong() {
+      searches++;
+      await new Promise((done) => setTimeout(done, 100));
+    },
+  });
+  const leader = await join(port, randomUUID(), 'claim', GUEST);
+  for (let count = 0; count < 200; count++) leader.send(stateOf(`unknown-${count}`));
+  while ((await leader.next('refused')).song !== 'unknown-199');
+  assert.ok(searches < 10, `${searches} searches`);
 });
