@@ -15,6 +15,15 @@
     "noMatch": "Kein Lied enthält „{{query}}“.",
     "noPublicSongs": "Für die Lieder hier brauchst du ein Konto."
   },
+  "wishes": {
+    "title": "Wunschliste",
+    "field": "Welches Lied fehlt?",
+    "add": "Wunsch hinzufügen",
+    "addMissing": "Auf die Wunschliste",
+    "addedBy": "von {{name}}",
+    "notSent": "Noch nicht gesendet",
+    "remove": "„{{wish}}“ entfernen"
+  },
   "menu": {
     "open": "Menü",
     "close": "Menü schließen"

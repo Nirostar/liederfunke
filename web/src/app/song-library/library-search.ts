@@ -32,4 +32,9 @@ export class LibrarySearch {
       .songs()
       .filter((song) => words.every((word) => song.searchText.includes(word)));
   });
+
+  /** The words of a search that found nothing. */
+  readonly missingSong = computed(() =>
+    this.collection.state() === 'ready' && !this.matches().length ? this.query().trim() : '',
+  );
 }

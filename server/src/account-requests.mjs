@@ -2,6 +2,9 @@ import { Refusal } from './accounts.mjs';
 
 const LONGEST_BODY = 4096;
 const ACCOUNT = /^\/api\/accounts\/([^/]+)(\/new-password)?$/;
+const REMOVED_WISH = /^\/api\/wishes\/([^/]+)\/remove$/;
+const WISH_ID = /^[0-9a-f]{32}$/;
+const LONGEST_WISH = 200;
 
 async function readBody(request) {
   if (!/^application\/json\b/.test(request.headers['content-type'] ?? ''))
@@ -44,9 +47,14 @@ export function accountRequests(accounts, { publicUrl, trustedProxies = [] }) {
     forwardedFor: request.headers['x-forwarded-for'],
   });
 
-  async function demandAdministrator(request) {
+  async function demandPerson(request) {
     const { person } = await accounts.personWith(request.headers.cookie);
     if (!person) throw new Refusal(401, 'NOT_SIGNED_IN');
+    return person;
+  }
+
+  async function demandAdministrator(request) {
+    const person = await demandPerson(request);
     if (!person.isAdministrator) throw new Refusal(403, 'NOT_AN_ADMINISTRATOR');
     return person;
   }
@@ -77,7 +85,27 @@ export function accountRequests(accounts, { publicUrl, trustedProxies = [] }) {
       const { id } = await demandAdministrator(request);
       return { body: { link: accounts.links.forInvitation(id) } };
     },
+    '/api/wishes': async (request) => {
+      const { id, text } = await readBody(request);
+      const person = await demandPerson(request);
+      const wish = typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '';
+      if (typeof id !== 'string' || !WISH_ID.test(id) || !wish || wish.length > LONGEST_WISH)
+        throw new Refusal(400, 'NOT_VALID');
+      accounts.wishes.add(person, { id, text: wish });
+      return wishesFor(person);
+    },
   };
+
+  const wishesFor = (person) => ({ body: { wishes: accounts.wishes.listFor(person) } });
+
+  async function removeWish(request, id) {
+    const person = await demandPerson(request);
+    const author = accounts.wishes.authorOf(id);
+    if (author && author !== person.id && !person.isAdministrator)
+      throw new Refusal(403, 'NOT_YOUR_WISH');
+    accounts.wishes.remove(id);
+    return wishesFor(person);
+  }
 
   async function changeAccount(request, id, wantsNewPassword) {
     const administrator = await demandAdministrator(request);
@@ -95,6 +123,7 @@ export function accountRequests(accounts, { publicUrl, trustedProxies = [] }) {
   async function answer(request, pathname) {
     if (request.method === 'GET') {
       if (pathname === '/api/me') return whoAmI(request);
+      if (pathname === '/api/wishes') return wishesFor(await demandPerson(request));
       if (pathname === '/api/accounts') {
         await demandAdministrator(request);
         return { body: { accounts: accounts.list() } };
@@ -104,6 +133,8 @@ export function accountRequests(accounts, { publicUrl, trustedProxies = [] }) {
     if (request.method !== 'POST') throw new Refusal(405, 'NOT_VALID');
     if (request.headers.origin !== origin) throw new Refusal(403, 'OTHER_ADDRESS');
     if (Object.hasOwn(changes, pathname)) return changes[pathname](request);
+    const [, wish] = REMOVED_WISH.exec(pathname) ?? [];
+    if (wish) return removeWish(request, wish);
     const [, id, newPassword] = ACCOUNT.exec(pathname) ?? [];
     if (!id) throw new Refusal(404, 'NOT_FOUND');
     return changeAccount(request, id, Boolean(newPassword));

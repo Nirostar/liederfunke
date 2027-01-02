@@ -15,6 +15,15 @@
     "noMatch": "No song contains “{{query}}”.",
     "noPublicSongs": "You need an account to see the songs here."
   },
+  "wishes": {
+    "title": "Wish list",
+    "field": "Which song is missing?",
+    "add": "Add wish",
+    "addMissing": "Put on the wish list",
+    "addedBy": "by {{name}}",
+    "notSent": "Not sent yet",
+    "remove": "Remove “{{wish}}”"
+  },
   "menu": {
     "open": "Menu",
     "close": "Close menu"

@@ -7,6 +7,7 @@ A songbook for singing together, on the phone in your hand. Sheet music, lyrics 
 - Sing together: all phones follow the song and place of one leader
 - Works offline after the first visit
 - Accounts by invitation: everybody else sees only the songs that you mark as public
+- A shared wish list for songs that are missing, also filled without reception
 - Songs are plain [ABC](https://abcnotation.com/) text files in a folder
 - English and German, light and dark
 
@@ -50,6 +51,8 @@ sudo docker compose logs | grep 'link#'
 ```
 
 **Other people:** administrators find "People" in the menu. They invite somebody with a QR code or a link, which works once and for 7 days. They also block accounts, appoint other administrators, and make a link for a new password, which works for a day. There are no e-mails.
+
+**Wish list:** everybody who is signed in can write down missing songs in the menu, and sees who added which. People remove their own wishes, and administrators remove all.
 
 **Guests** need no account to join a session. They see the song that the leader has open, also if it is not public, but only while they are in the session. Only leaders who are signed in can share such songs.
 
