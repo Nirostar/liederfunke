@@ -104,6 +104,10 @@ expect_refusal "$other" 'over the compose.yaml of something else'
 [ "$(cat "$other/compose.yaml")" = 'services: {}' ] || fail 'the compose.yaml of something else is changed'
 echo 'ok: refuses wrong folders'
 
+# An update by the timer would replace the containers that the following checks wait for.
+sudo systemctl disable --now liederfunke-update.timer
+sudo systemctl stop liederfunke-update.service
+
 sudo sed -i 's/^LIEDERFUNKE_VERSION=.*/LIEDERFUNKE_VERSION=0.0.0-missing/' "$folder/.env"
 if sudo systemctl start liederfunke-update.service; then fail 'an update to a missing version succeeds'; fi
 systemctl is-failed --quiet liederfunke-update.service || fail 'the failed update is not visible'
